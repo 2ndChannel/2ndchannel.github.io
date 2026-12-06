@@ -1,0 +1,289 @@
+/* ==========================================================================
+   ext-page.css — общее оформление подключаемых страниц (NGIV, вики из VK, ...)
+   Панель слева, переключатель вида, кнопки, дерево разделов, окно, подвал.
+   Акцентный цвет берётся из --page-color (оранжевый у раздела TNU4).
+   Менять вид панели у всех подключаемых страниц сразу — только здесь.
+   ========================================================================== */
+
+/* ---------- каркас ---------- */
+.ep-layout { display: block; }
+.ep-panel { display: none; }
+
+/* ---------- панель: заголовок, группы, кнопки ---------- */
+.ep-ptitle b { display: block; font-size: 18px; line-height: 1.2; letter-spacing: 0.2px; color: #fff; }
+.ep-ptitle span { display: block; margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: #9aa6d6; }
+
+.ep-tools { display: flex; flex-direction: column; gap: 10px; font-family: Arial, Helvetica, sans-serif; }
+.ep-grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ep-lab { flex: 0 0 44px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8f9bc9; }
+.ep-seg {
+  flex: 1 1 auto;
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+}
+.ep-seg a {
+  flex: 1 1 0;
+  padding: 7px 4px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #aab6e6 !important;
+  text-decoration: none !important;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.ep-seg a:hover { background: color-mix(in srgb, var(--page-color, #2341b6) 55%, transparent); color: #fff !important; filter: none; }
+.ep-seg a.on { background: var(--page-color, #2341b6); color: #fff !important; cursor: default; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.ep-hint { flex: 1 0 100%; display: none; margin: -4px 0 0; font-size: 11.5px; line-height: 1.35; color: #8e98c4; }
+.ep-btn {
+  display: block;
+  padding: 9px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #e8ecff !important;
+  text-decoration: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ep-btn:hover { background: color-mix(in srgb, var(--page-color, #2341b6) 55%, transparent); border-color: var(--page-color, #2341b6); filter: none; }
+.ep-btn small { display: none; margin-top: 2px; font-size: 11.5px; font-weight: 400; color: #c9d3ff; }
+.ep-btn.ep-main { background: color-mix(in srgb, var(--page-color, #2341b6) 38%, transparent); border-color: var(--page-color, #2341b6); }
+.ep-btn.ep-main:hover { background: var(--page-color, #2341b6); }
+.ep-btn.ep-quiet { padding: 7px 12px; font-weight: 400; background: transparent; color: #b8c2ee !important; }
+.ep-btn.ep-quiet:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); color: #fff !important; }
+
+/* ---------- дерево разделов (оранжевые тона) ---------- */
+.ep-nav { display: flex; flex-direction: column; gap: 2px; font-family: Arial, Helvetica, sans-serif; }
+.ep-nav a {
+  display: block;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: #d4dcff;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ep-nav a:hover {
+  background: color-mix(in srgb, var(--page-color, #2341b6) 28%, transparent);
+  border-color: color-mix(in srgb, var(--page-color, #2341b6) 75%, transparent);
+  color: #fff;
+  filter: none;
+}
+.ep-nav a.on {
+  background: var(--page-color, #2341b6);
+  border-color: var(--page-color, #2341b6);
+  color: #fff;
+  font-weight: 700;
+  cursor: default;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.ep-nav .ep-n0 { font-weight: 700; font-size: 14px; }
+.ep-nav .ep-n1 { margin-top: 6px; font-weight: 700; color: #fff; }
+.ep-ghead { display: flex; align-items: stretch; gap: 2px; margin-top: 6px; }
+.ep-ghead .ep-n1 { flex: 1 1 auto; margin-top: 0; min-width: 0; }
+.ep-tgl {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.ep-tgl::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--page-color, #aab6e6);
+  border-bottom: 2px solid var(--page-color, #aab6e6);
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform 0.2s;
+}
+.ep-tgl:hover { background: color-mix(in srgb, var(--page-color, #2341b6) 28%, transparent); border-color: color-mix(in srgb, var(--page-color, #2341b6) 75%, transparent); }
+.ep-tgl[aria-expanded="false"]::before { transform: rotate(-45deg); }
+.ep-sub { display: flex; flex-direction: column; gap: 2px; }
+.ep-sub[hidden] { display: none; }
+.ep-nav .ep-n2 {
+  margin-left: 14px;
+  font-size: 13px;
+  color: #aab6e6;
+  border-radius: 0 8px 8px 0;
+  border-left-color: color-mix(in srgb, var(--page-color, #2341b6) 45%, transparent);
+}
+.ep-nav .ep-n2:hover, .ep-nav .ep-n2.on { color: #fff; }
+
+/* ---------- окно и подвал ---------- */
+.ep-window {
+  border: 3px solid var(--page-color, #2341b6);
+  border-radius: 12px;
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  min-width: 0;
+}
+.ep-foot {
+  margin-top: 10px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #aaa;
+}
+
+/* ---------- сворачиваемое меню (телефон/планшет) ---------- */
+.ep-mnav {
+  margin: 0 0 10px 0;
+  background: linear-gradient(180deg, rgba(14, 20, 52, 0.92), rgba(0, 0, 0, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid var(--page-color, #2341b6);
+  border-radius: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.ep-mnav summary {
+  cursor: pointer;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ep-mnav summary::-webkit-details-marker { display: none; }
+.ep-mnav summary::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--page-color, #aab6e6);
+  border-bottom: 2px solid var(--page-color, #aab6e6);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.ep-mnav[open] summary::before { transform: rotate(45deg); }
+.ep-mnav .ep-nav { padding: 0 8px 10px 8px; }
+
+/* ---------- ПК: слева панель, справа окно ---------- */
+html[data-mode="pc"] body { height: 100vh; box-sizing: border-box; overflow: hidden; }
+html[data-mode="pc"] .container { height: 100%; box-sizing: border-box; padding: 10px 15px; }
+html[data-mode="pc"] .ep-layout {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+}
+html[data-mode="pc"] .ep-mnav { display: none; }
+html[data-mode="pc"] .ep-panel {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  padding: 14px;
+  /* градиент фиксированной длины: у высокой панели (с деревом) тот же цвет, что у короткой (NGIV) */
+  background: linear-gradient(180deg, rgba(14, 20, 52, 0.92) 0, rgba(0, 0, 0, 0.86) 235px) rgba(0, 0, 0, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 3px solid var(--page-color, #2341b6);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+/* панель без дерева разделов — по высоте содержимого */
+html[data-mode="pc"] .ep-panel.ep-short { align-self: start; overflow: hidden; }
+html[data-mode="pc"] .ep-ptitle { flex: 0 0 auto; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+html[data-mode="pc"] .ep-panel > .ep-tools { flex: 0 0 auto; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+html[data-mode="pc"] .ep-panel.ep-short > .ep-tools { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+html[data-mode="pc"] .ep-panel > .ep-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+html[data-mode="pc"] .ep-hint { display: block; }
+html[data-mode="pc"] .ep-btn small { display: block; }
+html[data-mode="pc"] .ep-window { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
+html[data-mode="pc"] .ep-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+html[data-mode="pc"] .ep-foot { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+@media (max-width: 1250px) {
+  html[data-mode="pc"] .ep-layout { grid-template-columns: 250px minmax(0, 1fr); }
+}
+@media (max-height: 860px) {
+  html[data-mode="pc"] .ep-ptitle span, html[data-mode="pc"] .ep-hint { display: none; }
+  html[data-mode="pc"] .ep-ptitle { margin-bottom: 10px; }
+  html[data-mode="pc"] .ep-panel > .ep-tools { gap: 8px; }
+  html[data-mode="pc"] .ep-btn { padding: 7px 12px; }
+  html[data-mode="pc"] .ep-btn small { display: none; }
+}
+@media (max-height: 700px) {
+  html[data-mode="pc"] .ep-foot { display: none; }
+}
+
+/* ---------- не ПК ---------- */
+/* вики: кнопки над содержимым внутри окна */
+html:not([data-mode="pc"]) .ep-window > .ep-tools {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(14, 20, 52, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+html:not([data-mode="pc"]) .ep-window > .ep-tools .ep-grp { flex: 1 1 100%; }
+html:not([data-mode="pc"]) .ep-window > .ep-tools .ep-btn { flex: 1 1 auto; padding: 7px 10px; font-size: 13px; }
+/* NGIV и подобные без дерева: панель-шапка над окном (ep-bar) */
+html:not([data-mode="pc"]) .ep-panel.ep-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 20;
+  margin: 0 0 12px 0;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #d8d8d8;
+}
+html:not([data-mode="pc"]) .ep-bar .ep-ptitle b { font-size: 17px; }
+html:not([data-mode="pc"]) .ep-bar .ep-ptitle span { font-size: 13px; color: #aaa; }
+html:not([data-mode="pc"]) .ep-bar .ep-tools { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+html:not([data-mode="pc"]) .ep-bar .ep-grp { flex-wrap: nowrap; gap: 7px; }
+html:not([data-mode="pc"]) .ep-bar .ep-lab { flex: 0 0 auto; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+html:not([data-mode="pc"]) .ep-bar .ep-seg { flex: 0 0 auto; display: inline-flex; padding: 0; gap: 0; border-radius: 8px; background: transparent; }
+html:not([data-mode="pc"]) .ep-bar .ep-seg a { flex: 0 0 auto; padding: 6px 11px; font-size: 13px; border-radius: 0; }
+html:not([data-mode="pc"]) .ep-bar .ep-btn { padding: 6px 12px; font-size: 13px; font-weight: 400; border-radius: 8px; }
+html:not([data-mode="pc"]) .ep-bar .ep-btn.ep-main { font-weight: 400; }
+html:not([data-mode="pc"]) .ep-bar .ep-grp.ep-pconly { display: none; }
+html:not([data-mode="pc"]) .ep-bar.ep-panel > .ep-tools { margin: 0; padding: 0; border: 0; }
+
+/* ---------- «Отдельно»: только сама страница, без кнопок и панелей ---------- */
+html.ep-solo #nav, html.ep-solo .bg, html.ep-solo .ep-panel, html.ep-solo .ep-mnav, html.ep-solo .ep-foot, html.ep-solo .ep-tools { display: none !important; }
+html.ep-solo body { padding-top: 0 !important; height: auto !important; overflow: auto !important; }
+html.ep-solo .container { height: auto !important; max-width: none; padding: 0 !important; }
+html.ep-solo .ep-layout { display: block !important; height: auto !important; }
+html.ep-solo .ep-window { display: block !important; border: 0; border-radius: 0; box-shadow: none; }
+html.ep-solo body .ep-body {
+  overflow: visible !important;
+  min-height: 100vh;
+  padding-top: 24px;
+  padding-bottom: 32px;
+  padding-left: max(16px, calc((100% - 900px) / 2));
+  padding-right: max(16px, calc((100% - 900px) / 2));
+}
