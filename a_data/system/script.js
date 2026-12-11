@@ -544,7 +544,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   card.className = 'stream-preview';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
-  document.body.appendChild(card);  let showT = 0, hideT = 0, current = '', mx = null, muted = '';
+  document.body.appendChild(card);  let showT = 0, hideT = 0, current = '', mx = null, muted = '', lastPtr = canHover ? 'mouse' : 'touch', shownY = 0;
   const hide = () => {
     clearTimeout(showT);
     clearTimeout(hideT);
@@ -576,7 +576,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const infoBase = info.slice(); const durInfo = d => d ? ['⏱ ' + escHtml(d)] : []; info.push(...durInfo((streamLinks(s)[0] || {}).duration));
     const names = list => list.map(personLabel).join(', ');
     const links = streamLinks(s); card.href = links[0] ? links[0].url : '#';
-    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Открыть: ' + escHtml(l.name) + '">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
+    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Показать: ' + escHtml(l.name) + '">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
     card.innerHTML = tabsHtml + '<div class="sp-thumb' + (/^\/home\//.test(cover) ? ' sp-logo' : '') + '"' + (cover ? '' : ' style="display:none"') + '><img src="' + escHtml(cover) + '" alt="" draggable="false">' +
       (links[0] && links[0].duration ? '<span class="sp-dur">' + escHtml(links[0].duration) + '</span>' : '') + '</div>' +
       '<div class="sp-title">' + escHtml(s.title) + '</div>' +
@@ -594,10 +594,10 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
       const th = card.querySelector('.sp-thumb');
       if (th) th.outerHTML = html; else card.querySelector('.sp-tabs').insertAdjacentHTML('afterend', html);
       bindImg();
-    };    place(anchor, mx);
-    current = anchor.dataset.sid;
+    };    place(anchor, mx);    current = anchor.dataset.sid;
+    shownY = window.scrollY || 0;
     card.classList.add('show');
-  };  box.addEventListener('mousemove', e => { mx = e.clientX; }); box.addEventListener('mouseover', e => { mx = e.clientX;    if (!canHover) return;
+  };  box.addEventListener('mousemove', e => { mx = e.clientX; }); box.addEventListener('mouseover', e => { mx = e.clientX;    if (!canHover || lastPtr !== 'mouse') return;
     const a = hostOf(e.target);    if (!a) return;
     if (muted === a.dataset.sid) return;
     clearTimeout(hideT);
@@ -605,7 +605,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     if (visible && current === a.dataset.sid) return;
     clearTimeout(showT);
     showT = setTimeout(() => show(a), visible ? 60 : 250);
-  });  box.addEventListener('mouseout', e => {    if (!canHover) return;
+  });  box.addEventListener('mouseout', e => {    if (!canHover || lastPtr !== 'mouse') return;
     const a = hostOf(e.target);
     if (!a) return;
     const rt = e.relatedTarget;
@@ -618,11 +618,18 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   }, { passive: true });
   box.addEventListener('contextmenu', e => {
     if (!canHover && e.target.closest && e.target.closest('a.stream-title')) e.preventDefault();
-  });
-  document.addEventListener('touchstart', e => { if (!card.contains(e.target) && !(e.target.closest && e.target.closest('a.stream-title'))) hide(); }, { passive: true });
+  });  document.addEventListener('pointerdown', e => { if (e.pointerType) lastPtr = e.pointerType; }, true);
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') lastPtr = 'mouse'; }, true);
+  document.addEventListener('touchstart', e => {
+    const t = e.target;
+    if (card.contains(t) || (t.closest && t.closest('.stream-row') && !t.closest('.person'))) return;
+    hide();
+  }, { passive: true });
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
-  card.addEventListener('mouseleave', () => { hideT = setTimeout(hide, 150); });
-  window.addEventListener('scroll', hide, { passive: true });
+  card.addEventListener('mouseleave', () => { hideT = setTimeout(hide, 150); });  window.addEventListener('scroll', () => {
+    if (lastPtr !== 'mouse' && card.classList.contains('show') && Math.abs((window.scrollY || 0) - shownY) < 24) return;
+    hide();
+  }, { passive: true });
   document.addEventListener('input', hide);
   document.addEventListener('click', hide);  box.addEventListener('click', e => {
     const a = e.target.closest ? e.target.closest('a.stream-title') : null;
@@ -630,18 +637,20 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const s = byId.get(a.dataset.sid);
     if (!s) return;
     const multi = streamLinks(s).length > 1;
-    const shownHere = card.classList.contains('show') && current === a.dataset.sid;
-    if (canHover) {
+    const shownHere = card.classList.contains('show') && current === a.dataset.sid;    if (lastPtr === 'mouse') {
       if (!multi) return;
       e.preventDefault();
-      e.stopPropagation();      if (shownHere) { muted = a.dataset.sid; hide(); }
+      e.stopPropagation();
+      if (shownHere) { muted = a.dataset.sid; hide(); }
       else { muted = ''; clearTimeout(showT); clearTimeout(hideT); show(a); }
       return;
     }
     e.stopPropagation();
-    if (!shownHere) { e.preventDefault(); show(a); return; }
+    e.preventDefault();
+    if (!shownHere) { show(a); return; }
+    const url = card.href;
     hide();
-    if (multi) e.preventDefault();
+    window.open(url, '_blank', 'noopener,noreferrer');
   }, true);  card.addEventListener('mouseover', e => {
     const t = e.target.closest ? e.target.closest('.sp-tab') : null;
     if (t && card._select) card._select(+t.dataset.i);
@@ -652,9 +661,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const l = card._links[+t.dataset.i];
     if (!l) return;
     e.preventDefault();
-    e.stopPropagation();
-    window.open(l.url, '_blank', 'noopener,noreferrer');
-    hide();
+    e.stopPropagation();    if (card._select) card._select(+t.dataset.i);
   });
   return { hide };
 }
