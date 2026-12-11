@@ -110,15 +110,18 @@ menuIcon.appendChild(mk(icons[cur]));
 if (!navInner.classList.contains('mobile-mode')) return;
 let reduce = false;
 try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+let introShown = false;
 try {
-if (sessionStorage.getItem('menuIntroShown')) return;
-sessionStorage.setItem('menuIntroShown', '1');
+if (sessionStorage.getItem('menuIntroShown')) introShown = true;
+else sessionStorage.setItem('menuIntroShown', '1');
 } catch (e) {}
 if (reduce || typeof menuBtn.animate !== 'function') return;
 const frames = [];
 for (let i = 0; i < icons.length; i++) frames.push(icons[(cur + i) % icons.length]);
+const hamburger = menuBtn.querySelector('.hamburger-icon');
+if (!hamburger) return;
 const SIDES = ['l', 'r', 't', 'b'];
-const SLIDE_MS = 300, HOLD_MS = 800, EASE = 'steps(12, end)';
+const SLIDE_MS = 200, INTRO_HOLD_MS = 350, IDLE_HOLD_MS = 1500, IDLE_MS = 8000, EASE = 'steps(8, end)';
 const rest = 'translate(0px, 0px)';
 const offset = side => {
 const w = menuBtn.offsetWidth, h = menuBtn.offsetHeight;
@@ -126,53 +129,65 @@ return side === 'l' ? 'translate(' + (-w) + 'px, 0px)' : side === 'r' ? 'transla
 };
 const anySide = () => SIDES[Math.floor(Math.random() * SIDES.length)];
 const otherSide = not => { const others = SIDES.filter(s => s !== not); return others[Math.floor(Math.random() * others.length)]; };
-const stage = document.createElement('span');
-stage.className = 'menu-anim';
-menuBtn.appendChild(stage);
-const hamburger = menuBtn.querySelector('.hamburger-icon');
-let timer = null, done = false, anim = null;
+let stage = null, timer = null, idleTimer = null, anim = null;
 const slide = (el, from, to, fill, cb) => {
-if (anim) anim.cancel();
+if (anim) { anim.onfinish = null; anim.cancel(); }
 anim = el.animate([{ transform: from }, { transform: to }], { duration: SLIDE_MS, easing: EASE, fill: fill });
 anim.onfinish = cb;
 };
-const finish = () => {
-if (done) return;
-done = true;
+const kill = () => {
 clearTimeout(timer);
 if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
-stage.remove();
-navInner.classList.remove('menu-anim-on');
-menuBtn.removeEventListener('pointerdown', finish);
-menuBtn.removeEventListener('click', finish);
-window.removeEventListener('modechange', finish);
+if (stage) { stage.remove(); stage = null; }
+hamburger.style.visibility = '';
 };
-const showHamburger = from => {
-finish();
-if (hamburger) hamburger.animate([{ transform: offset(from) }, { transform: rest }], { duration: SLIDE_MS, easing: EASE, fill: 'backwards' });
+const isMobile = () => navInner.classList.contains('mobile-mode');
+const scheduleIdle = () => {
+clearTimeout(idleTimer);
+idleTimer = setTimeout(() => {
+if (!isMobile()) return;
+const list = document.getElementById('menu-list');
+if (document.hidden || (list && list.classList.contains('active'))) { scheduleIdle(); return; }
+run([icons[cur]], IDLE_HOLD_MS);
+}, IDLE_MS);
 };
+const run = (list, hold) => {
+kill();
 const play = (i, from) => {
-if (done) return;
-if (!navInner.classList.contains('mobile-mode')) { finish(); return; }
-stage.innerHTML = '';
-stage.appendChild(mk(frames[i]));
-const leave = () => {
-if (done) return;
+stage = document.createElement('span');
+stage.className = 'menu-anim';
+menuBtn.appendChild(stage);
+stage.appendChild(mk(list[i]));
+slide(stage, offset(from), rest, 'backwards', () => {
+timer = setTimeout(() => {
 const out = anySide();
 slide(stage, rest, offset(out), 'forwards', () => {
-if (i + 1 < frames.length) play(i + 1, otherSide(out));
-else showHamburger(otherSide(out));
+stage.remove();
+stage = null;
+if (i + 1 < list.length) play(i + 1, otherSide(out));
+else back(otherSide(out));
+});
+}, hold);
 });
 };
-const hold = () => { timer = setTimeout(leave, HOLD_MS); };
-if (from) slide(stage, offset(from), rest, 'backwards', hold);
-else hold();
+const back = from => {
+hamburger.style.visibility = '';
+slide(hamburger, offset(from), rest, 'backwards', () => { anim = null; scheduleIdle(); });
 };
-navInner.classList.add('menu-anim-on');
-menuBtn.addEventListener('pointerdown', finish);
-menuBtn.addEventListener('click', finish);
-window.addEventListener('modechange', finish);
-play(0, null);
+const first = anySide();
+slide(hamburger, rest, offset(first), 'forwards', () => {
+hamburger.style.visibility = 'hidden';
+play(0, otherSide(first));
+});
+};
+menuBtn.addEventListener('pointerdown', () => { kill(); scheduleIdle(); });
+window.addEventListener('modechange', () => {
+kill();
+clearTimeout(idleTimer);
+if (isMobile()) scheduleIdle();
+});
+if (introShown) scheduleIdle();
+else idleTimer = setTimeout(() => run(frames, INTRO_HOLD_MS), 400);
 }
 playMenuIntro();
 const onNavScroll = () => {
