@@ -313,9 +313,7 @@ display: none;
 color: var(--active-color, var(--default-gray));
 }
 .nav.mobile-mode .page-icon {
-display: flex;
-align-items: center;
-margin: 0 -5px 0 -3px;
+display: none;
 }
 .mh-icon {
 display: block;

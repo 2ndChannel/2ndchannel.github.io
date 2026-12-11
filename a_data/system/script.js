@@ -121,7 +121,7 @@ for (let i = 0; i < icons.length; i++) frames.push(icons[(cur + i) % icons.lengt
 const hamburger = menuBtn.querySelector('.hamburger-icon');
 if (!hamburger) return;
 const SIDES = ['l', 'r', 't', 'b'];
-const SLIDE_MS = 200, INTRO_HOLD_MS = 350, IDLE_HOLD_MS = 1500, IDLE_MS = 8000, EASE = 'steps(8, end)';
+const SLIDE_MS = 140, INTRO_HOLD_MS = 200, IDLE_HOLD_MS = 1500, IDLE_MS = 8000, EASE = 'steps(6, end)';
 const rest = 'translate(0px, 0px)';
 const offset = side => {
 const w = menuBtn.offsetWidth, h = menuBtn.offsetHeight;
