@@ -544,8 +544,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   card.className = 'stream-preview';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
-  document.body.appendChild(card);
-  let showT = 0, hideT = 0, current = '', mx = null;
+  document.body.appendChild(card);  let showT = 0, hideT = 0, current = '', mx = null, muted = '';
   const hide = () => {
     clearTimeout(showT);
     clearTimeout(hideT);
@@ -599,8 +598,8 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     current = anchor.dataset.sid;
     card.classList.add('show');
   };  box.addEventListener('mousemove', e => { mx = e.clientX; }); box.addEventListener('mouseover', e => { mx = e.clientX;    if (!canHover) return;
-    const a = hostOf(e.target);
-    if (!a) return;
+    const a = hostOf(e.target);    if (!a) return;
+    if (muted === a.dataset.sid) return;
     clearTimeout(hideT);
     const visible = card.classList.contains('show');
     if (visible && current === a.dataset.sid) return;
@@ -610,76 +609,39 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const a = hostOf(e.target);
     if (!a) return;
     const rt = e.relatedTarget;
-    if (rt && ((a.closest('.stream-row').contains(rt) && !(rt.closest && rt.closest('.person'))) || card.contains(rt))) return;
+    if (rt && ((a.closest('.stream-row').contains(rt) && !(rt.closest && rt.closest('.person'))) || card.contains(rt))) return;    muted = '';
     clearTimeout(showT);
     hideT = setTimeout(hide, 150);
-  });  const hostOf = t => { if (!t || !t.closest || t.closest('.person')) return null; const row = t.closest('.stream-row'); return row && box.contains(row) ? row.querySelector('a.stream-title') : null; };
-  let pressT = 0, sx = 0, sy = 0, suppressClick = false;
-  const cancelPress = () => clearTimeout(pressT);
-  box.addEventListener('touchstart', e => {
-    suppressClick = false;
-    cancelPress();
+  });  const hostOf = t => { if (!t || !t.closest || t.closest('.person')) return null; const row = t.closest('.stream-row'); return row && box.contains(row) ? row.querySelector('a.stream-title') : null; };  box.addEventListener('touchstart', e => {
     const a = e.target.closest ? e.target.closest('a.stream-title') : null;
-    if (!a || !box.contains(a) || e.touches.length !== 1) return;
-    sx = e.touches[0].clientX; mx = sx;
-    sy = e.touches[0].clientY;
-    pressT = setTimeout(() => {
-      show(a);
-      if (card.classList.contains('show')) {
-        suppressClick = true;
-        if (navigator.vibrate) navigator.vibrate(12);
-      }
-    }, 450);
+    if (a && box.contains(a) && e.touches.length === 1) mx = e.touches[0].clientX;
   }, { passive: true });
-  box.addEventListener('touchmove', e => {
-    const t = e.touches[0];
-    if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) cancelPress();
-  }, { passive: true });
-  box.addEventListener('touchend', cancelPress, { passive: true });
-  box.addEventListener('touchcancel', cancelPress, { passive: true });
   box.addEventListener('contextmenu', e => {
     if (!canHover && e.target.closest && e.target.closest('a.stream-title')) e.preventDefault();
   });
-  box.addEventListener('click', e => {
-    if (!suppressClick) return;
-    suppressClick = false;
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
-  document.addEventListener('touchstart', e => { if (!card.contains(e.target)) hide(); }, { passive: true });
+  document.addEventListener('touchstart', e => { if (!card.contains(e.target) && !(e.target.closest && e.target.closest('a.stream-title'))) hide(); }, { passive: true });
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
   card.addEventListener('mouseleave', () => { hideT = setTimeout(hide, 150); });
   window.addEventListener('scroll', hide, { passive: true });
   document.addEventListener('input', hide);
-  document.addEventListener('click', hide);
-  const pick = document.createElement('div');
-  pick.className = 'stream-pick';
-  pick.hidden = true;
-  document.body.appendChild(pick);
-  const closePick = () => { pick.hidden = true; setTimeout(() => { if (pick.hidden) pick.innerHTML = ''; }, 0); };
-  const openPick = (s, links) => {
-    hide();
-    pick.innerHTML = '<div class="sk-box mc mc-' + s.date.slice(5, 7) + '" role="dialog" aria-modal="true"><div class="sk-title">' + escHtml(s.title) + '</div><div class="sk-sub">Где смотреть?</div>' +
-      links.map(l => '<a class="sk-item sk-' + l.k + (l.name === 'VK Live' ? ' sk-vklive' : '') + '" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(l.name) + '</a>').join('') +
-      '<button type="button" class="sk-close">Отмена</button></div>';
-    pick.hidden = false;
-    const f = pick.querySelector('.sk-item');
-    if (f) f.focus();
-  };
-  pick.addEventListener('click', e => { if (e.target === pick || e.target.closest('.sk-close') || e.target.closest('.sk-item')) closePick(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pick.hidden) closePick(); });
-  const intercept = (e, s) => {
-    if (!s || e.defaultPrevented) return;
-    const links = streamLinks(s);
-    if (links.length < 2) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openPick(s, links);
-  };
-  box.addEventListener('click', e => {
+  document.addEventListener('click', hide);  box.addEventListener('click', e => {
     const a = e.target.closest ? e.target.closest('a.stream-title') : null;
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    intercept(e, byId.get(a.dataset.sid));
+    if (!a || !box.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const s = byId.get(a.dataset.sid);
+    if (!s) return;
+    const multi = streamLinks(s).length > 1;
+    const shownHere = card.classList.contains('show') && current === a.dataset.sid;
+    if (canHover) {
+      if (!multi) return;
+      e.preventDefault();
+      e.stopPropagation();      if (shownHere) { muted = a.dataset.sid; hide(); }
+      else { muted = ''; clearTimeout(showT); clearTimeout(hideT); show(a); }
+      return;
+    }
+    e.stopPropagation();
+    if (!shownHere) { e.preventDefault(); show(a); return; }
+    hide();
+    if (multi) e.preventDefault();
   }, true);  card.addEventListener('mouseover', e => {
     const t = e.target.closest ? e.target.closest('.sp-tab') : null;
     if (t && card._select) card._select(+t.dataset.i);
@@ -766,9 +728,9 @@ async function initStreamsPage() {
   });  box.addEventListener('click', e => {
     if (e.target.closest('a, .person')) return;
     const row = e.target.closest('.stream-row');
-    const a = row && row.querySelector('a.stream-title');
-    if (!a || String(window.getSelection()).length) return;
+    const a = row && row.querySelector('a.stream-title');    if (!a || String(window.getSelection()).length) return;
     a.click();
+    e.stopPropagation();
   });
   $('pick-reset').addEventListener('click', () => endPick(true));
   [gFrame, gVoice].forEach(g => g.el.addEventListener('change', () => { if (!applying) endPick(false); }));
