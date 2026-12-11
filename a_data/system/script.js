@@ -200,6 +200,15 @@ if (tb && tb.getAttribute('aria-expanded') === 'true') tb.click();
 const vb = document.getElementById('toggleView');
 if (vb && vb.getAttribute('aria-expanded') === 'true') vb.click();
 } else {
+const ghost = card.cloneNode(true);
+ghost.removeAttribute('id');
+const srcInputs = card.querySelectorAll('input'), dstInputs = ghost.querySelectorAll('input');
+dstInputs.forEach((el, i) => { if (srcInputs[i]) el.value = srcInputs[i].value; });
+ghost.classList.add('unstick');
+ghost.setAttribute('aria-hidden', 'true');
+ghost.inert = true;
+card.after(ghost);
+setTimeout(() => ghost.remove(), 220);
 card.classList.remove('stuck');
 anchor.style.height = '0';
 }
@@ -909,8 +918,8 @@ async function initGamesPage() {
   pop.className = 'game-pop';
   pop.hidden = true;
   document.body.appendChild(pop);
-  const openPop = (title, items, x, y) => {
-    pop.innerHTML = '<div class="pop-title">' + escHtml(title) + '</div>' + items.join('');
+  const openPop = (title, items, x, y) => {    pop.innerHTML = '<div class="pop-title">' + escHtml(title) + '</div>' + items.join('');
+    pop.dataset.gi = '';
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
     const left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
@@ -919,13 +928,13 @@ async function initGamesPage() {
     pop.style.left = left + 'px';
     pop.style.top = Math.max(8, top) + 'px';
   };
-  const closePop = () => { pop.hidden = true; };
+  const closePop = () => { pop.hidden = true; pop.dataset.gi = ''; };
   gamesContainer.addEventListener('click', e => {
     const b = e.target.closest('.badge');
     if (!b || e.target.closest('.game-links')) return;
-    e.stopPropagation();
-    const g = allGames[+b.dataset.gi];
+    e.stopPropagation();    const g = allGames[+b.dataset.gi];
     if (!g) return;
+    if (!pop.hidden && pop.dataset.gi === b.dataset.gi) { closePop(); return; }
     const urls = []; const link = (u, text) => { urls.push(u); return '<a class="pop-item" href="' + u + '" target="_blank" rel="noopener noreferrer">' + escHtml(text) + '</a>'; };
     const items = [];    g.attempts.forEach((a, i) => {
       const ls = momentLinks(a);
@@ -937,8 +946,8 @@ async function initGamesPage() {
     });
     const dl = safeUrl(g.download);
     if (dl) items.push(link(dl, '📥 Скачать / страница игры'));
-    if (!items.length) { closePop(); return; } if (items.length === 1) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }
-    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');
+    if (!items.length) { closePop(); return; } if (items.length === 1) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');
+    pop.dataset.gi = b.dataset.gi;
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
     const left = Math.max(8, Math.min(e.clientX, window.innerWidth - r.width - 8));

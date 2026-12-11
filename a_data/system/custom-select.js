@@ -42,8 +42,7 @@
     }
     function attach(selectEl, config) {
         if (!selectEl || selectEl._customSelectAttached) return;
-        selectEl._customSelectAttached = true;        config = config || {};
-        const accent = config.accentColor || selectEl.getAttribute('data-cs-accent') || '#319b0f';
+        selectEl._customSelectAttached = true;        config = config || {};        const accent = config.accentColor || selectEl.getAttribute('data-cs-accent') || 'var(--page-color, #319b0f)';
         const actionMode = config.actionMode !== undefined ? !!config.actionMode : (selectEl.getAttribute('data-cs-action') === 'true');
         const doneText = config.doneText || selectEl.getAttribute('data-cs-done-text') || '✅ Готово';
         const doneDuration = parseInt(config.doneDuration || selectEl.getAttribute('data-cs-done-duration'), 10) || 1500;
@@ -185,8 +184,7 @@
                 });
             }            function measureMaxItemWidth(options) {
                 const canvas = document.createElement('canvas');
-                const measureCtx = canvas.getContext('2d');
-                measureCtx.font = '12px Arial, sans-serif';
+                const measureCtx = canvas.getContext('2d');                measureCtx.font = '12px "IBM Plex Sans", Arial, sans-serif';
                 let max = 0;
                 options.forEach(o => {
                     const w = measureCtx.measureText(o.label).width + (o.cls ? 24 : 0);

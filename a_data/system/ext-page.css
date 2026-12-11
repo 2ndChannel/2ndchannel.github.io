@@ -13,7 +13,7 @@
 .ep-ptitle b { display: block; font-size: 18px; line-height: 1.2; letter-spacing: 0.2px; color: #fff; }
 .ep-ptitle span { display: block; margin: 4px 0 0; font-size: 12px; line-height: 1.35; color: #9aa6d6; }
 
-.ep-tools { display: flex; flex-direction: column; gap: 10px; font-family: Arial, Helvetica, sans-serif; }
+.ep-tools { display: flex; flex-direction: column; gap: 10px; font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif; }
 .ep-grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ep-lab { flex: 0 0 44px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8f9bc9; }
 .ep-seg {
@@ -35,12 +35,10 @@
   color: #aab6e6 !important;
   text-decoration: none !important;
   border-radius: 7px;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s;
+  cursor: pointer;  user-select: none;
 }
 .ep-seg a:hover { background: color-mix(in srgb, var(--page-color, #2341b6) 55%, transparent); color: #fff !important; filter: none; }
-.ep-seg a.on { background: var(--page-color, #2341b6); color: #fff !important; cursor: default; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.ep-seg a.on { background: var(--page-color, #2341b6); color: #fff !important; cursor: default; box-shadow: 0 2px 8px -6px rgba(0, 0, 0, 0.45); }
 .ep-hint { flex: 1 0 100%; display: none; margin: -4px 0 0; font-size: 11.5px; line-height: 1.35; color: #8e98c4; }
 .ep-btn {
   display: block;
@@ -63,7 +61,7 @@
 .ep-btn.ep-quiet:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); color: #fff !important; }
 
 /* ---------- дерево разделов (оранжевые тона) ---------- */
-.ep-nav { display: flex; flex-direction: column; gap: 2px; font-family: Arial, Helvetica, sans-serif; }
+.ep-nav { display: flex; flex-direction: column; gap: 2px; font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif; }
 .ep-nav a {
   display: block;
   padding: 7px 10px;
@@ -71,9 +69,7 @@
   border-radius: 8px;
   font-size: 13.5px;
   line-height: 1.3;
-  color: #d4dcff;
-  text-decoration: none;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  color: #d4dcff;  text-decoration: none;
 }
 .ep-nav a:hover {
   background: color-mix(in srgb, var(--page-color, #2341b6) 28%, transparent);
@@ -86,8 +82,7 @@
   border-color: var(--page-color, #2341b6);
   color: #fff;
   font-weight: 700;
-  cursor: default;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: default;  box-shadow: 0 2px 8px -6px rgba(0, 0, 0, 0.45);
 }
 .ep-nav .ep-n0 { font-weight: 700; font-size: 14px; }
 .ep-nav .ep-n1 { margin-top: 6px; font-weight: 700; color: #fff; }
@@ -109,9 +104,7 @@
   width: 7px;
   height: 7px;
   border-right: 2px solid var(--page-color, #aab6e6);
-  border-bottom: 2px solid var(--page-color, #aab6e6);
-  transform: rotate(45deg) translate(-1px, -1px);
-  transition: transform 0.2s;
+  border-bottom: 2px solid var(--page-color, #aab6e6);  transform: rotate(45deg) translate(-1px, -1px);
 }
 .ep-tgl:hover { background: color-mix(in srgb, var(--page-color, #2341b6) 28%, transparent); border-color: color-mix(in srgb, var(--page-color, #2341b6) 75%, transparent); }
 .ep-tgl[aria-expanded="false"]::before { transform: rotate(-45deg); }
@@ -120,9 +113,7 @@
 .ep-nav .ep-n2 {
   margin-left: 14px;
   font-size: 13px;
-  color: #aab6e6;
-  border-radius: 0 8px 8px 0;
-  border-left-color: color-mix(in srgb, var(--page-color, #2341b6) 45%, transparent);
+  color: #aab6e6;  border-radius: 8px;
 }
 .ep-nav .ep-n2:hover, .ep-nav .ep-n2.on { color: #fff; }
 
@@ -131,17 +122,14 @@
   border: 3px solid var(--page-color, #2341b6);
   border-radius: 12px;
   background: #000;
-  overflow: hidden;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  overflow: hidden;  box-shadow: 0 6px 24px -17px rgba(0, 0, 0, 0.55);
   min-width: 0;
 }
 .ep-foot {
   margin-top: 10px;
   padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  font-family: Arial, Helvetica, sans-serif;
+  background: rgba(0, 0, 0, 0.78);  border: 1px solid rgba(255, 255, 255, 0.14);  border-radius: 12px;
+  font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
   font-size: 12px;
   line-height: 1.4;
   color: #aaa;
@@ -149,12 +137,9 @@
 
 /* ---------- сворачиваемое меню (телефон/планшет) ---------- */
 .ep-mnav {
-  margin: 0 0 10px 0;
-  background: linear-gradient(180deg, rgba(14, 20, 52, 0.92), rgba(0, 0, 0, 0.86));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-top: 3px solid var(--page-color, #2341b6);
-  border-radius: 12px;
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0 0 10px 0;  background: linear-gradient(180deg, rgba(9, 9, 11, 0.92), rgba(0, 0, 0, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.14);  border-top: 3px solid var(--page-color, #2341b6);  border-radius: 12px;
+  font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
 }
 .ep-mnav summary {
   cursor: pointer;
@@ -174,9 +159,7 @@
   width: 8px;
   height: 8px;
   border-right: 2px solid var(--page-color, #aab6e6);
-  border-bottom: 2px solid var(--page-color, #aab6e6);
-  transform: rotate(-45deg);
-  transition: transform 0.2s;
+  border-bottom: 2px solid var(--page-color, #aab6e6);  transform: rotate(-45deg);
 }
 .ep-mnav[open] summary::before { transform: rotate(45deg); }
 .ep-mnav .ep-nav { padding: 0 8px 10px 8px; }
@@ -199,12 +182,10 @@ html[data-mode="pc"] .ep-panel {
   grid-row: 1;
   min-height: 0;
   padding: 14px;
-  /* градиент фиксированной длины: у высокой панели (с деревом) тот же цвет, что у короткой (NGIV) */
-  background: linear-gradient(180deg, rgba(14, 20, 52, 0.92) 0, rgba(0, 0, 0, 0.86) 235px) rgba(0, 0, 0, 0.86);
+  /* градиент фиксированной длины: у высокой панели (с деревом) тот же цвет, что у короткой (NGIV) */  background: linear-gradient(180deg, rgba(9, 9, 11, 0.92) 0, rgba(0, 0, 0, 0.86) 235px) rgba(0, 0, 0, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-top: 3px solid var(--page-color, #2341b6);
-  border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;  box-shadow: 0 6px 24px -17px rgba(0, 0, 0, 0.45);
 }
 /* панель без дерева разделов — по высоте содержимого */
 html[data-mode="pc"] .ep-panel.ep-short { align-self: start; overflow: hidden; }
@@ -238,8 +219,7 @@ html:not([data-mode="pc"]) .ep-window > .ep-tools {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  background: rgba(14, 20, 52, 0.9);
+  padding: 10px 12px;  background: rgba(9, 9, 11, 0.9);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 html:not([data-mode="pc"]) .ep-window > .ep-tools .ep-grp { flex: 1 1 100%; }
@@ -255,10 +235,8 @@ html:not([data-mode="pc"]) .ep-panel.ep-bar {
   z-index: 20;
   margin: 0 0 12px 0;
   padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  font-family: Arial, Helvetica, sans-serif;
+  background: rgba(0, 0, 0, 0.78);  border: 1px solid rgba(255, 255, 255, 0.14);  border-radius: 12px;
+  font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif;
   color: #d8d8d8;
 }
 html:not([data-mode="pc"]) .ep-bar .ep-ptitle b { font-size: 17px; }
@@ -275,7 +253,7 @@ html:not([data-mode="pc"]) .ep-bar.ep-panel > .ep-tools { margin: 0; padding: 0;
 
 /* ---------- «Отдельно»: только сама страница, без кнопок и панелей ---------- */
 html.ep-solo #nav, html.ep-solo .bg, html.ep-solo .ep-panel, html.ep-solo .ep-mnav, html.ep-solo .ep-foot, html.ep-solo .ep-tools { display: none !important; }
-html.ep-solo body { padding-top: 0 !important; height: auto !important; overflow: auto !important; }
+html.ep-solo body { padding-top: 0 !important; height: auto !important; overflow: auto !important; background: #000 !important; }
 html.ep-solo .container { height: auto !important; max-width: none; padding: 0 !important; }
 html.ep-solo .ep-layout { display: block !important; height: auto !important; }
 html.ep-solo .ep-window { display: block !important; border: 0; border-radius: 0; box-shadow: none; }

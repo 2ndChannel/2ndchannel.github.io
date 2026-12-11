@@ -1,17 +1,33 @@
 @font-face {
 font-family: "Machina";
-src: url("2F_MachinaOrto-Medium-nohint.ttf") format("truetype");
+src: url("fonts/2F_MachinaOrto-Medium-nohint.ttf") format("truetype");
 }
 @font-face {
 font-family: "Machina";
-src: url("2F_MachinaOrto-Medium-nohint.ttf") format("truetype");
+src: url("fonts/2F_MachinaOrto-Medium-nohint.ttf") format("truetype");
 unicode-range: U+0030-0039;
 size-adjust: 111%;
+}
+@font-face {
+font-family: "IBM Plex Sans";
+src: url("fonts/IBMPlexSans-VF.ttf") format("truetype");
+font-weight: 100 700;
+font-stretch: 85% 100%;
+font-style: normal;
+font-display: swap;
+}
+@font-face {
+font-family: "IBM Plex Sans";
+src: url("fonts/IBMPlexSans-Italic-VF.ttf") format("truetype");
+font-weight: 100 700;
+font-stretch: 85% 100%;
+font-style: italic;
+font-display: swap;
 }
 body {
 margin: 0;
 padding-top: 92px;
-font-family: Arial, sans-serif;
+font-family: "IBM Plex Sans", Arial, sans-serif;
 font-size: 24px;
 color: #fff;
 background: linear-gradient(to bottom, #09143f 0%, #050a1f 100%) no-repeat fixed;
@@ -61,16 +77,17 @@ cursor: pointer;
 padding: 6px 14px;
 border-radius: 6px;
 border: none;
-background: #fff;
-color: #000;
+background: rgba(255, 255, 255, 0.08);
+color: #fff;
+text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 font-weight: bold;
-transition: background 0.2s, transform 0.1s;
-font-family: Arial, sans-serif;
+font-family: "IBM Plex Sans", Arial, sans-serif;
 font-size: 16px;
 }
-button:hover { background: #e0e0e0; }
+button:hover { background: rgba(255, 255, 255, 0.16); }
+.cs-trigger, .cs-item, .pop-item, .sk-item, .sp-tab, .plat-chip, .game-links a { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 button:active { transform: scale(0.98); }
-a { color: #2ecc71; text-decoration: none; transition: 0.3s; }
+a { color: #2ecc71; text-decoration: none;  }
 a:hover { filter: brightness(1.2); }
 .num-fix {
 font-family: inherit !important;

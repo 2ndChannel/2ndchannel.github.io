@@ -1,5 +1,5 @@
 .wk-card {
-background: rgba(0, 5, 15, 0.85);
+background: rgba(4, 4, 5, 0.85);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
 padding: 22px 24px;
@@ -8,7 +8,7 @@ max-width: min(var(--page-w), 960px);
 width: 100%;
 border-radius: 18px;
 border: 1px solid rgba(255, 255, 255, 0.1);
-box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+box-shadow: 0 12px 30px -21px rgba(0, 0, 0, 0.65);
 }
 .wk-card *, .wk-card *::before, .wk-card *::after { box-sizing: border-box; }
 .wk-sr {
@@ -23,7 +23,7 @@ white-space: nowrap;
 border: 0;
 }
 .wk-card h2 {
-font-family: "Machina", Arial, sans-serif;
+font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 font-size: 20px;
 margin: 24px 0 12px 0;
 padding-bottom: 10px;
@@ -39,7 +39,6 @@ margin: 8px 0;
 color: #e6e6e6;
 }
 .wk-card p b { color: #fff; }
-.wk-card p a { transition: color 0.2s; }
 .wk-card p a:hover { color: #ff8a4c; filter: none; }
 .wk-center { text-align: center; }
 .wk-back { font-size: 14px; }
@@ -64,7 +63,6 @@ line-height: 0;
 border-radius: 10px;
 overflow: hidden;
 border: 1px solid rgba(255, 255, 255, 0.12);
-transition: border-color 0.2s, transform 0.2s;
 -webkit-tap-highlight-color: transparent;
 }
 .wk-menu a:hover,
@@ -74,7 +72,7 @@ filter: none;
 }
 @media (hover: hover) {
 .wk-menu a:hover,
-.wk-pic:hover { transform: translateY(-2px); }
+.wk-pic:hover { transform: none; }
 }
 .wk-menu img,
 .wk-pic img {
@@ -100,7 +98,6 @@ list-style: none;
 display: flex;
 align-items: center;
 gap: 10px;
-transition: background 0.2s;
 }
 .wk-hider summary::-webkit-details-marker { display: none; }
 .wk-hider summary::before {
@@ -111,7 +108,6 @@ height: 8px;
 border-right: 2px solid #ff8a4c;
 border-bottom: 2px solid #ff8a4c;
 transform: rotate(-45deg);
-transition: transform 0.2s;
 }
 .wk-hider[open] summary::before { transform: rotate(45deg); }
 .wk-hider summary:hover { background: rgba(207, 65, 0, 0.18); }
@@ -121,7 +117,6 @@ font-size: 15px;
 line-height: 1.45;
 color: #e6e6e6;
 }
-.wk-hider-body a { transition: color 0.2s; }
 .wk-hider-body a:hover { color: #ff8a4c; filter: none; }
 :where(html:not([data-mode="pc"])) {
 .wk-card { padding: 16px; border-radius: 16px; }
