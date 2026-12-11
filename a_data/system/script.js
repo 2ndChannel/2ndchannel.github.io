@@ -98,19 +98,65 @@ navInner.classList.add('color-loaded');
 checkFitting();
 window.addEventListener('resize', checkFitting);
 window.addEventListener('modechange', checkFitting);
-function showNavBlink() {
+function playMenuIntro() {
+const menuIcon = document.getElementById('menuIcon');
+const items = Array.from(links);
+const icons = items.map(a => a.querySelector('.menu-icon'));
+const cur = items.findIndex(a => a.classList.contains('active'));
+if (cur < 0 || !menuIcon || !icons[cur]) return;
+const mk = svg => { const c = svg.cloneNode(true); c.classList.remove('menu-icon'); c.classList.add('mh-icon'); c.removeAttribute('width'); c.removeAttribute('height'); return c; };
+menuIcon.innerHTML = '';
+menuIcon.appendChild(mk(icons[cur]));
 if (!navInner.classList.contains('mobile-mode')) return;
+let reduce = false;
+try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 try {
-if (sessionStorage.getItem('navBlinkShown')) return;
-sessionStorage.setItem('navBlinkShown', '1');
+if (sessionStorage.getItem('menuIntroShown')) return;
+sessionStorage.setItem('menuIntroShown', '1');
 } catch (e) {}
-setTimeout(() => {
-if (!navInner.classList.contains('mobile-mode')) return;
-navInner.classList.add('nav-blink');
-setTimeout(() => navInner.classList.remove('nav-blink'), 2300);
-}, 700);
+if (reduce) return;
+const frames = [];
+for (let i = 0; i <= icons.length * 2; i++) frames.push(icons[(cur + i) % icons.length]);
+const stage = document.createElement('span');
+stage.className = 'menu-anim';
+menuBtn.appendChild(stage);
+let step = 0, timer = null, done = false;
+const show = i => {
+stage.innerHTML = '';
+const c = mk(frames[i]);
+if (i > 0) c.classList.add('slide-in');
+stage.appendChild(c);
+};
+const finish = () => {
+if (done) return;
+done = true;
+clearTimeout(timer);
+stage.remove();
+navInner.classList.remove('menu-anim-on');
+menuBtn.removeEventListener('pointerdown', finish);
+menuBtn.removeEventListener('click', finish);
+window.removeEventListener('modechange', finish);
+};
+const tick = () => {
+if (!navInner.classList.contains('mobile-mode')) { finish(); return; }
+step++;
+if (step < frames.length) {
+show(step);
+timer = setTimeout(tick, 120);
+} else {
+navInner.classList.add('menu-anim-end');
+finish();
+setTimeout(() => navInner.classList.remove('menu-anim-end'), 170);
 }
-showNavBlink();
+};
+navInner.classList.add('menu-anim-on');
+show(0);
+menuBtn.addEventListener('pointerdown', finish);
+menuBtn.addEventListener('click', finish);
+window.addEventListener('modechange', finish);
+timer = setTimeout(tick, 450);
+}
+playMenuIntro();
 const onNavScroll = () => {
 const y = window.scrollY || document.documentElement.scrollTop;
 if (y > 40) navInner.classList.add('compact');
@@ -193,7 +239,7 @@ const edge = stuck ? anchor.getBoundingClientRect().bottom - 4 : anchor.getBound
 const want = edge <= nb + 2;
 if (want === stuck) return;
 stuck = want;
-if (want) {  ['toggleFilters', 'toggleView'].forEach(id => { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); });  const h1 = card.offsetHeight; anchor.style.height = (h1 + 4) + 'px'; if (preH > h1) window.scrollBy({ top: h1 - preH, behavior: 'instant' });
+if (want) {  ['toggleFilters', 'toggleView', 'toggleMore'].forEach(id => { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); });  const h1 = card.offsetHeight; anchor.style.height = (h1 + 4) + 'px'; if (preH > h1) window.scrollBy({ top: h1 - preH, behavior: 'instant' });
 card.classList.add('stuck'); barH = card.offsetHeight;
 const tb = document.getElementById('toggleFilters');
 if (tb && tb.getAttribute('aria-expanded') === 'true') tb.click();
@@ -208,7 +254,7 @@ ghost.classList.add('unstick');
 ghost.setAttribute('aria-hidden', 'true');
 ghost.inert = true;
 card.after(ghost);
-setTimeout(() => ghost.remove(), 220);
+setTimeout(() => ghost.remove(), 260);
 card.classList.remove('stuck');
 anchor.style.height = '0';
 }
@@ -290,7 +336,7 @@ function setDateRange(dates, kind) {
 }
 document.addEventListener('click', e => {
   const t = e.target;
-  if (!t || !t.closest || t.closest('.top-card, .dp-popup, .cs-popup, #nav')) return;  ['toggleFilters', 'toggleView'].forEach(id => { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); });
+  if (!t || !t.closest || t.closest('.top-card, .dp-popup, .cs-popup, #nav')) return;  ['toggleFilters', 'toggleView', 'toggleMore'].forEach(id => { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); });
 });
 function setupFilters(render, defaults, extra) {
   const $ = id => document.getElementById(id);
@@ -435,6 +481,7 @@ function youtubeId(u) {
   return m ? m[1] : '';
 }
 const VK_LOGO = '/home/vkvideolive.png';
+const TW_LOGO = '/home/twitch.png';
 const vkName = u => /^https?:\/\/live\.vkvideo\.ru\//i.test(u || '') ? 'VK Live' : 'VK';
 const vkLogo = u => vkName(u) === 'VK Live' ? VK_LOGO : '/home/vk.png';
 function streamLinks(s) {
@@ -443,12 +490,15 @@ function streamLinks(s) {
     if (/^https?:\/\//i.test(url || '') && !out.some(o => o.url === url)) out.push({ k: k, name: name, url: url, cover: cover, duration: duration || '' });
   };
   const isVk = u => { try { return /(^|\.)(vk\.com|vkvideo\.ru)$/.test(new URL(u).hostname); } catch (e) { return false; } };
+  const isTw = u => { try { return /(^|\.)twitch\.tv$/.test(new URL(u).hostname); } catch (e) { return false; } };
   const id = youtubeId(s.link);
   const ytCover = id ? (s.cover || 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') : (s.cover || '');
   if (id) add('yt', 'YouTube', s.link, ytCover, s.duration);
   else if (isVk(s.link)) add('vk', vkName(s.link), s.link, s.vkCover || s.cover || vkLogo(s.link), s.duration);
+  else if (isTw(s.link)) add('tw', 'Twitch', s.link, s.twCover || s.cover || TW_LOGO, s.duration);
   else add('other', s.channel || 'Ссылка', s.link, s.cover || '', s.duration);
   if (s.vk) add('vk', vkName(s.vk), s.vk, s.vkCover || ytCover || vkLogo(s.vk), s.vkDuration);
+  if (s.twitch) add('tw', 'Twitch', s.twitch, s.twCover || ytCover || TW_LOGO, s.twDuration || s.duration);
   return out;
 }
 function streamCover(s) {
@@ -494,7 +544,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const infoBase = info.slice(); const durInfo = d => d ? ['⏱ ' + escHtml(d)] : []; info.push(...durInfo((streamLinks(s)[0] || {}).duration));
     const names = list => list.map(personLabel).join(', ');
     const links = streamLinks(s); card.href = links[0] ? links[0].url : '#';
-    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (i ? '' : ' on') + '" data-i="' + i + '" title="Открыть: ' + escHtml(l.name) + '">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
+    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Открыть: ' + escHtml(l.name) + '">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
     card.innerHTML = tabsHtml + '<div class="sp-thumb' + (/^\/home\//.test(cover) ? ' sp-logo' : '') + '"' + (cover ? '' : ' style="display:none"') + '><img src="' + escHtml(cover) + '" alt="" draggable="false">' +
       (links[0] && links[0].duration ? '<span class="sp-dur">' + escHtml(links[0].duration) + '</span>' : '') + '</div>' +
       '<div class="sp-title">' + escHtml(s.title) + '</div>' +
@@ -577,7 +627,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   const openPick = (s, links) => {
     hide();
     pick.innerHTML = '<div class="sk-box mc mc-' + s.date.slice(5, 7) + '" role="dialog" aria-modal="true"><div class="sk-title">' + escHtml(s.title) + '</div><div class="sk-sub">Где смотреть?</div>' +
-      links.map(l => '<a class="sk-item sk-' + l.k + '" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(l.name) + '</a>').join('') +
+      links.map(l => '<a class="sk-item sk-' + l.k + (l.name === 'VK Live' ? ' sk-vklive' : '') + '" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(l.name) + '</a>').join('') +
       '<button type="button" class="sk-close">Отмена</button></div>';
     pick.hidden = false;
     const f = pick.querySelector('.sk-item');

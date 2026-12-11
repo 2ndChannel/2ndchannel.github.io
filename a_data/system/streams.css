@@ -106,8 +106,8 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .top-card.stuck .head-row { display: none; }
 @keyframes stuck-in { from { transform: translate(-50%, calc(-100% - 4px)); } to { transform: translate(-50%, 0); } }
 @keyframes stuck-out { from { transform: translate(-50%, 0); } to { transform: translate(-50%, calc(-100% - 4px)); } }
-.top-card.stuck { animation: stuck-in .2s steps(8, end); }
-.top-card.stuck.unstick { animation: stuck-out .2s steps(8, end) forwards; pointer-events: none; }
+.top-card.stuck { animation: stuck-in .24s steps(16, end); }
+.top-card.stuck.unstick { animation: stuck-out .24s steps(16, end) forwards; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .top-card.stuck, .top-card.stuck.unstick { animation: none; } }
 :where(html:not([data-mode="phone"])) {
   .top-card:not(.stuck) .search-row { display: contents; }
@@ -118,8 +118,8 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .top-card.stuck .search-row input[type="search"] { padding: 3px 8px; }
 .top-card.stuck #toggleFilters { padding: 3px 9px; }
 .top-card.stuck { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.top-card.stuck::before { content: ""; position: absolute; z-index: -1; top: -3px; bottom: -1px; left: 50%; width: 100vw; transform: translateX(-50%); background: rgb(4, 4, 5); border-bottom: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6); pointer-events: none; }
-.top-card.stuck .filters-panel { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0; padding: 8px 10px 10px; background: rgba(4,4,5,0.97); border: 1px solid rgba(255,255,255,0.1); border-top: none; border-radius: 0 0 12px 12px; max-height: calc(100vh - var(--nav-h, 66px) - 56px); overflow-y: auto; box-shadow: 0 10px 22px -15px rgba(0,0,0,0.6); }
+.top-card.stuck::before { content: ""; position: absolute; z-index: -1; top: -3px; bottom: -3px; left: 50%; width: 100vw; transform: translateX(-50%); background: rgb(4, 4, 5); border-bottom: 3px solid var(--page-color, #888888); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.top-card.stuck .filters-panel { position: absolute; left: 0; right: 0; top: 100%; margin-top: 3px; padding: 8px 10px 10px; background: rgba(4,4,5,0.97); border: 3px solid var(--page-color, #888888); border-top: none; border-radius: 0; max-height: calc(100vh - var(--nav-h, 66px) - 56px); overflow-y: auto; box-shadow: 0 10px 22px -15px rgba(0,0,0,0.6); }
 :where(html[data-mode="phone"]) { .top-card { padding: 6px 10px; } .top-card h1 { font-size: 17px; } }
 .stream-side { min-width: 158px; justify-content: space-between; }
 .stream-people { display: flex; align-items: center; gap: 10px; justify-self: end; }
@@ -146,6 +146,8 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .sp-tab { flex: 1; padding: 5px 8px; border-radius: 7px; color: #fff; font-size: 12px; font-weight: bold; text-align: center; cursor: pointer; user-select: none; background: #555; opacity: 0.55;  }
 .sp-tab-yt { background: #e62117; }
 .sp-tab-vk { background: #0077ff; }
+.sp-tab-vklive { background: #c040d0; }
+.sp-tab-tw { background: #9146ff; }
 .sp-tab:hover { opacity: 1; }
 .sp-tab.on { opacity: 1; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85); }
 .sp-thumb.sp-logo img { width: auto; height: 56%; object-fit: contain; }
@@ -157,6 +159,8 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .sk-item { display: block; padding: 10px 12px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: bold; text-align: center; text-decoration: none; background: #333; }
 .sk-yt { background: #e62117; }
 .sk-vk { background: #0077ff; }
+.sk-vklive { background: #c040d0; }
+.sk-tw { background: #9146ff; }
 .sk-item:hover, .sk-item:focus-visible { filter: brightness(1.15); outline: 2px solid #fff; outline-offset: 2px; }
 .sk-close { padding: 8px; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; color: #ddd; font-size: 13px; background: transparent; cursor: pointer; }
 .sk-close:hover { background: rgba(255,255,255,0.08); }

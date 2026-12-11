@@ -94,8 +94,8 @@
 .top-card .filters-panel.games-filters > .status-group .status-list { justify-content: center; }
 .top-card .filters-panel.games-filters > .status-group .status-title { align-self: center; width: 100%; text-align: center; }
 .container::before { content: ""; position: fixed; inset: 0; z-index: 800; background: rgba(4, 4, 5, 0.78); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; pointer-events: none;  }
-body:has(:is(#toggleFilters, #toggleView)[aria-expanded="true"]) .container::before { opacity: 1; pointer-events: auto; }
-body:has(:is(#toggleFilters, #toggleView)[aria-expanded="true"]) .top-card:not(.stuck) { position: relative; z-index: 850; }
+body:has(:is(#toggleFilters, #toggleView, #toggleMore)[aria-expanded="true"]) .container::before { opacity: 1; pointer-events: auto; }
+body:has(:is(#toggleFilters, #toggleView, #toggleMore)[aria-expanded="true"]) .top-card:not(.stuck) { position: relative; z-index: 850; }
 
 .game-links a.try { width: auto; min-width: 24px; padding: 0 6px; font-size: 12px; font-weight: bold; }
 .game-links a.try.red { background: rgba(192,0,0,0.55); }
@@ -121,6 +121,8 @@ body:has(:is(#toggleFilters, #toggleView)[aria-expanded="true"]) .top-card:not(.
 .top-card .filters-panel .filter-group .dp-wrap > input, .top-card .filters-panel .filter-group .cs-wrap > select { position: absolute; left: 0; top: 0; }
 .top-card .filters-panel button.plat-toggle, .top-card .filters-panel .filter-group button.dp-trigger, .top-card .filters-panel .filter-group .cs-trigger, .top-card .filters-panel .filter-group button.dir-btn, .top-card .filters-panel .panel-actions button { box-sizing: border-box; height: 28px; padding-top: 0; padding-bottom: 0; line-height: 1.2; }
 .top-card .filters-panel .filter-group button.dir-btn { width: 28px; min-width: 28px; padding-left: 0; padding-right: 0; }
+body:has(.top-card.stuck) .nav .dev-strip { border-bottom-color: transparent; }
+.top-card.stuck:has(:is(#toggleFilters, #toggleView)[aria-expanded="true"]) .filters-panel { margin-top: 0; }
 
 .top-card .filters-panel.games-filters > .plat-group { display: contents; }
 .top-card .filters-panel.games-filters .plat-group .plat-toggle { justify-self: start; }
