@@ -522,7 +522,7 @@ function streamLinks(s) {
   const add = (k, name, url, cover, duration) => {
     if (/^https?:\/\//i.test(url || '') && !out.some(o => o.url === url)) out.push({ k: k, name: name, url: url, cover: cover, duration: duration || '' });
   };
-  const isVk = u => { try { return /(^|\.)(vk\.com|vkvideo\.ru)$/.test(new URL(u).hostname); } catch (e) { return false; } };
+  const isVk = u => { try { return /(^|\.)(vk\.com|vk\.ru|vkvideo\.ru)$/.test(new URL(u).hostname); } catch (e) { return false; } };
   const isTw = u => { try { return /(^|\.)twitch\.tv$/.test(new URL(u).hostname); } catch (e) { return false; } };
   const id = youtubeId(s.link);
   const ytCover = id ? (s.cover || 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') : (s.cover || '');
@@ -532,6 +532,13 @@ function streamLinks(s) {
   else add('other', s.channel || 'Ссылка', s.link, s.cover || '', s.duration);
   if (s.vk) add('vk', vkName(s.vk), s.vk, s.vkCover || ytCover || vkLogo(s.vk), s.vkDuration);
   if (s.twitch) add('tw', 'Twitch', s.twitch, s.twCover || ytCover || TW_LOGO, s.twDuration || s.duration);
+  (Array.isArray(s.more) ? s.more : []).forEach(m => {
+    const u = m && m.url;
+    if (isVk(u)) add('vk', vkName(u), u, s.vkCover || ytCover || vkLogo(u), m.duration);
+    else if (isTw(u)) add('tw', 'Twitch', u, s.twCover || ytCover || TW_LOGO, m.duration);
+    else if (youtubeId(u)) add('yt', 'YouTube', u, ytCover, m.duration);
+    else add('other', s.channel || 'Ссылка', u, ytCover || '', m.duration);
+  });
   return out;
 }
 function streamCover(s) {
@@ -544,7 +551,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   card.className = 'stream-preview';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
-  document.body.appendChild(card);  let showT = 0, hideT = 0, current = '', mx = null, muted = '', lastPtr = canHover ? 'mouse' : 'touch', shownY = 0;
+  document.body.appendChild(card);  let showT = 0, hideT = 0, current = '', mx = null, lastPtr = canHover ? 'mouse' : 'touch', shownY = 0;
   const hide = () => {
     clearTimeout(showT);
     clearTimeout(hideT);
@@ -555,7 +562,15 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const w = card.offsetWidth, h = card.offsetHeight;
     const nav = document.getElementById('nav-inner');
     const strip = nav ? nav.querySelector('.dev-strip') : null;
-    const topLimit = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + 8;    const bottomLimit = window.innerHeight - (canHover ? 36 : 8);
+    const topLimit = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + 8;    const bottomLimit = window.innerHeight - (canHover ? 36 : 8);    if (lastPtr === 'mouse' && px != null) {
+      const gap = 48, right = px + gap + w <= window.innerWidth - 8;
+      if (right || px - gap - w >= 8) {
+        const row = (anchor.closest('.stream-row') || anchor).getBoundingClientRect();
+        card.style.left = (right ? px + gap : px - gap - w) + 'px';
+        card.style.top = Math.max(topLimit, Math.min((row.top + row.bottom) / 2 - 24, bottomLimit - h)) + 'px';
+        return;
+      }
+    }
     const left = Math.min(Math.max(8, px == null ? r.left : px - 16), window.innerWidth - w - 8);
     let top = r.bottom + 6;
     if (top + h > bottomLimit) {
@@ -598,9 +613,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     shownY = window.scrollY || 0;
     card.classList.add('show');
   };  box.addEventListener('mousemove', e => { mx = e.clientX; }); box.addEventListener('mouseover', e => { mx = e.clientX;    if (!canHover || lastPtr !== 'mouse') return;
-    const a = hostOf(e.target);    if (!a) return;
-    if (muted === a.dataset.sid) return;
-    clearTimeout(hideT);
+    const a = hostOf(e.target);    if (!a) return;    clearTimeout(hideT);
     const visible = card.classList.contains('show');
     if (visible && current === a.dataset.sid) return;
     clearTimeout(showT);
@@ -609,7 +622,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const a = hostOf(e.target);
     if (!a) return;
     const rt = e.relatedTarget;
-    if (rt && ((a.closest('.stream-row').contains(rt) && !(rt.closest && rt.closest('.person'))) || card.contains(rt))) return;    muted = '';
+    if (rt && ((a.closest('.stream-row').contains(rt) && !(rt.closest && rt.closest('.person'))) || card.contains(rt))) return;
     clearTimeout(showT);
     hideT = setTimeout(hide, 150);
   });  const hostOf = t => { if (!t || !t.closest || t.closest('.person')) return null; const row = t.closest('.stream-row'); return row && box.contains(row) ? row.querySelector('a.stream-title') : null; };  box.addEventListener('touchstart', e => {
@@ -626,7 +639,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     hide();
   }, { passive: true });
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
-  card.addEventListener('mouseleave', () => { hideT = setTimeout(hide, 150); });  window.addEventListener('scroll', () => {
+  card.addEventListener('mouseleave', () => { if (lastPtr === 'mouse') hideT = setTimeout(hide, 150); });  window.addEventListener('scroll', () => {
     if (lastPtr !== 'mouse' && card.classList.contains('show') && Math.abs((window.scrollY || 0) - shownY) < 24) return;
     hide();
   }, { passive: true });
@@ -635,16 +648,8 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const a = e.target.closest ? e.target.closest('a.stream-title') : null;
     if (!a || !box.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     const s = byId.get(a.dataset.sid);
-    if (!s) return;
-    const multi = streamLinks(s).length > 1;
-    const shownHere = card.classList.contains('show') && current === a.dataset.sid;    if (lastPtr === 'mouse') {
-      if (!multi) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (shownHere) { muted = a.dataset.sid; hide(); }
-      else { muted = ''; clearTimeout(showT); clearTimeout(hideT); show(a); }
-      return;
-    }
+    if (!s) return;    if (lastPtr === 'mouse') return;
+    const shownHere = card.classList.contains('show') && current === a.dataset.sid;
     e.stopPropagation();
     e.preventDefault();
     if (!shownHere) { show(a); return; }
@@ -652,16 +657,17 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     hide();
     window.open(url, '_blank', 'noopener,noreferrer');
   }, true);  card.addEventListener('mouseover', e => {
-    const t = e.target.closest ? e.target.closest('.sp-tab') : null;
-    if (t && card._select) card._select(+t.dataset.i);
+    const t = e.target.closest ? e.target.closest('.sp-tab') : null;    if (t && card._select && lastPtr === 'mouse') card._select(+t.dataset.i);
   });
   card.addEventListener('click', e => {
     const t = e.target.closest ? e.target.closest('.sp-tab') : null;
-    if (!t || !card._links) return;
-    const l = card._links[+t.dataset.i];
-    if (!l) return;
+    if (!t || !card._links) return;    const i = +t.dataset.i;
+    if (!card._links[i]) return;
+    const go = lastPtr === 'mouse' || t.classList.contains('on');
+    if (card._select) card._select(i);
+    if (go) return;
     e.preventDefault();
-    e.stopPropagation();    if (card._select) card._select(+t.dataset.i);
+    e.stopPropagation();
   });
   return { hide };
 }
@@ -828,7 +834,7 @@ async function initGamesPage() {
     const k = g.streamId + '|' + g.name + '|' + (g.platform || '');
     let m = merged.get(k);
     if (!m) { m = Object.assign({}, g, { attempts: [] }); merged.set(k, m); }
-    const at = { status: g.status, timecode: g.timecode, vkTimecode: g.vkTimecode, sid: g.streamId, game: m, t: secOf(g.timecode) ?? secOf(g.vkTimecode), idx: i }; attByIdx.set(i, at);
+    const at = { status: g.status, timecode: g.timecode, vkTimecode: g.vkTimecode, twTimecode: g.twTimecode, ytTimecode: g.ytTimecode, vkVideoTimecode: g.vkVideoTimecode, sid: g.streamId, game: m, t: secOf(g.timecode) ?? secOf(g.vkTimecode), idx: i }; attByIdx.set(i, at);
     m.attempts.push(at);
     if (!perStream.has(g.streamId)) perStream.set(g.streamId, []);
     perStream.get(g.streamId).push(at);
@@ -882,20 +888,25 @@ async function initGamesPage() {
       return;
     }
     renderGrouped(list, sortVal === 'date-asc');
-  }
+  }  const chip = l => {
+    const k = l.name === 'VK Live' ? 'vklive' : l.k;
+    const icon = { yt: '/home/youtube.png', vklive: VK_LOGO, vk: '/home/vk.png', tw: TW_LOGO }[k];
+    return '<a class="pop-item pop-chip pop-' + k + '" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer">' + (icon ? '<img src="' + icon + '" alt="">' : '') + '<span>' + escHtml(l.name) + '</span></a>';
+  };
+  const chipRow = ls => '<div class="pop-row">' + ls.map(chip).join('') + '</div>';
 
   function momentLinks(a) {
     const s = sById[a.sid];
-    const out = [];
-    const add = (u, fallback) => {
+    const out = [];    const add = u => {
       if (!/^https?:\/\//i.test(u || '') || out.some(o => o.url === u)) return;
-      const vk = /^https?:\/\/([^/]*\.)?(vk\.com|vkvideo\.ru)(\/|$)/i.test(u);
-      out.push({ k: vk ? 'vk' : 'yt', name: vk ? vkName(u) + (fallback ? ' (без таймкода)' : '') : 'YouTube', url: u });
-    };
-    add(a.timecode, false);
-    add(a.vkTimecode, false);
-    if (!out.some(o => o.k === 'vk') && s && s.vk) add(s.vk, true);
-    return out;
+      const vk = /^https?:\/\/([^/]*\.)?(vk\.com|vk\.ru|vkvideo\.ru)(\/|$)/i.test(u);      const tw = !vk && /^https?:\/\/([^/]*\.)?twitch\.tv(\/|$)/i.test(u);      out.push({ k: vk ? (vkName(u) === 'VK Live' ? 'vklive' : 'vk') : tw ? 'tw' : 'yt', name: vk ? vkName(u) : tw ? 'Twitch' : 'YouTube', url: u });
+    };    add(a.ytTimecode); add(a.timecode);
+    add(a.vkTimecode); add(a.vkVideoTimecode); add(a.twTimecode);
+    const mu = s ? (Array.isArray(s.more) ? s.more : []).map(m => m && m.url).filter(x => /^https?:\/\/([^/]*\.)?(vk\.com|vk\.ru|vkvideo\.ru)(\/|$)/i.test(x || '')) : [];
+    const vkBase = s && (s.vk || mu.find(x => /^https?:\/\/live\.vkvideo\.ru\//i.test(x)) || mu[0]);
+    if (!out.some(o => o.k.startsWith('vk')) && vkBase) add(vkBase);
+    const rank = { yt: 0, vklive: 1, vk: 2, tw: 3 };    const list = out.some(x => x.k !== 'vk') ? out.filter(x => x.k !== 'vk') : out;
+    return list.sort((x, y) => rank[x.k] - rank[y.k]);
   }
 
   function momentLink(a, cls, text, title) {
@@ -986,19 +997,22 @@ async function initGamesPage() {
     if (!b || e.target.closest('.game-links')) return;
     e.stopPropagation();    const g = allGames[+b.dataset.gi];
     if (!g) return;
-    if (!pop.hidden && pop.dataset.gi === b.dataset.gi) { closePop(); return; }
-    const urls = []; const link = (u, text) => { urls.push(u); return '<a class="pop-item" href="' + u + '" target="_blank" rel="noopener noreferrer">' + escHtml(text) + '</a>'; };
-    const items = [];    g.attempts.forEach((a, i) => {
+    if (!pop.hidden && pop.dataset.gi === b.dataset.gi) { closePop(); return; }    const urls = [], items = [];
+    g.attempts.forEach((a, i) => {
       const ls = momentLinks(a);
-      ls.forEach(m => {
-        const base = g.attempts.length > 1 ? 'Попытка ' + (i + 1) + ' · запуск №' + a.no + ' · ' + (statusIcon[a.status] || '') : '';
-        const text = base ? (ls.length > 1 ? base + ' · ' + m.name : base) : (ls.length > 1 ? 'Смотреть: ' + m.name : 'Перейти к просмотру');
-        items.push(link(escHtml(m.url), '🎥 ' + text));
-      });
+      if (!ls.length) return;
+      if (g.attempts.length > 1) items.push('<div class="pop-try ' + a.status + '">Попытка ' + (i + 1) + ' · запуск №' + a.no + ' · ' + (statusIcon[a.status] || '') + '</div>');
+      items.push(chipRow(ls));
+      urls.push(...ls.map(l => l.url));
     });
     const dl = safeUrl(g.download);
-    if (dl) items.push(link(dl, '📥 Скачать / страница игры'));
-    if (!items.length) { closePop(); return; } if (items.length === 1) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');
+    if (dl) {
+      urls.push(dl);
+      items.push('<a class="pop-item pop-dl" href="' + dl + '" target="_blank" rel="noopener noreferrer">📥 Скачать / страница игры</a>');
+    }
+    if (!urls.length) { closePop(); return; }
+    if (urls.length === 1) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }
+    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');
     pop.dataset.gi = b.dataset.gi;
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
@@ -1029,8 +1043,7 @@ async function initGamesPage() {
     e.preventDefault();
     e.stopPropagation();
     const r = el.getBoundingClientRect();
-    const hasPt = e.clientX || e.clientY;
-    openPop(title, ls.map(l => '<a class="pop-item" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer">🎥 ' + escHtml(l.name) + '</a>'), hasPt ? e.clientX : r.left, hasPt ? e.clientY : r.bottom);
+    const hasPt = e.clientX || e.clientY;    openPop(title, [chipRow(ls)], hasPt ? e.clientX : r.left, hasPt ? e.clientY : r.bottom);
   }, true);
   setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus]);
 }
