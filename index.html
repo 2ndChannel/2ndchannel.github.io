@@ -42,26 +42,41 @@
 </noscript>
 </div>
 <div class="container">
-
-<div class="horizontal-container news-row">
-<div id="news-block" class="alert-box">
-<span id="news-text"></span>
-<div id="countdown" class="timer"></div>
-<button id="close-news" class="alert-close">✖</button>
+<div class="side-col">
+<div class="home-card intro-card side-card">
+<div class="side-tabs" id="side-tabs" hidden>
+<button type="button" class="side-tab on" data-tab="about"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>2nd Channel</button>
+<button type="button" class="side-tab" data-tab="news" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M8 9h5M8 13h5"/></svg>Новости</button>
+<button type="button" class="side-tab" data-tab="donate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/></svg>Донаты</button>
 </div>
-</div>
-<div class="home-card">
+<div class="side-pane" id="pane-about">
 <h1>2nd Channel</h1>
-<p>
-Добро пожаловать на 2nd Channel – площадку, посвящённую ретроиграм, фан-проектам по их мотивам и и другим темам<br>
-<br>
-Здесь:<br>
-🥷🏼 Страницы Team Ninja Unkende 4 / Ninja Gaiden 4 и иных фан-проектов<br>
-📊 Статистика по прямым эфирам<br>
-🕹️ Список игр со стримов: таймкоды, ссылки на скачивание<br>
-🗂️ Дополнительные материалы<br>
-<span class="home-marks">🟩🟧🟥🟨🟦</span>
-</p>
+<p class="intro-lead">Добро пожаловать на 2nd Channel – площадку, посвящённую ретроиграм, фан-проектам по их мотивам и другим темам</p>
+<p class="intro-list"><span class="intro-h">Здесь:</span><span>🥷🏼 Страницы Team Ninja Unkende 4 / Ninja Gaiden 4 и иных фан-проектов</span><span>📊 Статистика по прямым эфирам</span><span>🕹️ Список игр со стримов: таймкоды, ссылки на скачивание</span><span>🗂️ Дополнительные материалы</span><span class="home-marks">🟩🟧🟥🟨🟦</span></p>
+</div>
+<div class="side-pane" id="news-block" hidden>
+<div id="news-list"></div>
+</div>
+<div class="side-pane" id="pane-donate" hidden>
+<p>Поддержка разработки Team Ninja Unkende 4, трансляций и роликов. Эксклюзивов за деньги нет: всё, что выходит на канале, доступно бесплатно.</p>
+<div class="youtube-grid donate-grid">
+<a href="https://www.donationalerts.com/r/2ndchannel" target="_blank" rel="noopener noreferrer" class="yt-item da-plat">
+<div class="yt-img-box donate-mark">DA</div>
+<div class="yt-info">
+<span class="yt-title">DonationAlerts</span>
+<span class="yt-desc">Разовый донат любой суммы</span>
+</div>
+</a>
+<a href="https://boosty.to/2ndchannel/donate" target="_blank" rel="noopener noreferrer" class="yt-item boosty-plat">
+<div class="yt-img-box donate-mark">B</div>
+<div class="yt-info">
+<span class="yt-title">Boosty</span>
+<span class="yt-desc">Разовый платёж или номинальная подписка</span>
+</div>
+</a>
+</div>
+</div>
+</div>
 </div>
 <div class="home-card links">
 <h2 class="title-with-icon">
@@ -177,58 +192,97 @@ YouTube
 </div>
 <script src="a_data/system/script.js"></script>
 <script>
-const newsBlock = document.getElementById("news-block");
-const newsText = document.getElementById("news-text");
-const countdownEl = document.getElementById("countdown");
-const closeBtn = document.getElementById("close-news");
-function parseLinks(text) {
-return text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-}
-function startCountdown(eventDate, finishedText) {
-function updateTimer() {
-const now = new Date();
-let diff = Math.floor((eventDate - now) / 1000);
-if (diff > 0) {
-const h = Math.floor(diff / 3600);
-const m = Math.floor((diff % 3600) / 60);
-const s = diff % 60;
-countdownEl.textContent = `До начала: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-} else {
-countdownEl.textContent = finishedText || "Событие началось!";
-clearInterval(timerInterval);
-}
-}
-updateTimer();
-const timerInterval = setInterval(updateTimer, 1000);
-}
-function isVisible(news, now) {
-let start = news.startDate ? new Date(news.startDate) : null;
-let end = news.endDate ? new Date(news.endDate) : null;
-return (!start || now >= start) && (!end || now <= end);
-}
-fetch("a_data/news/news.json")
-.then(r => r.json())
-.then(newsArray => {
-const now = new Date();
-let activeNews = newsArray.find(n => n.id !== "always" && isVisible(n, now) && !localStorage.getItem("newsClosed_" + n.id));
-if (!activeNews) activeNews = newsArray.find(n => n.id === "always" && !localStorage.getItem("newsClosed_always"));
-if (activeNews) {
-let text = activeNews.text;
-if (activeNews.eventTime) {
-const [hours, minutes] = activeNews.eventTime.split(":").map(Number);
-const eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
-text = text.replace("{eventTime}", activeNews.eventTime);
-if (now < eventDate) startCountdown(eventDate, activeNews.startedText);
-else countdownEl.textContent = activeNews.startedText || "Уже в эфире!";
-} else countdownEl.style.display = "none";
-newsText.innerHTML = parseLinks(text);
-newsBlock.style.display = "block";
-closeBtn.onclick = () => {
-newsBlock.style.display = "none";
-localStorage.setItem("newsClosed_" + activeNews.id, "true");
+(function () {
+const AUTHOR_TZ = "+04:00";
+const LIVE_HOURS = 6;
+const box = document.getElementById("news-block");
+const list = document.getElementById("news-list");
+const tabs = document.getElementById("side-tabs");
+const aboutPane = document.getElementById("pane-about");
+const select = name => {
+document.querySelectorAll(".side-tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+aboutPane.hidden = name !== "about";
+box.hidden = name !== "news";
+document.getElementById("pane-donate").hidden = name !== "donate";
 };
-}
+let picked = false;
+document.querySelectorAll(".side-tab").forEach(b => b.addEventListener("click", () => {
+picked = true;
+select(b.dataset.tab);
+}));
+tabs.hidden = false;
+const pad = n => String(n).padStart(2, "0");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const parseTime = s => {
+if (!s) return null;
+let t = String(s).trim().replace(" ", "T");
+if (/^\d{4}-\d\d-\d\d$/.test(t)) t += "T00:00";
+if (!/(Z|[+-]\d\d:?\d\d)$/i.test(t)) t += AUTHOR_TZ;
+const d = new Date(t);
+return isNaN(d.getTime()) ? null : d;
+};
+const timeStr = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const mid = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const dateStr = (d, now) => {
+const diff = Math.round((mid(d) - mid(now)) / 864e5);
+if (diff === 0) return "сегодня";
+if (diff === 1) return "завтра";
+if (diff === -1) return "вчера";
+const o = d.getFullYear() === now.getFullYear() ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" };
+return d.toLocaleDateString("ru-RU", o);
+};
+const render = (text, ev, now) => {
+let t = String(text || "");
+if (ev) t = t.split("{when}").join(dateStr(ev, now) + " в " + timeStr(ev)).split("{time}").join(timeStr(ev)).split("{date}").join(dateStr(ev, now));
+return escHtml(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+};
+const fmtLeft = s => {
+const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+return (d ? d + " д " : "") + pad(h) + ":" + pad(m) + ":" + pad(x);
+};
+fetch("a_data/news/news.json", { cache: "no-cache" })
+.then(r => r.json())
+.then(items => {
+const now = new Date();
+const live = [];
+(Array.isArray(items) ? items : []).forEach(n => {
+const pub = parseTime(n.date);
+const ev = parseTime(n.event);
+const until = parseTime(n.until) || (ev ? new Date(ev.getTime() + (n.liveHours || LIVE_HOURS) * 36e5) : null);
+if (pub && pub > now) return;
+if (until && until < now) return;
+live.push({ n: n, pub: pub, ev: ev });
 });
+live.sort((a, b) => (b.n.pinned ? 1 : 0) - (a.n.pinned ? 1 : 0) || (b.pub ? b.pub.getTime() : 0) - (a.pub ? a.pub.getTime() : 0));
+if (!live.length) return;
+list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 ? '<span class="news-new">новое</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
+const timers = [];
+live.forEach((x, i) => {
+if (x.ev) timers.push({ ev: x.ev.getTime(), started: x.n.startedText || "", el: list.querySelector('.news-timer[data-i="' + i + '"]') });
+});
+const tick = () => {
+const t0 = Date.now();
+timers.forEach(t => {
+const left = Math.floor((t.ev - t0) / 1000);
+if (left > 0) {
+t.el.textContent = "До начала: " + fmtLeft(left);
+t.el.hidden = false;
+} else if (t.started) {
+t.el.textContent = t.started;
+t.el.classList.add("live");
+t.el.hidden = false;
+} else t.el.hidden = true;
+});
+};
+if (timers.length) {
+tick();
+setInterval(tick, 1000);
+}
+document.querySelector('.side-tab[data-tab="news"]').hidden = false;
+if (!picked) select("news");
+})
+.catch(() => {});
+})();
 </script>
 </body>
 </html>

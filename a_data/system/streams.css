@@ -61,6 +61,12 @@
 .stream-main { min-width: 0; display: flex; align-items: flex-start; gap: 6px; }
 .stream-main .stream-title { flex: 0 1 auto; min-width: 0; }
 .stream-types { flex: none; display: inline-flex; gap: 3px; font-size: 14px; line-height: 1.2; cursor: help; }
+.stream-types .st { display: inline-flex; }
+.stream-types .st svg { display: block; width: 17px; height: 17px; }
+.stream-types .st { color: #c4c4c4; }
+@supports (color: color-mix(in srgb, red 50%, blue)) { .stream-row.mc .stream-types .st { color: color-mix(in srgb, var(--mc) 45%, #fff); } }
+.stream-types .st { display: inline-flex; }
+.stream-types .st svg { display: block; width: auto; height: 18px; }
 .stream-title { display: block; font-weight: normal; font-size: 14.5px; line-height: 1.2; color: #fff; text-decoration: none; }
 a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .stream-row .stream-title { color: #fff; font-weight: bold; }
