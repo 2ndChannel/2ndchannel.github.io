@@ -370,6 +370,7 @@ to { transform: none; }
 animation: none;
 }
 }
+:where(html[data-mode="phone"]) body:has(#nav),
 body:has(#nav-inner.mobile-mode) {
 padding-top: 76px;
 }

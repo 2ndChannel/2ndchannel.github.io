@@ -540,6 +540,7 @@ content: "Страница собрана наспех, не отредакти�
 display: block;
 margin: 0;
 }
+& body:has(#nav),
 & body:has(#nav-inner.mobile-mode) { padding-top: 90px; }
 }
 .tnu-pair > .tnu-deco {

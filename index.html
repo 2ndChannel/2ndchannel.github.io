@@ -47,18 +47,15 @@
 <div class="side-tabs" id="side-tabs" hidden>
 <button type="button" class="side-tab on" data-tab="about"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>2nd Channel</button>
 <button type="button" class="side-tab" data-tab="news" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M8 9h5M8 13h5"/></svg>Новости</button>
-<button type="button" class="side-tab" data-tab="donate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/></svg>Донаты</button>
+<button type="button" class="side-fold" id="side-fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
 <div class="side-pane" id="pane-about">
 <h1>2nd Channel</h1>
 <p class="intro-lead">Добро пожаловать на 2nd Channel – площадку, посвящённую ретроиграм, фан-проектам по их мотивам и другим темам</p>
 <p class="intro-list"><span class="intro-h">Здесь:</span><span>🥷🏼 Страницы Team Ninja Unkende 4 / Ninja Gaiden 4 и иных фан-проектов</span><span>📊 Статистика по прямым эфирам</span><span>🕹️ Список игр со стримов: таймкоды, ссылки на скачивание</span><span>🗂️ Дополнительные материалы</span><span class="home-marks">🟩🟧🟥🟨🟦</span></p>
-</div>
-<div class="side-pane" id="news-block" hidden>
-<div id="news-list"></div>
-</div>
-<div class="side-pane" id="pane-donate" hidden>
-<p>Поддержка разработки Team Ninja Unkende 4, трансляций и роликов. Эксклюзивов за деньги нет: всё, что выходит на канале, доступно бесплатно.</p>
+<div class="donate-block">
+<h3 class="donate-title">Финансовая благодарность</h3>
+<p class="intro-lead">Поддержка разработки Team Ninja Unkende 4, трансляций и роликов. Эксклюзивов за деньги нет: всё, что выходит на канале, доступно бесплатно.</p>
 <div class="youtube-grid donate-grid">
 <a href="https://www.donationalerts.com/r/2ndchannel" target="_blank" rel="noopener noreferrer" class="yt-item da-plat">
 <div class="yt-img-box donate-mark">DA</div>
@@ -75,6 +72,10 @@
 </div>
 </a>
 </div>
+</div>
+</div>
+<div class="side-pane" id="news-block" hidden>
+<div id="news-list"></div>
 </div>
 </div>
 </div>
@@ -203,12 +204,46 @@ const select = name => {
 document.querySelectorAll(".side-tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
 aboutPane.hidden = name !== "about";
 box.hidden = name !== "news";
-document.getElementById("pane-donate").hidden = name !== "donate";
 };
+const card = document.querySelector(".side-card");
+const fold = document.getElementById("side-fold");
+const setOpen = open => {
+card.classList.toggle("folded", !open);
+fold.setAttribute("aria-expanded", open);
+fold.setAttribute("aria-label", open ? "Свернуть" : "Развернуть");
+};
+let introTimer = 0;
+const endIntro = () => {
+clearTimeout(introTimer);
+card.classList.remove("intro", "unfolding");
+try { sessionStorage.setItem("homeIntro", "1"); } catch (e) {}
+};
+const keepOpen = open => {
+endIntro();
+setOpen(open);
+try { localStorage.setItem("homeSideFolded", open ? "0" : "1"); } catch (e) {}
+};
+let folded = false;
+let seen = false;
+try { folded = localStorage.getItem("homeSideFolded") === "1"; } catch (e) {}
+try { seen = sessionStorage.getItem("homeIntro") === "1"; } catch (e) {}
+if (folded) setOpen(false);
+else if (seen || document.documentElement.dataset.mode === "pc") setOpen(true);
+else {
+setOpen(false);
+card.classList.add("intro");
+introTimer = setTimeout(() => {
+endIntro();
+card.classList.add("unfolding");
+setOpen(true);
+}, 2500);
+}
+fold.addEventListener("click", () => keepOpen(card.classList.contains("folded")));
 let picked = false;
 document.querySelectorAll(".side-tab").forEach(b => b.addEventListener("click", () => {
 picked = true;
 select(b.dataset.tab);
+keepOpen(true);
 }));
 tabs.hidden = false;
 const pad = n => String(n).padStart(2, "0");
