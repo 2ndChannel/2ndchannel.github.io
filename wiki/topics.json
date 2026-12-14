@@ -1,0 +1,35 @@
+[
+  {
+    "id": "site",
+    "title": "Сайт 2nd Channel",
+    "updated": "2026-05-04",
+    "summary": "Как делается этот сайт.",
+    "sections": [
+      { "title": "О теме", "text": "Сайт разрабатывался с помощью ИИ, в том числе Gemini." },
+      { "title": "Комментарий автора", "text": "Пример: замените на свой текст." }
+    ],
+    "links": [{ "name": "Gemini", "url": "https://gemini.google.com/" }],
+    "streams": [{ "id": "s164", "note": "Новый сайт" }, { "id": "s166", "note": "Работа с Gemini" }]
+  },
+  {
+    "id": "rollergames",
+    "title": "RollerGames: хак и редактор",
+    "updated": "2026-11-29",
+    "summary": "Изменения в игре и редактор для неё.",
+    "sections": [
+      { "title": "О теме", "text": "Пример: опишите, что меняется в игре и чем." }
+    ],
+    "links": [],    "streams": [{ "id": "s182" }]
+  },
+  {
+    "id": "twitch-test",
+    "title": "Тест Twitch: запись эфира",
+    "updated": "2026-12-14",
+    "summary": "Проверка встроенного плеера Twitch и таймкодов из описания записи.",
+    "sections": [
+      { "title": "О теме", "text": "Тестовая тема: запись стрима #172 на Twitch открывается во встроенном плеере, кнопки таймкодов перематывают её на нужный момент." }
+    ],
+    "links": [],
+    "streams": [{ "id": "s172", "note": "Запись на Twitch", "marksOn": "tw", "marksFile": "/wiki/marks/s172-twitch.txt" }]
+  }
+]

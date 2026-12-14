@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<script src="../a_data/system/mode.js"></script>
+<link rel="stylesheet" href="../a_data/system/style.css">
+<link rel="stylesheet" href="../a_data/system/scrollbar.css">
+<link rel="stylesheet" href="../a_data/system/topics.css">
+<title>Тест таймкодов | 2nd Channel</title>
+<style>
+.tt{max-width:860px;margin:0 auto;padding:12px;position:relative}
+.tt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tt button{padding:6px 12px;cursor:pointer}
+.tt button[aria-pressed="true"]{outline:2px solid #39ff14}
+</style>
+</head>
+<body>
+<div class="tt">
+<h1>Тест таймкодов: YouTube, VK, VK Live</h1>
+<div class="tt-row">
+<button type="button" id="b-yt">▶ YouTube</button>
+<button type="button" id="b-vk">▶ VK</button>
+<button type="button" id="b-vkl">▶ VK Live</button>
+</div>
+<div class="tt-row" id="state">VK-таймкоды откроются в: VK</div>
+<div id="player"></div>
+<div id="list">Загрузка…</div>
+</div>
+<script src="../a_data/system/player.js"></script>
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+const host = $('player');
+const list = $('list');
+let platform = 'vk';
+TP.mount(host);
+const pick = p => {
+platform = p;
+$('state').textContent = 'VK-таймкоды откроются в: ' + (p === 'vkl' ? 'VK Live' : 'VK');
+$('b-vk').setAttribute('aria-pressed', p === 'vk');
+$('b-vkl').setAttribute('aria-pressed', p === 'vkl');
+};
+try {
+const [streams, games] = await Promise.all(['/streams/streams.json', '/games/games.json'].map(u => fetch(u).then(r => r.json())));
+const s = streams.find(x => x.id === 's183');
+const urls = s.more.map(m => m.url);
+const live = new URL(urls.find(u => u.includes('live.vkvideo.ru')));
+const vk = new URL(urls.find(u => /\/\/vk\.(ru|com)\//.test(u)));
+const vkAt = t => { vk.searchParams.set('t', t); return vk.href; };
+const liveAt = t => { live.searchParams.set('tc', t); return live.href; };
+const inline = url => { if (!TP.play(url)) window.open(url, '_blank', 'noopener'); };
+const openLive = t => {
+host.textContent = '';
+TP.mount(host);
+window.open(liveAt(t), 'vklive');
+};
+const vkGo = t => platform === 'vkl' ? openLive(t) : inline(vkAt(t));
+$('b-yt').onclick = () => inline(s.link);
+$('b-vk').onclick = () => { pick('vk'); inline(vkAt(0)); };
+$('b-vkl').onclick = () => { pick('vkl'); openLive(0); };
+pick('vk');
+list.textContent = '';
+const button = (text, fn) => {
+const b = document.createElement('button');
+b.type = 'button';
+b.textContent = text;
+b.onclick = fn;
+return b;
+};
+games.filter(g => g.streamId === s.id && g.vkTimecode && g.timecode)
+.map(g => ({ name: g.name, yt: g.timecode, t: Number(new URL(g.vkTimecode).searchParams.get('tc')) }))
+.sort((a, b) => a.t - b.t)
+.forEach(g => {
+const row = document.createElement('div');
+row.className = 'tt-row';
+const name = document.createElement('b');
+name.textContent = g.name;
+row.append(name, button('YouTube ' + TP.fmt(TP.parse(g.yt).t), () => inline(g.yt)), button('VK ' + TP.fmt(g.t), () => vkGo(g.t)));
+list.append(row);
+});
+} catch (e) {
+list.textContent = 'Ошибка: ' + e.message;
+}
+})();
+</script>
+</body>
+</html>
