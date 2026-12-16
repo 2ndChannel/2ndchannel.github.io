@@ -519,6 +519,7 @@ margin-top: 0;
 .tnu-help { grid-template-columns: 1fr; }
 .tnu-help-img { max-width: 360px; margin: 0 auto; }
 }
+html:root { --nav-pad: 92px; --nav-pad-phone: 76px; }
 .dev-strip::after {
 content: "• Страница собрана наспех, не отредактирована";
 margin-left: 0.6em;

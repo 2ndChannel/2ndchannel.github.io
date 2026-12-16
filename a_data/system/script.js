@@ -38,14 +38,38 @@ if (secM) { const rest = pth.slice(pth.indexOf(secM[0]) + secM[0].length); relPa
 const response = await fetch(relPath + 'a_data/system/nav.html');
 const html = await response.text();
 navCont.innerHTML = html;
+if (!secM || secM[1] !== 'tnu4') {
+const devStrip = navCont.querySelector('.dev-strip');
+if (devStrip) devStrip.remove();
+}
 const navInner = document.getElementById('nav-inner');
 const menuList = document.getElementById('menu-list');
 const menuBtn = document.getElementById('menu-btn');
 const menuTitle = document.getElementById('menuTitle');
 const checkFitting = () => {
-navInner.classList.remove('mobile-mode', 'tight');
+navInner.classList.remove('mobile-mode', 'tight', 'icons', 'short');
+const iconsFit = () => {
+const over = () => menuList.scrollWidth > navInner.clientWidth - 16;
+const wasCompact = navInner.classList.contains('compact');
+navInner.classList.remove('compact');
+navInner.classList.add('mobile-mode', 'icons');
+const tryFit = (short, from, to) => {
+navInner.classList.toggle('short', short);
+for (let fs = from; fs >= to; fs -= 0.5) {
+navInner.style.setProperty('--nav-fs', fs + 'px');
+if (!over()) return true;
+}
+return false;
+};
+const ok = tryFit(false, 14, 12) || tryFit(true, 14, 11);
+if (wasCompact) navInner.classList.add('compact');
+if (ok) return true;
+navInner.classList.remove('icons', 'short');
+navInner.style.removeProperty('--nav-fs');
+return false;
+};
 if (document.documentElement.dataset.mode === 'phone') {
-navInner.classList.add('mobile-mode');
+if (!iconsFit()) navInner.classList.add('mobile-mode');
 return;
 }
 const overflow = () => menuList.scrollWidth > navInner.clientWidth - 20;
@@ -53,6 +77,7 @@ if (!overflow()) return;
 navInner.classList.add('tight');
 if (!overflow()) return;
 navInner.classList.remove('tight');
+if (iconsFit()) return;
 navInner.classList.add('mobile-mode');
 };
 menuBtn.onclick = (e) => {
@@ -69,6 +94,9 @@ links.forEach(link => {
 const rawHref = link.getAttribute('href');
 link.href = relPath + rawHref;
 const linkPath = link.pathname.replace(/\/$/, "").toLowerCase();
+const fullLabel = (link.querySelector('.ml-full') || link).textContent.trim();
+link.title = fullLabel;
+link.setAttribute('aria-label', fullLabel);
 const btnColor = getComputedStyle(link).getPropertyValue('--btn-color').trim();
 if (btnColor.includes('216, 164, 0') || btnColor.includes('#d8a400')) {
 link.classList.add('is-yellow');
@@ -79,7 +107,7 @@ const isCurrent = (currentPath === linkPath && rawHref !== "./") || (rawHref ===
 if (isHome || isCurrent) {
 link.classList.add('active');
 foundActive = true;
-if (menuTitle) menuTitle.textContent = link.innerText.trim();
+if (menuTitle) menuTitle.textContent = fullLabel;
 if (btnColor) {
 navInner.style.setProperty('--active-color', btnColor);
 document.documentElement.style.setProperty('--page-color', btnColor);
@@ -98,6 +126,8 @@ navInner.classList.add('color-loaded');
 checkFitting();
 window.addEventListener('resize', checkFitting);
 window.addEventListener('modechange', checkFitting);
+window.addEventListener('load', checkFitting);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkFitting);
 function playMenuIntro() {
 const menuIcon = document.getElementById('menuIcon');
 const items = Array.from(links);
@@ -107,7 +137,7 @@ if (cur < 0 || !menuIcon || !icons[cur]) return;
 const mk = svg => { const c = svg.cloneNode(true); c.classList.remove('menu-icon'); c.classList.add('mh-icon'); c.removeAttribute('width'); c.removeAttribute('height'); return c; };
 menuIcon.innerHTML = '';
 menuIcon.appendChild(mk(icons[cur]));
-if (!navInner.classList.contains('mobile-mode')) return;
+if (!navInner.classList.contains('mobile-mode') || navInner.classList.contains('icons')) return;
 let reduce = false;
 try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 let introShown = false;
@@ -141,7 +171,7 @@ if (anim) { anim.onfinish = null; anim.cancel(); anim = null; }
 if (stage) { stage.remove(); stage = null; }
 hamburger.style.visibility = '';
 };
-const isMobile = () => navInner.classList.contains('mobile-mode');
+const isMobile = () => navInner.classList.contains('mobile-mode') && !navInner.classList.contains('icons');
 const scheduleIdle = () => {
 clearTimeout(idleTimer);
 idleTimer = setTimeout(() => {
@@ -203,7 +233,7 @@ console.error('Ошибка загрузки навигации:', err);
 }
 }
 function fixNumbers() {
-document.querySelectorAll('h1, h2, h3, .menu-links a').forEach(el => {
+document.querySelectorAll('h1, h2, h3, .menu-links a .ml-full, .menu-links a .ml-short').forEach(el => {
 if (window.getComputedStyle(el).fontFamily.toLowerCase().includes("machina") && !el.querySelector('.num-fix')) {
 Array.from(el.childNodes).forEach(node => {
 if (node.nodeType === Node.TEXT_NODE) {
@@ -227,9 +257,14 @@ function setupToTop() {
   b.setAttribute('aria-label', 'Наверх');
   b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
   b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  document.body.appendChild(b);
-  const check = () => b.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop) > 300);
+  document.body.appendChild(b);  const check = () => {
+    const rule = typeof window.toTopRule === 'function' ? window.toTopRule() : null;
+    const show = typeof rule === 'boolean' ? rule : (window.scrollY || document.documentElement.scrollTop) >= window.innerHeight;
+    b.classList.toggle('show', show);
+  };
+  window.refreshToTop = check;
   window.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check);
   check();
 }
 document.addEventListener("DOMContentLoaded", () => {loadNavbar(); fixNumbers(); setupToTop(); });

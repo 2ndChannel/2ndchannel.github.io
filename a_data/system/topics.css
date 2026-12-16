@@ -8,9 +8,9 @@
 .wiki-marks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .wiki-marks a.wiki-tc { white-space: normal; max-width: 100%; border-radius: 12px; }
 .wiki-tp { margin-bottom: 8px; }
-#wiki-player { position: sticky; top: 96px; z-index: 30; }
+#wiki-player { position: sticky; top: 75px; z-index: 30; }
 #wiki-player:empty { display: none; }
-:root[data-mode="phone"] #wiki-player { top: 84px; }
+:root[data-mode="phone"] #wiki-player { top: 63px; }
 .tp-box { width: min(100%, calc(60vh * 16 / 9)); margin: 0 auto 10px; background: #000; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
 .tp-box[hidden] { display: none; }
 .tp-vid { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }

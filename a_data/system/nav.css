@@ -372,5 +372,18 @@ animation: none;
 }
 :where(html[data-mode="phone"]) body:has(#nav),
 body:has(#nav-inner.mobile-mode) {
-padding-top: 76px;
+padding-top: var(--nav-pad-phone, 61px);
 }
+.ml-short { display: none; }
+.nav.mobile-mode.icons { padding: 0 8px; }
+.nav.mobile-mode.icons .mobile-header { display: none; }
+.nav.mobile-mode.icons .menu-links { display: flex; flex-direction: row; position: static; top: auto; width: auto; padding: 0; gap: 9px; background: none; border-bottom: none; z-index: auto; }
+.nav.mobile-mode.icons .menu-links a { width: auto; margin: 0; padding: 0.4em 0.7em 0.3em; justify-content: center; gap: 0.55em; font-size: var(--nav-fs, 13px); letter-spacing: 0.03em; color: color-mix(in srgb, var(--btn-color) 72%, #ffffff); }
+.nav.mobile-mode.icons .menu-links a:hover, .nav.mobile-mode.icons .menu-links a.active { color: #ffffff; }
+.nav.mobile-mode.icons .menu-links a:not(.active) .menu-label { display: none; }
+.nav.mobile-mode.icons .menu-links a .menu-icon { width: 1.4em; height: 1.4em; }
+.nav.mobile-mode.icons.short .ml-full { display: none; }
+.nav.mobile-mode.icons.short .ml-short { display: inline; }
+.nav.mobile-mode.icons, .nav.mobile-mode.icons.compact { height: 42px; }
+.nav.mobile-mode.icons .menu-links, .nav.mobile-mode.icons.compact .menu-links { top: auto; }
+html body:has(#nav-inner.mobile-mode.icons) { padding-top: calc(var(--nav-pad-phone, 61px) - 14px); }
