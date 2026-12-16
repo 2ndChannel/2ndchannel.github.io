@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>setTimeout(function () { if (window.pageModeReady || document.body) return; var d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;white-space:pre-line;background:#040405;border-bottom:3px solid #d4af37;color:#d4af37;font:italic 13px/1.4 Arial,sans-serif'); d.textContent = '⏳ Загрузка страницы…\nПохоже, она долго открывается. Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.'; document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000);</script>
 <script src="a_data/system/mode.js"></script>
 <link rel="stylesheet" href="a_data/system/style.css">
 <link rel="stylesheet" href="a_data/system/nav.css">
@@ -64,7 +65,7 @@
 </div>
 <div class="side-pane" id="pane-support" hidden>
 <div class="donate-block">
-<p class="intro-lead"><span class="donate-line"><span class="donate-ico">💚</span><span>Спасибо всем желающим поддержать 2nd Channel донатом или подпиской: добрым словом, вопросом, смешным и по теме разговора.</span></span><span class="donate-line"><span class="donate-ico">💬</span><span>Не забывайте про важность сохранения дружеской и уютной атмосферы для зрителей.</span></span></p>
+<p class="intro-lead"><span class="donate-line"><span class="donate-ico">💚</span><span>Спасибо всем желающим поддержать 2nd Channel донатом или подпиской: добрым словом, вопросом, смешным сообщением или по теме разговора.</span></span><span class="donate-line"><span class="donate-ico">💬</span><span>Не забывайте про важность сохранения дружеской и уютной атмосферы для зрителей.</span></span></p>
 <p class="intro-lead donate-note"><span class="donate-line"><span class="donate-ico">🔓</span><span>Эксклюзивов для донатеров нет: всё остаётся открытым для всех.</span></span><span class="donate-line"><span class="donate-ico">💰</span><span>Проекты от финансирования не зависят, но поддержка, конечно, не помешает и даёт дополнительную мотивацию.</span></span></p>
 <div class="youtube-grid donate-grid">
 <a href="https://www.donationalerts.com/r/2ndchannel" target="_blank" rel="noopener noreferrer" class="yt-item da-plat" aria-label="DonationAlerts" title="DonationAlerts">
@@ -318,10 +319,13 @@ fitSide();
 setTimeout(fitSide, 650);
 }
 };
+let newsDone = () => {};
+const newsReady = new Promise(r => { newsDone = r; });
 let introTimer = 0;
 const endIntro = () => {
 clearTimeout(introTimer);
 card.classList.remove("intro", "unfolding");
+tabs.querySelectorAll(".lit").forEach(b => b.classList.remove("lit"));
 try { sessionStorage.setItem("homeIntro", "1"); } catch (e) {}
 };
 const keepOpen = open => {
@@ -338,11 +342,27 @@ else if (seen || document.documentElement.dataset.mode === "pc") setOpen(true);
 else {
 setOpen(false);
 card.classList.add("intro");
+const playIntro = () => {
+const items = Array.from(tabs.querySelectorAll(".side-tab")).filter(b => !b.hidden);
+let i = 0;
+const step = () => {
+items.forEach(b => b.classList.remove("lit"));
+if (i >= items.length) {
 introTimer = setTimeout(() => {
 endIntro();
 card.classList.add("unfolding");
 setOpen(true);
-}, 2500);
+}, 400);
+return;
+}
+items[i++].classList.add("lit");
+introTimer = setTimeout(step, 650);
+};
+step();
+};
+Promise.race([newsReady, new Promise(r => setTimeout(r, 1500))]).then(() => {
+if (card.classList.contains("intro")) playIntro();
+});
 }
 fold.addEventListener("click", () => keepOpen(card.classList.contains("folded")));
 let picked = false;
@@ -495,7 +515,8 @@ document.querySelector('.side-tab[data-tab="news"]').hidden = false;
 fitTabs();
 if (!picked) select("news");
 })
-.catch(() => {});
+.catch(() => {})
+.then(newsDone);
 })();
 </script>
 </body>
