@@ -230,8 +230,8 @@ html[data-mode="tablet"] .intro-card .donate-grid { grid-template-columns: repea
 .side-card.folded { padding-top: 11px !important; padding-bottom: 11px !important; }
 .side-card.folded .side-tab, .side-card.folded .side-fold { margin: 0; padding: 0; border-top: 3px solid transparent; }
 .side-card.folded .side-tabs { border-bottom: none; }
-.side-card.intro .side-tab { color: rgba(255, 255, 255, 0.42); transition: color 0.3s ease, text-shadow 0.3s ease, border-bottom-color 0.3s ease; }
-.side-card.intro .side-tab svg { stroke: currentColor; opacity: 0.45; transition: opacity 0.3s ease, filter 0.3s ease; }
+.side-card.intro .side-tab { color: rgba(255, 255, 255, 0.42); transition: color 0.12s ease, text-shadow 0.12s ease, border-bottom-color 0.12s ease; }
+.side-card.intro .side-tab svg { stroke: currentColor; opacity: 0.45; transition: opacity 0.12s ease, filter 0.12s ease; }
 .side-card.intro .side-tab svg.play { fill: currentColor; }
 .side-card.folded.intro .side-tab.lit { color: #fff; border-bottom-color: var(--home-green, #319b0f); text-shadow: 0 0 10px var(--home-green, #319b0f), 0 0 4px var(--home-green, #319b0f); }
 .side-card.folded.intro .side-tab.lit svg { opacity: 1; filter: drop-shadow(0 0 4px var(--home-green, #319b0f)); }

@@ -75,7 +75,7 @@
 
   var style = document.createElement('style');
   style.textContent =
-    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:10000;box-sizing:border-box;min-height:21px;padding:2px 8px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:#d4af37;font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none}' +
+    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:10000;box-sizing:border-box;min-height:21px;padding:2px 8px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;text-wrap:balance;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:#d4af37;font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none}' +
     'html[data-mode="phone"] #page-loading{top:42px}' +
     'html.page-loading-on .dev-strip{visibility:hidden}';
   var strip = document.createElement('div');
@@ -153,8 +153,8 @@
     }    if (loading && time < 5000 && !failed) return hide();
     if (loading && time >= 5000) unblock();
     var text = loading && time >= 5000
-      ? '⏳ Загрузка страницы…\nПохоже, она долго открывается. Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.'
-      : '⚠️ Часть страницы не загрузилась. Обновите её и проверьте соединение или смените сеть.';
+      ? '⏳ Загрузка страницы…\nПохоже, она долго открывается.\nПроверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.'
+      : '⚠️ Часть страницы не загрузилась.\nОбновите её и проверьте соединение или смените сеть.';
     if (strip.textContent !== text) strip.textContent = text;
     if (!strip.isConnected) {
       document.documentElement.append(style, strip);
