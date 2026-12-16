@@ -97,6 +97,7 @@ if (tip) tip.remove();
 peeked = tip = null;
 };
 const peek = link => {
+endPeek();
 peeked = link;
 const over = () => menuList.scrollWidth > navInner.clientWidth - 16;
 link.classList.add('peek');
@@ -118,23 +119,32 @@ tip.style.left = Math.max(6, Math.min(max, r.left + r.width / 2 - tip.offsetWidt
 tip.style.top = r.bottom + 8 + 'px';
 };
 menuList.addEventListener('touchstart', e => {
-endPeek();
+clearTimeout(holdT);
+held = false;
 const link = e.target.closest('a');
 if (!link || link.classList.contains('active') || !navInner.classList.contains('icons') || navInner.classList.contains('all')) return;
 startX = e.touches[0].clientX;
 startY = e.touches[0].clientY;
-held = false;
-peek(link);
-holdT = setTimeout(() => { held = true; }, 350);
+holdT = setTimeout(() => {
+held = true;
+if (link !== peeked) peek(link);
+}, 350);
 }, { passive: true });
 menuList.addEventListener('touchmove', e => {
-if (!held && Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 10) endPeek();
+if (!held && Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 10) clearTimeout(holdT);
 }, { passive: true });
 menuList.addEventListener('touchend', e => {
-if (peeked && held && e.cancelable) e.preventDefault();
-endPeek();
+clearTimeout(holdT);
+if (held && e.cancelable) e.preventDefault();
+if (tip) endPeek();
 });
-menuList.addEventListener('touchcancel', endPeek);
+menuList.addEventListener('touchcancel', () => {
+clearTimeout(holdT);
+if (tip) endPeek();
+});
+document.addEventListener('touchstart', e => {
+if (!menuList.contains(e.target)) endPeek();
+}, { passive: true });
 menuList.addEventListener('contextmenu', e => {
 if (navInner.classList.contains('icons') && !navInner.classList.contains('all')) e.preventDefault();
 });
