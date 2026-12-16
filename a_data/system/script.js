@@ -47,7 +47,8 @@ const menuList = document.getElementById('menu-list');
 const menuBtn = document.getElementById('menu-btn');
 const menuTitle = document.getElementById('menuTitle');
 const checkFitting = () => {
-navInner.classList.remove('mobile-mode', 'tight', 'icons', 'short');
+navInner.classList.remove('mobile-mode', 'tight', 'icons', 'short', 'all');
+endPeek();
 const iconsFit = () => {
 const over = () => menuList.scrollWidth > navInner.clientWidth - 16;
 const wasCompact = navInner.classList.contains('compact');
@@ -61,7 +62,13 @@ if (!over()) return true;
 }
 return false;
 };
-const ok = tryFit(false, 14, 12) || tryFit(true, 14, 11);
+const tryAll = () => {
+navInner.classList.add('all');
+if (tryFit(false, 14, 12) || tryFit(true, 14, 11)) return true;
+navInner.classList.remove('all');
+return false;
+};
+const ok = tryAll() || tryFit(false, 14, 12) || tryFit(true, 14, 11);
 if (wasCompact) navInner.classList.add('compact');
 if (ok) return true;
 navInner.classList.remove('icons', 'short');
@@ -80,6 +87,50 @@ navInner.classList.remove('tight');
 if (iconsFit()) return;
 navInner.classList.add('mobile-mode');
 };
+let holdT = 0, peeked = null, tip = null, startX = 0, startY = 0;
+const endPeek = () => {
+clearTimeout(holdT);
+if (peeked) peeked.classList.remove('peek', 'peek-short');
+if (tip) tip.remove();
+peeked = tip = null;
+};
+const peek = link => {
+peeked = link;
+const over = () => menuList.scrollWidth > navInner.clientWidth - 16;
+link.classList.add('peek');
+if (!over()) return;
+link.classList.add('peek-short');
+if (!over()) return;
+link.classList.remove('peek', 'peek-short');
+tip = document.createElement('div');
+tip.className = 'nav-tip';
+tip.textContent = link.getAttribute('aria-label');
+tip.style.borderColor = getComputedStyle(link).getPropertyValue('--btn-color');
+document.body.appendChild(tip);
+const r = link.getBoundingClientRect();
+const max = document.documentElement.clientWidth - tip.offsetWidth - 6;
+tip.style.left = Math.max(6, Math.min(max, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+tip.style.top = r.bottom + 8 + 'px';
+};
+menuList.addEventListener('touchstart', e => {
+endPeek();
+const link = e.target.closest('a');
+if (!link || link.classList.contains('active') || !navInner.classList.contains('icons') || navInner.classList.contains('all')) return;
+startX = e.touches[0].clientX;
+startY = e.touches[0].clientY;
+holdT = setTimeout(() => peek(link), 350);
+}, { passive: true });
+menuList.addEventListener('touchmove', e => {
+if (!peeked && Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 10) clearTimeout(holdT);
+}, { passive: true });
+menuList.addEventListener('touchend', e => {
+if (peeked && e.cancelable) e.preventDefault();
+endPeek();
+});
+menuList.addEventListener('touchcancel', endPeek);
+menuList.addEventListener('contextmenu', e => {
+if (navInner.classList.contains('icons') && !navInner.classList.contains('all')) e.preventDefault();
+});
 menuBtn.onclick = (e) => {
 e.stopPropagation();
 menuList.classList.toggle('active'); if (window.DatePicker) window.DatePicker.close();

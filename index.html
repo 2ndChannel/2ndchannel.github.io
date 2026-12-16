@@ -449,7 +449,26 @@ live.push({ n: n, pub: pub, ev: ev });
 });
 live.sort((a, b) => (b.n.pinned ? 1 : 0) - (a.n.pinned ? 1 : 0) || (b.pub ? b.pub.getTime() : 0) - (a.pub ? a.pub.getTime() : 0));
 if (!live.length) return;
-list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 ? '<span class="news-new">новое</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
+const SEEN_KEY = "newsSeen";
+const newsKey = n => (n.id || "") + "|" + (n.date || "");
+let seen = [];
+try { const v = JSON.parse(localStorage.getItem(SEEN_KEY)); if (Array.isArray(v)) seen = v; } catch (e) {}
+list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
+if (window.IntersectionObserver) {
+const waits = new Map();
+const markSeen = el => {
+if (document.hidden) { waits.set(el, setTimeout(markSeen, 2000, el)); return; }
+const key = newsKey(live[[...list.children].indexOf(el.parentElement)].n);
+if (!seen.includes(key)) seen.push(key);
+try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen.slice(-100))); } catch (e) {}
+watcher.unobserve(el);
+};
+const watcher = new IntersectionObserver(entries => entries.forEach(en => {
+clearTimeout(waits.get(en.target));
+if (en.intersectionRatio >= 0.6) waits.set(en.target, setTimeout(markSeen, 2000, en.target));
+}), { threshold: [0, 0.6] });
+list.querySelectorAll(".news-new").forEach(b => watcher.observe(b.closest(".news-item").querySelector(".news-text")));
+}
 const timers = [];
 live.forEach((x, i) => {
 if (x.ev) timers.push({ ev: x.ev.getTime(), started: x.n.startedText || "", el: list.querySelector('.news-timer[data-i="' + i + '"]') });

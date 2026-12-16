@@ -1,3 +1,6 @@
+:root { --page-color: #888888; --scrollbar-color: #888888; }
+body { background: linear-gradient(to bottom, #1d1e22 0%, #0b0b0d 100%) no-repeat fixed; background-color: #000; }
+.bg { filter: grayscale(1); }
 .center {
 display: flex;
 justify-content: center;
@@ -30,7 +33,7 @@ letter-spacing: 1px;
 font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 font-size: 32px;
 margin: 10px 0 20px 0;
-color: #2341B6;
+color: #b4b7be;
 text-transform: uppercase;
 letter-spacing: 1px;
 }
@@ -49,7 +52,7 @@ gap: 15px;
 margin-top: 25px;
 }
 .error-card button, .btn-play-mini {
-background: #2341B6;
+background: #55585f;
 color: #fff;
 border: none;
 font-family: "IBM Plex Sans", Arial, sans-serif;
@@ -99,15 +102,15 @@ justify-content: center;
 flex-shrink: 0;
 }
 .error-card button:hover, .btn-play-mini:hover {
-background: #1a2e85;
+background: #6b6f77;
 }
 .btn-play-mini.playing {
-background: #1a2e85;
+background: #6b6f77;
 }
 .error-hint {
 margin-top: 25px;
 font-size: 14px;
-opacity: 0.5;
+opacity: 0.7;
 color: #fff;
 border-top: 1px solid rgba(255, 255, 255, 0.1);
 padding-top: 20px;
