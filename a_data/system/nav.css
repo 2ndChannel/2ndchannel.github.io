@@ -384,13 +384,12 @@ padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px));
 .nav.mobile-mode.icons .menu-links a:not(.active) .menu-label { display: none; }
 .nav.mobile-mode.icons.all .menu-links a:not(.active) .menu-label,
 .nav.mobile-mode.icons .menu-links a.peek:not(.active) .menu-label { display: inline; }
-.nav.mobile-mode.icons .menu-links a.peek-short .ml-full { display: none; }
-.nav.mobile-mode.icons .menu-links a.peek-short .ml-short { display: inline; }
 .nav.mobile-mode.icons .menu-links a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .nav-tip { position: fixed; z-index: 10000; padding: 6px 12px; font-family: "IBM Plex Sans", Arial, Helvetica, sans-serif; font-size: 13px; white-space: nowrap; color: #fff; background: rgb(12, 12, 14); border: 1px solid; border-radius: 8px; pointer-events: none; }
 .nav.mobile-mode.icons .menu-links a .menu-icon { width: 1.4em; height: 1.4em; }
-.nav.mobile-mode.icons.short .ml-full { display: none; }
-.nav.mobile-mode.icons.short .ml-short { display: inline; }
+.nav.mobile-mode.icons.snug { padding: 0 3px; }
+.nav.mobile-mode.icons.snug .menu-links { gap: 4px; }
+.nav.mobile-mode.icons.snug .menu-links a { padding-left: 0.45em; padding-right: 0.45em; gap: 0.35em; letter-spacing: 0; }
 .nav.mobile-mode.icons, .nav.mobile-mode.icons.compact { height: 42px; }
 .nav.mobile-mode.icons .menu-links, .nav.mobile-mode.icons.compact .menu-links { top: auto; }
 html body:has(#nav-inner.mobile-mode.icons) { padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px) - 14px); }
