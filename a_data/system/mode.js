@@ -46,8 +46,7 @@
   if (realFetch) {
     window.fetch = function (input, init) {
       var address = String(input && input.url ? input.url : input);
-      var request = realFetch.call(window, input, init);
-      if (!own(address)) return request;
+      var request = realFetch.call(window, input, init);      if (!own(address) || (init && init.optional)) return request;
       waiting++;
       var finish = function (ok) {
         if (ok) delete failedData[address];
@@ -71,13 +70,17 @@
     if (!el || !el.tagName) return;
     var address = el.tagName === 'LINK' ? (el.rel === 'stylesheet' ? el.href : '') : (el.tagName === 'IMG' || el.tagName === 'SCRIPT' ? el.src : '');
     if (address && own(address) && failedFiles.indexOf(el) < 0) failedFiles.push(el);
-  }, true);
-
+  }, true);  var leaving = false;
   var style = document.createElement('style');
   style.textContent =
-    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:10000;box-sizing:border-box;min-height:21px;padding:2px 8px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;text-wrap:balance;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:#d4af37;font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none}' +
+    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:9998;box-sizing:border-box;min-height:21px;padding:2px 8px;text-align:center;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:#d4af37;font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none;transition:top .25s ease}' +
+    '#page-loading span{display:inline-block;margin:0 .2em}' +
     'html[data-mode="phone"] #page-loading{top:42px}' +
-    'html.page-loading-on .dev-strip{visibility:hidden}';
+    'html body{margin-top:var(--plq,0px);transition:margin-top .25s ease,padding-top .25s ease}' +
+    '.nav .dev-strip{animation:plq-in .25s ease}' +
+    '@keyframes plq-in{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}' +
+    '@media (prefers-reduced-motion:reduce){html body,#page-loading{transition:none}.nav .dev-strip{animation:none}}';
+  document.documentElement.append(style);
   var strip = document.createElement('div');
   strip.id = 'page-loading';
   strip.setAttribute('role', 'status');
@@ -126,12 +129,27 @@
       link.after(copy);
       link.remove();
     });
+  }  function shift(height) {
+    var value = height + 'px';
+    if (document.documentElement.style.getPropertyValue('--plq') === value) return;
+    document.documentElement.style.setProperty('--plq', value);
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  function slide(from, to) {
+    return strip.animate([{ clipPath: from }, { clipPath: to }], { duration: 250, easing: 'ease', fill: 'forwards' });
   }
 
   function hide() {
-    strip.remove();
-    style.remove();
-    document.documentElement.classList.remove('page-loading-on');
+    if (leaving || !strip.isConnected) return;
+    leaving = true;
+    shift(0);
+    slide('inset(0)', 'inset(0 0 100% 0)').onfinish = function () {
+      if (!leaving) return;
+      leaving = false;
+      strip.remove();
+      window.dispatchEvent(new Event('resize'));
+    };
   }
 
   function check() {
@@ -151,17 +169,20 @@
     } else {
       since = 0;
     }    if (loading && time < 5000 && !failed) return hide();
-    if (loading && time >= 5000) unblock();
-    var text = loading && time >= 5000
-      ? '⏳ Загрузка страницы…\nПохоже, она долго открывается.\nПроверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.'
-      : '⚠️ Часть страницы не загрузилась.\nОбновите её и проверьте соединение или смените сеть.';
-    if (strip.textContent !== text) strip.textContent = text;
-    if (!strip.isConnected) {
-      document.documentElement.append(style, strip);
-      document.documentElement.classList.add('page-loading-on');
-    }
+    if (loading && time >= 5000) unblock();    var parts = loading && time >= 5000
+      ? ['⏳ Загрузка страницы…', 'Похоже, она долго открывается.', 'Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.']
+      : ['⚠️ Часть страницы не загрузилась.', 'Обновите её и проверьте соединение или смените сеть.'];
+    var html = parts.map(function (part) { return '<span>' + part + '</span>'; }).join(' ');
+    if (strip.innerHTML !== html) strip.innerHTML = html;
     var nav = document.getElementById('nav-inner');
-    if (nav) strip.style.top = Math.round(nav.getBoundingClientRect().bottom) + 'px';
+    if (nav) strip.style.top = Math.round((nav.querySelector('.dev-strip') || nav).getBoundingClientRect().bottom) + 'px';
+    if (leaving || !strip.isConnected) {
+      leaving = false;
+      strip.getAnimations().forEach(function (a) { a.cancel(); });
+      document.documentElement.append(strip);
+      slide('inset(0 0 100% 0)', 'inset(0)');
+    }
+    shift(strip.offsetHeight);
   }  window.pageModeReady = true;
   var stall = document.getElementById('page-stall');
   if (stall) stall.remove();

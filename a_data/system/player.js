@@ -2,7 +2,6 @@
 var KEY = 'tp-inline', enabled = true, host = null, box, vid, slot, seq = 0, tok = 0;
 var bar = null, barPrev = null, barNext = null, barLbl = null, hot = null, fs = false, fsMode = '', idleT = 0, marksCtx = null, lastJump = null, flashT = 0, flashMsg = '';
 var cur = null, ytp = null, ytReady = false, ytWant = null, twp = null, twReady = false, twWant = null, vkp = null, vkReady = false, vkWant = null, mirrors = {}, groups = {}, jobs = {}, switches = [];
-try { var sv = localStorage.getItem(KEY); if (sv !== null) enabled = sv === '1'; } catch (e) {}
 function el(tag, cls, txt) {
 var n = document.createElement(tag);
 if (cls) n.className = cls;
@@ -545,5 +544,5 @@ if (!a) return;
 grab(a);
 if (play(a.getAttribute('href'))) e.preventDefault();
 });
-window.TP = { mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve };
+window.TP = { stop: function () { leaveFs(); stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
 })();

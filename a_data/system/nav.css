@@ -304,6 +304,7 @@ background: rgb(4, 4, 5);
 border-bottom: 3px solid var(--active-color, var(--default-gray));
 }
 html:has(#nav .dev-strip) { --sp: 21px; --spp: 15px; }
+html:has(#page-loading) .nav .dev-strip { border-bottom-color: transparent; }
 body:has(#nav-inner.mobile-mode) .container { padding-top: 5px; }
 .menu-toggle {
 position: relative;

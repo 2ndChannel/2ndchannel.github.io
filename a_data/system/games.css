@@ -87,7 +87,7 @@
 .game-links a:hover { background: rgba(255,255,255,0.24); }
 .game-links a.off { opacity: .2; pointer-events: none; }
 #tp-sw { margin-bottom: 8px; }
-#tp-host { position: sticky; top: 75px; z-index: 30; }
+#tp-host { position: sticky; top: calc(75px + var(--plq, 0px)); z-index: 30; }
 :root[data-mode="phone"] #tp-host { top: 63px; }
 :where(html[data-mode="phone"]) {  .page-card, .game-card { padding: 8px 10px; }  .page-card h1 { font-size: 20px; }  .stream-header { display: flow-root; font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 14px; line-height: 1.2; }
   .stream-header h3 { display: inline; line-height: inherit; }  .stream-date-header { float: right; margin-left: 10px; line-height: 1.25; }

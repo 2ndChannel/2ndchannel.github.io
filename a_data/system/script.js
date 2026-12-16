@@ -327,7 +327,7 @@ function setupToTop() {
   b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   document.body.appendChild(b);  const check = () => {
     const rule = typeof window.toTopRule === 'function' ? window.toTopRule() : null;
-    const show = typeof rule === 'boolean' ? rule : (window.scrollY || document.documentElement.scrollTop) >= window.innerHeight;
+    const show = typeof rule === 'boolean' ? rule : (window.scrollY || document.documentElement.scrollTop) >= (/\/(tnu4|wiki)\//.test(location.pathname) ? 250 : window.innerHeight);
     b.classList.toggle('show', show);
   };
   window.refreshToTop = check;
@@ -362,6 +362,7 @@ function setupStickyBar() {
 const card = document.querySelector('.top-card');
 if (!card || card._sticky) return;
 card._sticky = true;
+if (!card.classList.contains('wk-top')) window.toTopRule = () => stuck;
 const anchor = document.createElement('div');
 anchor.className = 'sticky-anchor';
 card.parentNode.insertBefore(anchor, card);
@@ -369,12 +370,14 @@ let stuck = false, timer = null, barH = 56, preH = 0;
 function update() {
 const nav = document.getElementById('nav-inner');
 const strip = nav ? nav.querySelector('.dev-strip') : null;
-const nb = nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66;
+const load = document.getElementById('page-loading');
+const nb = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + (load ? load.offsetHeight : 0);
 document.documentElement.style.setProperty('--nav-h', nb + 'px');
 const edge = stuck ? anchor.getBoundingClientRect().bottom - 4 : anchor.getBoundingClientRect().top + card.offsetHeight;
 const want = edge <= nb + 2;
 if (want === stuck) return;
 stuck = want;
+if (window.refreshToTop) setTimeout(window.refreshToTop, 0);
 if (want) {  ['toggleFilters', 'toggleView', 'toggleMore'].forEach(id => { const b = document.getElementById(id); if (b && b.getAttribute('aria-expanded') === 'true') b.click(); });  const h1 = card.offsetHeight; anchor.style.height = (h1 + 4) + 'px'; if (preH > h1) window.scrollBy({ top: h1 - preH, behavior: 'instant' });
 card.classList.add('stuck'); barH = card.offsetHeight;
 const tb = document.getElementById('toggleFilters');
@@ -928,8 +931,8 @@ async function initGamesPage() {
   ]);
   const $ = id => document.getElementById(id);
   const sById = {};  streams.forEach(s => sById[s.id] = s);
-  const tpHost = $('tp-host'), tpSw = $('tp-sw');
-  if (window.TP && tpHost && tpSw) { TP.mount(tpHost); tpSw.appendChild(TP.switchEl('▶ Плеер на странице')); TP.mirrors(streams); }
+  const tpHost = $('tp-host');
+  if (window.TP && tpHost) { TP.mount(tpHost); TP.mirrors(streams); }
   const attByIdx = new Map();
   const secOf = u => {
     const m = /[?&#](?:t|tc)=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?(?=$|[&#])/.exec(u || '');

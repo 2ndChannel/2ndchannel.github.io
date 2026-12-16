@@ -2,9 +2,7 @@
   const listBox = document.getElementById('wiki-list');
   const page = document.getElementById('wiki-page');  const search = document.getElementById('wiki-search');
   if (window.TP) {
-    TP.mount(document.getElementById('wiki-player'));
-    document.getElementById('wiki-tp').appendChild(TP.switchEl('▶ Плеер на странице'));
-  }  const [topics, streams, games] = await Promise.all([
+    TP.mount(document.getElementById('wiki-player'));}  const [topics, streams, games] = await Promise.all([
     fetch('/wiki/topics.json').then(r => r.json()),
     fetch('/streams/streams.json').then(r => r.json()),
     fetch('/games/games.json').then(r => r.json()).catch(() => [])
