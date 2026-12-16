@@ -724,17 +724,9 @@ html #pane-support .donate-block p.intro-lead { font-size: clamp(13px, 3.8cqw, 1
 html[data-mode="tablet"] #pane-support .donate-block p.intro-lead { font-size: clamp(14px, 3cqw, 17px); }
 html[data-mode="phone"] #pane-support .donate-block p.intro-lead { font-size: clamp(14px, 4.2cqw, 16px); }
 html #pane-support .donate-block .donate-line + .donate-line { margin-top: 6px; }
-html #pane-support .donate-block > p.intro-lead:first-of-type { margin-top: auto; }
-html #pane-support .donate-block > p.donate-note { margin-bottom: auto; }
 html:not([data-mode="phone"]) #pane-support .donate-block .donate-grid .yt-item { padding: 9px 10px; }
 html:not([data-mode="phone"]) #pane-support .donate-block .donate-grid .yt-img-box { width: 30px; height: 30px; }
 html:not([data-mode="phone"]) #pane-support .donate-block .donate-grid .yt-title { font-size: 15px; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > .donate-title { margin: auto 0; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > p.intro-lead:first-of-type { margin-top: auto; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > p.donate-note { margin-bottom: auto; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > .donate-title { margin: auto 0 0; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > p.donate-note { margin-bottom: 0; }
-html[data-mode] .side-card:not(.folded) #pane-support .donate-block > .donate-grid { margin: auto 0; }
 html[data-mode] #pane-support .donate-block p.intro-lead { font-size: var(--sup-fs, 14px); line-height: 1.45; }
 html[data-mode] #pane-support .donate-block .donate-title { font-size: calc(var(--sup-fs, 14px) * 1.3); }
 html[data-mode] #pane-support .donate-block .donate-grid .yt-title { font-size: calc(var(--sup-fs, 14px) * 1.1); }

@@ -519,7 +519,6 @@ margin-top: 0;
 .tnu-help { grid-template-columns: 1fr; }
 .tnu-help-img { max-width: 360px; margin: 0 auto; }
 }
-html:root { --nav-pad: 92px; --nav-pad-phone: 76px; }
 .dev-strip::after {
 content: "• Страница собрана наспех, не отредактирована";
 margin-left: 0.6em;
@@ -541,8 +540,8 @@ content: "Страница собрана наспех, не отредакти�
 display: block;
 margin: 0;
 }
-& body:has(#nav),
-& body:has(#nav-inner.mobile-mode) { padding-top: 90px; }
+& body:has(#nav .dev-strip),
+& body:has(#nav-inner.mobile-mode .dev-strip) { padding-top: 90px; }
 }
 .tnu-pair > .tnu-deco {
 order: 3;

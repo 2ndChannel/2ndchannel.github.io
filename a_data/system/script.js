@@ -38,7 +38,7 @@ if (secM) { const rest = pth.slice(pth.indexOf(secM[0]) + secM[0].length); relPa
 const response = await fetch(relPath + 'a_data/system/nav.html');
 const html = await response.text();
 navCont.innerHTML = html;
-if (!secM || secM[1] !== 'tnu4') {
+if (!secM || (secM[1] !== 'tnu4' && secM[1] !== 'wiki')) {
 const devStrip = navCont.querySelector('.dev-strip');
 if (devStrip) devStrip.remove();
 }

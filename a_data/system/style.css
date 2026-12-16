@@ -26,7 +26,7 @@ font-display: swap;
 }
 body {
 margin: 0;
-padding-top: var(--nav-pad, 71px);
+padding-top: calc(var(--nav-base, 71px) + var(--sp, 0px));
 font-family: "IBM Plex Sans", Arial, sans-serif;
 font-size: 24px;
 color: #fff;

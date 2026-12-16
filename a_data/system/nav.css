@@ -303,6 +303,7 @@ color: color-mix(in srgb, var(--active-color, #d4af37) 55%, #ffffff);
 background: rgb(4, 4, 5);
 border-bottom: 3px solid var(--active-color, var(--default-gray));
 }
+html:has(#nav .dev-strip) { --sp: 21px; --spp: 15px; }
 body:has(#nav-inner.mobile-mode) .container { padding-top: 5px; }
 .menu-toggle {
 position: relative;
@@ -372,7 +373,7 @@ animation: none;
 }
 :where(html[data-mode="phone"]) body:has(#nav),
 body:has(#nav-inner.mobile-mode) {
-padding-top: var(--nav-pad-phone, 61px);
+padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px));
 }
 .ml-short { display: none; }
 .nav.mobile-mode.icons { padding: 0 8px; }
@@ -386,4 +387,4 @@ padding-top: var(--nav-pad-phone, 61px);
 .nav.mobile-mode.icons.short .ml-short { display: inline; }
 .nav.mobile-mode.icons, .nav.mobile-mode.icons.compact { height: 42px; }
 .nav.mobile-mode.icons .menu-links, .nav.mobile-mode.icons.compact .menu-links { top: auto; }
-html body:has(#nav-inner.mobile-mode.icons) { padding-top: calc(var(--nav-pad-phone, 61px) - 14px); }
+html body:has(#nav-inner.mobile-mode.icons) { padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px) - 14px); }
