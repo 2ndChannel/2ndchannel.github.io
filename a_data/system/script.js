@@ -697,7 +697,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const infoBase = info.slice(); const durInfo = d => d ? ['⏱ ' + escHtml(d)] : []; info.push(...durInfo((streamLinks(s)[0] || {}).duration));
     const names = list => list.map(personLabel).join(', ');
     const links = streamLinks(s); card.href = links[0] ? links[0].url : '#';
-    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Показать: ' + escHtml(l.name) + '"><img class="sp-ico" src="/home/' + ({ yt: 'youtube', tw: 'twitch' }[l.k] || 'vk') + '.png" alt="">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
+    const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Показать: ' + escHtml(l.name) + '"><img class="sp-ico" src="' + (l.name === 'VK Live' ? VK_LOGO : '/home/' + ({ yt: 'youtube', tw: 'twitch' }[l.k] || 'vk') + '.png') + '" alt="">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
     card.innerHTML = tabsHtml + '<div class="sp-thumb' + (/^\/home\//.test(cover) ? ' sp-logo' : '') + '"' + (cover ? '' : ' style="display:none"') + '><img src="' + escHtml(cover) + '" alt="" draggable="false">' +
       (links[0] && links[0].duration ? '<span class="sp-dur">' + escHtml(links[0].duration) + '</span>' : '') + '</div>' +
       '<div class="sp-title">' + escHtml(s.title) + '</div>' +

@@ -3,6 +3,8 @@ const page = document.getElementById('wiki-page');
 const host = document.getElementById('wk-player');
 const src = document.createElement('div');
 src.id = 'wk-src';
+const under = document.createElement('div');
+under.className = 'wk-under';
 let prevEl = null;
 let tcEl = null;
 let tcHtml = '';
@@ -33,6 +35,7 @@ tcEl.lastElementChild.addEventListener('scroll', () => alignList(), { passive: t
 stage.appendChild(vbox);
 stage.appendChild(tcEl);
 host.appendChild(stage);
+host.appendChild(under);
 }
 const [topics, streams, games] = await Promise.all([
 fetch('/wiki/topics.json').then(r => r.json()),
@@ -170,7 +173,7 @@ const u = safeUrl(l.url);
 if (!u) { prevEl.hidden = true; return; }
 prevEl.href = u;
 prevEl.className = 'wk-prev' + (/^\/home\//.test(l.cover || '') ? ' wk-prev-logo' : '');
-prevEl.innerHTML = (l.cover ? '<img src="' + escHtml(String(l.cover).replace('/mqdefault.jpg', '/maxresdefault.jpg')) + '" alt="" draggable="false">' : '') + '<span class="wk-prev-play">▶</span>' + (l.duration ? '<span class="wk-prev-dur">' + escHtml(l.duration) + '</span>' : '');
+prevEl.innerHTML = (l.cover ? '<img src="' + escHtml(String(l.cover).replace('/mqdefault.jpg', '/maxresdefault.jpg')) + '" alt="" draggable="false">' : '') + '<span class="wk-prev-play wk-p-' + escHtml(l.k || '') + '"><span aria-hidden="true">▶</span><img src="/home/' + ({ yt: 'youtube', tw: 'twitch' }[l.k] || 'vk') + '.png" alt="">' + escHtml(l.name) + '</span>' + (l.duration ? '<span class="wk-prev-dur">' + escHtml(l.duration) + '</span>' : '');
 const img = prevEl.querySelector('img');
 if (img) {
 const low = () => { if (img.src.includes('/maxresdefault.') && (!img.naturalWidth || img.naturalWidth <= 120)) img.src = img.src.replace('/maxresdefault.', '/hqdefault.'); };
@@ -213,7 +216,7 @@ const h = items.map(x => '<a data-yt="1" href="' + x.url + '" target="_blank" re
 if (h !== tcHtml) { tcHtml = h; tcEl.lastElementChild.innerHTML = h; }
 tcEl.firstElementChild.textContent = 'Таймкоды • ' + items.length;
 tcEl.hidden = !items.length;
-tcEl.parentElement.classList.toggle('wk-has', items.length > 0);
+
 };
 
 const roleIcon = (d, label) => '<span class="wk-role" role="img" title="' + label + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></span>';
@@ -268,7 +271,7 @@ src.innerHTML = '<div class="wk-vrow">' + ep + '<div class="wk-info"><b>' + (cs.
 }
 lineTitle();
 wrap.querySelectorAll('[data-for]').forEach(e => { e.hidden = !(act && act.sid === e.dataset.for); });
-const vp = page.querySelector('.wk-vpart');
+const vp = wrap.querySelector('.wk-vpart');
 if (vp) vp.hidden = !vp.querySelector('[data-for]:not([hidden])');
 paintPrev();
 paintTc();
@@ -342,13 +345,31 @@ const fit = () => {
 const root = document.documentElement;
 const desk = !(window.matchMedia('(max-width: 700px)').matches || root.getAttribute('data-mode') === 'phone');
 root.classList.toggle('wk-noscroll', desk);
+const inUnder = desk && !!window.TP && !wrap.classList.contains('wk-pick');
+const desc = page.querySelector('[data-tp="desc"]');
+const vpNew = page.querySelector('.wk-vpart');
+if (inUnder) {
+if (src.parentElement !== under) under.insertBefore(src, under.firstChild);
+if (vpNew) under.appendChild(vpNew);
+} else {
+if (window.TP && src.parentElement !== host) host.insertBefore(src, host.firstChild);
+const vpOld = under.querySelector('.wk-vpart');
+if (vpOld && desc) desc.appendChild(vpOld);
+}
 if (!desk) {
 wrap.style.removeProperty('--wk-h');
-wrap.style.removeProperty('--wk-ph');
+wrap.style.removeProperty('--wk-lw');
+wrap.style.removeProperty('--wk-vw');
+wrap.style.removeProperty('--wk-vh');
+wrap.style.removeProperty('--wk-th');
+wrap.classList.remove('wk-snug');
+under.removeAttribute('style');
 fitList();
 return;
 }
 root.classList.remove('wk-fill');
+wrap.classList.remove('wk-snug');
+wrap.style.removeProperty('--wk-th');
 if (tcEl) tcEl.lastElementChild.style.removeProperty('max-height');
 if (tcEl) tcEl.parentElement.style.removeProperty('padding-bottom');
 if (tcEl) tcEl.open = true;
@@ -356,14 +377,63 @@ wrap.style.setProperty('--wk-fs', Math.max(13, Math.min(18, window.innerWidth / 
 window.scrollTo(0, 0);
 const h = Math.max(240, Math.floor(window.innerHeight - wrap.getBoundingClientRect().top - 8)) + 'px';
 if (wrap.style.getPropertyValue('--wk-h') !== h) wrap.style.setProperty('--wk-h', h);
-const used = src.offsetHeight + 24;
-const vh = Math.max(180, parseInt(h, 10) - used) + 'px';
-if (wrap.style.getPropertyValue('--wk-vh') !== vh) wrap.style.setProperty('--wk-vh', vh);
-const stg = host.querySelector('.wk-stage');
-if (stg && src.offsetHeight && !wrap.classList.contains('wk-pick')) {
-const ph = Math.min(parseInt(h, 10), Math.max(160, Math.round(stg.getBoundingClientRect().bottom - wrap.getBoundingClientRect().top))) + 'px';
-if (wrap.style.getPropertyValue('--wk-ph') !== ph) wrap.style.setProperty('--wk-ph', ph);
-} else wrap.style.removeProperty('--wk-ph');
+const tcw = Math.round(Math.max(230, Math.min(320, wrap.clientWidth * 0.19)));
+const side = tcw + 8;
+const full = parseInt(h, 10);
+let vh = 0;
+const size = reserve => {
+const vw = Math.max(320, Math.floor(Math.min((full - reserve) * 16 / 9, wrap.clientWidth - 300 - side)));
+vh = Math.round(vw * 9 / 16);
+[['--wk-lw', Math.floor(wrap.clientWidth - 8 - vw - side)], ['--wk-vw', vw], ['--wk-vh', vh], ['--wk-tcw', tcw]].forEach(([k, v]) => {
+if (wrap.style.getPropertyValue(k) !== v + 'px') wrap.style.setProperty(k, v + 'px');
+});
+};
+const top = under.scrollTop;
+const over = () => under.scrollHeight > under.clientHeight + 1;
+const center = vw => {
+const row = src.querySelector('.wk-vrow');
+const info = src.querySelector('.wk-info');
+if (!row || !info) return;
+info.style.flex = 'none';
+info.style.width = 'max-content';
+const parts = [...row.children].filter(x => x.offsetWidth);
+const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+const need = Math.ceil(parts.reduce((n, x) => n + x.getBoundingClientRect().width, 0) + gap * (parts.length - 1) + under.offsetWidth - row.clientWidth) + 2;
+info.removeAttribute('style');
+const lw = wrap.clientWidth - 8 - vw - side;
+const area = lw + 8 + vw + (tcEl && !tcEl.hidden ? side : 0);
+const width = need <= vw ? vw : !tcEl || tcEl.hidden ? area : Math.min(area, need);
+under.style.width = width + 'px';
+under.style.marginLeft = Math.max(0, Math.min(area - width, Math.round(lw + 8 + vw / 2 - width / 2))) + 'px';
+};
+const place = () => {
+under.removeAttribute('style');
+const short = !tcEl || tcEl.hidden || tcEl.offsetHeight <= vh;
+wrap.classList.toggle('wk-short', short);
+wrap.classList.toggle('wk-free', short);
+if (!short) return;
+center(parseInt(wrap.style.getPropertyValue('--wk-vw'), 10));
+if (over()) {
+wrap.classList.remove('wk-short');
+under.removeAttribute('style');
+}
+};
+size(130);
+under.removeAttribute('style');
+if (wrap.classList.contains('wk-pick')) return;
+place();
+if (over()) {
+size(Math.min(under.scrollHeight + 10, Math.floor(full * 0.45)));
+place();
+}
+if (!wrap.classList.contains('wk-short') && src.parentElement === under && !under.querySelector('.wk-vpart:not([hidden])')) {
+wrap.classList.add('wk-snug');
+const need = Math.ceil(under.getBoundingClientRect().height);
+under.style.height = need + 'px';
+size(need + 8);
+wrap.style.setProperty('--wk-th', (vh + 8 + need) + 'px');
+}
+under.scrollTop = top;
 };
 const pf = { q: '', asc: false };
 const pubIcon = (n, label, d) => n ? '<span class="wk-pub-n" role="img" title="' + n + ' ' + label + '" aria-label="' + n + ' ' + label + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' + n + '</span>' : '';
@@ -383,8 +453,9 @@ const d = String(x.updated || '');
 const k = d.slice(0, 7);
 if (!months.has(k)) months.set(k, []);
 const s = (x.streams || []).map(r => byId.get(r.id)).find(Boolean);
-const cover = s && typeof streamCover === 'function' ? String(streamCover(s)).replace('/mqdefault.jpg', '/hqdefault.jpg') : '';
-months.get(k).push('<a class="wk-pub mc mc-' + d.slice(5, 7) + (x === t ? ' on' : '') + '" data-d="' + escHtml(d) + '" href="#' + encodeURIComponent(x.id) + '"><span class="wk-pub-img">' + (cover ? '<img src="' + escHtml(cover) + '" alt="" loading="lazy">' : '') + '</span><span class="wk-pub-t"><b>' + escHtml(x.title) + '</b>' + (x.summary ? '<i>' + escHtml(x.summary) + '</i>' : '') + '<small class="wk-pub-f">' + pubInfo(x) + (d ? '<span class="wk-pub-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><time datetime="' + escHtml(d) + '">' + fmtDate(d) + '</time></span>' : '') + '</small></span></a>');
+const own = typeof x.cover === 'string' && /^\/(?!\/)[^\s"'<>]+$/.test(x.cover) ? x.cover : safeUrl(x.cover || '');
+const cover = own || (s && typeof streamCover === 'function' ? String(streamCover(s)).replace('/mqdefault.jpg', '/hqdefault.jpg') : '');
+months.get(k).push('<a class="wk-pub mc mc-' + d.slice(5, 7) + (x === t ? ' on' : '') + '" data-d="' + escHtml(d) + '" href="#' + encodeURIComponent(x.id) + '"><span class="wk-pub-img' + (own ? ' wk-own' + (x.coverShape === 'square' ? ' wk-sq' : '') : '') + '">' + (cover ? '<img src="' + escHtml(cover) + '" alt="" loading="lazy">' : '') + '</span><span class="wk-pub-t"><b>' + escHtml(x.title) + '</b>' + (x.summary ? '<i>' + escHtml(x.summary) + '</i>' : '') + '<small class="wk-pub-f">' + pubInfo(x) + (d ? '<span class="wk-pub-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><time datetime="' + escHtml(d) + '">' + fmtDate(d) + '</time></span>' : '') + '</small></span></a>');
 });
 return [...months].map(([k, a]) => '<div class="wk-month mc mc-' + k.slice(5, 7) + '">' + (k ? mn[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) : 'Без даты') + '</div><div class="wk-mgrid">' + a.join('') + '</div>').join('') || '<p>Ничего не найдено</p>';
 };
@@ -464,6 +535,8 @@ const gen = b => (b.type === 'text' || b.type === 'note') && !b.stream;
 const html = bl.map((b, i) => block(b, i, t));
 const part = f => bl.map((b, i) => f(b) ? html[i] : '').join('');
 const dls = part(b => b.type === 'downloads');
+const stale = under.querySelector('.wk-vpart');
+if (stale) stale.remove();
 page.innerHTML = '<div class="wk-blk wk-main">' + pubTools() + '<div class="wk-pubs">' + pubList(t) + '</div><div class="wk-pane">' + (t ?
 '<h1>' + escHtml(t.title) + '</h1>' +
 '<div class="wk-tabbar"><button type="button" class="wk-back" data-view="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Назад</button><div class="wk-tabs"><button type="button" class="wk-tab on" data-tab="desc">Описание</button>' + (dls ? '<button type="button" class="wk-tab" data-tab="dl">Материалы</button>' : '') + '</div></div>' +

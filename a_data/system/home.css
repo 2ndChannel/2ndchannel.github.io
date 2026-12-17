@@ -634,11 +634,14 @@ backdrop-filter: none;
 -webkit-backdrop-filter: none;
 }
 .home-card {
-border: 1px solid color-mix(in srgb, var(--page-color, #319b0f) 40%, transparent);
+border: 1px solid rgba(255, 255, 255, 0.07);
+}
+:where(html[data-mode="pc"][data-input="mouse"]) .home-card {
+border-width: calc(1px / var(--ui-scale, 1));
 }
 html:not([data-mode="pc"]) .triple-layout,
 body:has(#nav-inner.mobile-mode) .triple-layout {
-border: 1px solid color-mix(in srgb, var(--page-color, #319b0f) 40%, transparent);
+border: 1px solid rgba(255, 255, 255, 0.07);
 }
 html:not([data-mode="pc"]) .home-card.links {
 scroll-margin-top: 42px;

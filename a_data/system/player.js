@@ -1,6 +1,7 @@
 (function () {
 var KEY = 'tp-inline', enabled = true, host = null, box, vid, slot, seq = 0, tok = 0;
 var lastJump = null;
+var vkDirty = false, vkDur = 0;
 var cur = null, ytp = null, ytReady = false, ytWant = null, twp = null, twReady = false, twWant = null, vkp = null, vkReady = false, vkWant = null, mirrors = {}, groups = {}, jobs = {}, switches = [];
 function el(tag, cls, txt) {
 var n = document.createElement(tag);
@@ -152,7 +153,7 @@ function reset() {
 if (ytp) { try { ytp.destroy(); } catch (e) {} }
 ytp = null; ytReady = false; ytWant = null;
 twp = null; twReady = false; twWant = null;
-vkp = null; vkReady = false; vkWant = null;
+vkp = null; vkReady = false; vkWant = null; vkDirty = false; vkDur = 0;
 cur = null;
 vid.textContent = '';
 slot = el('div');
@@ -169,6 +170,9 @@ function yt(p) {
 if (cur && cur.k === 'yt' && ytp) {
 if (!ytReady) { ytWant = p; return; }
 if (cur.id === p.id) {
+var vd = null;
+try { vd = ytp.getVideoData(); } catch (e) {}
+if (vd && vd.video_id && vd.video_id !== p.id) { ytp.loadVideoById({ videoId: p.id, startSeconds: p.t }); return; }
 ytp.seekTo(p.t, true);
 ytp.playVideo();
 } else {
@@ -230,6 +234,18 @@ document.head.appendChild(s);
 jobs.vk = one(0).catch(function () { return one(1); }).catch(function (e) { jobs.vk = null; throw e; });
 return jobs.vk;
 }
+function vkLen() {
+try {
+if (vkp && typeof vkp.getDuration === 'function') {
+var d = Number(vkp.getDuration());
+return isFinite(d) && d > 0 ? d : 0;
+}
+} catch (e) {}
+return 0;
+}
+function keepLen() {
+if (!vkDur && !vkDirty) vkDur = vkLen();
+}
 function vkSrc(p) {
 return 'https://vk.ru/video_ext.php?oid=' + p.oid + '&id=' + p.id + '&hd=4&js_api=1&autoplay=1' + (p.hash ? '&hash=' + p.hash : '') + (p.t > 0 ? '&t=' + hms(p.t) : '');
 }
@@ -247,11 +263,14 @@ if (cur !== mine) return;
 var flush = function () {
 if (cur !== mine || !vkp || vkReady) return;
 vkReady = true;
+keepLen();
 if (vkWant) { var w = vkWant; vkWant = null; vk(w); }
 };
 try {
 vkp = VK.VideoPlayer(f);
-vkp.on('inited', flush);
+vkp.on('inited', function () { if (vkReady) vkDirty = true; else flush(); });
+vkp.on('started', keepLen);
+vkp.on('timeupdate', keepLen);
 setTimeout(flush, 3000);
 } catch (e) { vkp = null; }
 }).catch(function () { vkp = null; });
@@ -263,6 +282,9 @@ vkWant = p;
 setTimeout(function () { if (vkWant === p) { vkWant = null; vkReload(p); } }, 4000);
 return;
 }
+if (vkDirty && !(vkDur && Math.abs(vkLen() - vkDur) < 2)) { vkReload(p); return; }
+vkDirty = false;
+try { var fa = document.activeElement; if (fa && fa.tagName === 'IFRAME') fa.blur(); } catch (e) {}
 try { vkp.seek(p.t); vkp.play(); } catch (e) { vkReload(p); }
 return;
 }
@@ -355,6 +377,12 @@ window.addEventListener('resize', stick);
 setInterval(stick, 250);
 if (window.ResizeObserver) new ResizeObserver(sharpen).observe(vid);
 }
+window.addEventListener('blur', function () {
+setTimeout(function () {
+var a = document.activeElement;
+if (cur && cur.k === 'vk' && a && a.tagName === 'IFRAME' && vid && vid.contains(a)) vkDirty = true;
+}, 0);
+});
 document.addEventListener('click', function (e) {
 if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 var a = e.target.closest ? e.target.closest('a[data-yt]') : null;
