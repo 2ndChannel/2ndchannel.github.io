@@ -98,8 +98,11 @@ def source(url):
     return None
 
 def main():
-    topics = load(ROOT / 'wiki' / 'topics.json')
-    streams = {s['id']: s for s in load(ROOT / 'streams' / 'streams.json')}
+    topics = load(ROOT / 'wiki' / 'topics.json')    streams = {s['id']: s for s in load(ROOT / 'streams' / 'streams.json')}
+    for t in topics:
+        for r in t.get('streams', []):
+            if r.get('records'):
+                streams.setdefault(r['id'], {'link': '', 'more': r['records'], 'num': r.get('title')})
     data = load(OUT) if OUT.exists() else {}
     for sid in dict.fromkeys(r['id'] for t in topics for r in t.get('streams', [])):
         s = streams.get(sid)

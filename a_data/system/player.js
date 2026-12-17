@@ -1,6 +1,6 @@
 (function () {
 var KEY = 'tp-inline', enabled = true, host = null, box, vid, slot, seq = 0, tok = 0;
-var bar = null, barPrev = null, barNext = null, barLbl = null, hot = null, fs = false, fsMode = '', idleT = 0, marksCtx = null, lastJump = null, flashT = 0, flashMsg = '';
+var lastJump = null;
 var cur = null, ytp = null, ytReady = false, ytWant = null, twp = null, twReady = false, twWant = null, vkp = null, vkReady = false, vkWant = null, mirrors = {}, groups = {}, jobs = {}, switches = [];
 function el(tag, cls, txt) {
 var n = document.createElement(tag);
@@ -107,7 +107,7 @@ var w = vid.clientWidth, big = 0;
 if (cur && cur.k === 'yt' && w && !(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)) {
 big = Math.round(Math.min(1920 / (window.devicePixelRatio || 1), w / 0.6));
 }
-var on = big > w && !fs;
+var on = big > w;
 f.style.width = on ? big + 'px' : '';
 f.style.height = on ? Math.round(big * 9 / 16) + 'px' : '';
 f.style.transformOrigin = on ? '0 0' : '';
@@ -164,7 +164,6 @@ box = el('div', 'tp-box');
 vid = el('div', 'tp-vid');
 box.appendChild(vid);
 reset();
-buildBar();
 }
 function yt(p) {
 if (cur && cur.k === 'yt' && ytp) {
@@ -300,7 +299,7 @@ b.classList.toggle('tp-on', enabled);
 function setEnabled(v) {
 enabled = v;
 try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {}
-if (!v) { leaveFs(); stopAny(); }
+if (!v) stopAny();
 if (box) box.hidden = !(v && cur);
 paint();
 }
@@ -317,36 +316,6 @@ switches.push(b);
 paint();
 return b;
 }
-function grab(a) {
-var c = a.closest ? a.closest('.wiki-marks') : null;
-if (!c) { marksCtx = null; lastJump = null; paintBar(); return; }
-var out = [];
-Array.prototype.forEach.call(c.querySelectorAll('a[data-yt]'), function (x) {
-var u = x.getAttribute('href'), p = resolve(u);
-if (p) out.push({ t: p.t || 0, url: u, text: String(x.textContent || '').replace(/\s+/g, ' ').trim() });
-});
-out.sort(function (a1, b1) { return a1.t - b1.t; });
-marksCtx = out.length ? out : null;
-var cp = resolve(a.getAttribute('href'));
-lastJump = cp ? { t: cp.t || 0, at: Date.now() } : null;
-paintBar();
-}
-function sameVid(p, q) {
-if (!p || !q || p.k !== q.k) return false;
-return p.k === 'vk' ? p.oid === q.oid && p.id === q.id : p.id === q.id;
-}
-function autoMarks() {
-if (!cur) return;
-var cs = document.querySelectorAll('.wiki-marks');
-for (var i = 0; i < cs.length; i++) {
-var f = cs[i].querySelector('a[data-yt]');
-if (f && sameVid(resolve(f.getAttribute('href')), cur)) {
-grab(f);
-lastJump = null;
-return;
-}
-}
-}
 function nowT() {
 try {
 if (cur && cur.k === 'yt' && ytReady && ytp) return ytp.getCurrentTime() || 0;
@@ -355,167 +324,15 @@ if (cur && cur.k === 'vk' && vkReady && vkp && typeof vkp.getCurrentTime === 'fu
 } catch (e) {}
 return lastJump ? lastJump.t : 0;
 }
-function target(d, t) {
-var L = marksCtx, j = lastJump, i, k;
-var quick = !!(j && Date.now() - j.at < 2000 && t >= j.t - 1 && t <= j.t + 3);
-var ref = quick ? j.t : t;
-if (d > 0) {
-for (i = 0; i < L.length; i++) if (L[i].t > ref + 0.15) return i;
-return -1;
-}
-var gap = quick ? 0.3 : 1.5, last = -1;
-for (i = 0; i < L.length; i++) if (L[i].t < ref - gap) last = i;
-if (last < 0) return -1;
-for (k = 0; k < L.length; k++) if (L[k].t === L[last].t) return k;
-return last;
-}
-function curIdx(t) {
-var i = -1, k;
-for (k = 0; k < marksCtx.length; k++) if (marksCtx[k].t <= t + 0.3 && (i < 0 || marksCtx[k].t > marksCtx[i].t)) i = k;
-return i;
-}
-function markText(i) {
-return (i + 1) + '/' + marksCtx.length + ' · ' + marksCtx[i].text;
-}
-function paintBar() {
-if (!bar) return;
-if (!marksCtx && (fs || document.documentElement.getAttribute('data-mode') === 'phone')) autoMarks();
-var has = !!(marksCtx && marksCtx.length);
-var d = has ? '' : 'none';
-barPrev.style.display = d;
-barNext.style.display = d;
-barLbl.style.display = d;
-if (!has) return;
-var t = nowT(), i = curIdx(t);
-barPrev.disabled = target(-1, t) < 0;
-barNext.disabled = target(1, t) < 0;
-barLbl.textContent = flashMsg || (i < 0 ? 'Меток: ' + marksCtx.length : markText(i));
-barLbl.title = barLbl.textContent;
-}
-function flash(msg) {
-flashMsg = msg;
-if (flashT) clearTimeout(flashT);
-flashT = setTimeout(function () { flashT = 0; flashMsg = ''; paintBar(); }, 1800);
-paintBar();
-wake();
-}
-function jump(d) {
-if (!marksCtx) return;
-var t = nowT(), i = target(d, t);
-if (i < 0) { flash(d > 0 ? 'Дальше меток нет' : 'Раньше меток нет'); return; }
-var m = marksCtx[i];
-lastJump = { t: m.t, at: Date.now() };
-play(m.url);
-flash('📍 ' + markText(i));
-}
-function wake() {
-if (!box) return;
-box.classList.remove('tp-idle');
-if (idleT) { clearTimeout(idleT); idleT = 0; }
-if (fs) idleT = setTimeout(function () {
-idleT = 0;
-if (!fs) return;
-if (bar && bar.matches && bar.matches(':hover')) { wake(); return; }
-box.classList.add('tp-idle');
-}, 3000);
-}
-function fsEl() {
-return document.fullscreenElement || document.webkitFullscreenElement || null;
-}
-function setFs(on, mode) {
-if (fs === on) return;
-fs = on;
-fsMode = on ? mode : '';
-box.classList.toggle('tp-fs', on);
-var fb = bar.querySelector('.tp-fsb');
-fb.textContent = on ? '✕' : '⛶';
-fb.title = on ? 'Выйти из полного экрана' : 'Во весь экран';
-if (!on) {
-box.classList.remove('tp-idle');
-if (idleT) { clearTimeout(idleT); idleT = 0; }
-}
-sharpen();
-paintBar();
-wake();
-}
-function enterFs() {
-if (fs || !box || box.hidden) return;
-var r = box.requestFullscreen || box.webkitRequestFullscreen;
-if (!r) { setFs(true, 'pseudo'); return; }
-try {
-var pr = r.call(box);
-if (pr && pr.catch) pr.catch(function () { setFs(true, 'pseudo'); });
-} catch (e) { setFs(true, 'pseudo'); }
-}
-function leaveFs() {
-if (!fs) return;
-if (fsMode === 'native') {
-var x = document.exitFullscreen || document.webkitExitFullscreen;
-try {
-if (x && fsEl()) x.call(document);
-else setFs(false);
-} catch (e) { setFs(false); }
-} else setFs(false);
-}
-function toggleFs() {
-if (fs) leaveFs();
-else enterFs();
-}
-function onFsChange() {
-var f = fsEl();
-if (f === box) { setFs(true, 'native'); return; }
-if (f && vid && vid.contains(f)) {
-try {
-var r = box.requestFullscreen || box.webkitRequestFullscreen;
-var pr = r.call(box);
-if (pr && pr.catch) pr.catch(function () {});
-} catch (e) {}
-return;
-}
-if (fs && fsMode === 'native') setFs(false);
-}
-function btn(cls, txt, title, fn) {
-var b = el('button', cls, txt);
-b.type = 'button';
-b.title = title;
-b.addEventListener('click', function (e) { e.stopPropagation(); fn(); wake(); });
-return b;
-}
-function buildBar() {
-bar = el('div', 'tp-bar');
-barPrev = btn('tp-b', '⏮', 'Предыдущий таймкод', function () { jump(-1); });
-barLbl = el('div', 'tp-lbl');
-barNext = btn('tp-b', '⏭', 'Следующий таймкод', function () { jump(1); });
-var fsb = btn('tp-b tp-fsb', '⛶', 'Во весь экран', toggleFs);
-var xb = btn('tp-b tp-x', '✕', 'Закрыть плеер', function () { stopAny(); box.hidden = true; });
-bar.appendChild(barPrev);
-bar.appendChild(barLbl);
-bar.appendChild(barNext);
-bar.appendChild(fsb);
-bar.appendChild(xb);
+function addClose() {
+var bar = el('div', 'tp-bar');
+var x = el('button', 'tp-b', '✕');
+x.type = 'button';
+x.title = 'Закрыть плеер';
+x.addEventListener('click', function () { stopAny(); box.hidden = true; });
+bar.appendChild(x);
 box.appendChild(bar);
-hot = el('div', 'tp-hot');
-box.appendChild(hot);
-['pointermove', 'pointerdown', 'touchstart'].forEach(function (n) { box.addEventListener(n, wake, { passive: true }); });
-hot.addEventListener('pointerenter', wake);
-var ob = btn('tp-b tp-fsopen', '⛶', 'Во весь экран (с переключением таймкодов)', enterFs);
-box.appendChild(ob);
-if (window.MutationObserver) new MutationObserver(function () {
-Array.prototype.forEach.call(vid.querySelectorAll('iframe'), function (f) {
-if (f.getAttribute('data-tp-nofs')) return;
-f.setAttribute('data-tp-nofs', '1');
-f.removeAttribute('allowfullscreen');
-f.setAttribute('allow', String(f.getAttribute('allow') || '').replace(/fullscreen\s*;?/g, '').replace(/^[\s;]+|[\s;]+$/g, ''));
-});
-}).observe(vid, { childList: true, subtree: true });
-setInterval(function () { if (box && !box.hidden) paintBar(); }, 500);
-paintBar();
 }
-document.addEventListener('fullscreenchange', onFsChange);
-document.addEventListener('webkitfullscreenchange', onFsChange);
-document.addEventListener('keydown', function (e) {
-if (fs && fsMode === 'pseudo' && e.key === 'Escape') leaveFs();
-});
 function stick() {
 if (!host) return;
 var top = '';
@@ -530,6 +347,7 @@ function mount(h) {
 host = h;
 if (!host) return;
 build();
+if (host.id === 'tp-host') addClose();
 host.appendChild(box);
 box.hidden = true;
 window.addEventListener('scroll', stick, { passive: true });
@@ -541,8 +359,9 @@ document.addEventListener('click', function (e) {
 if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 var a = e.target.closest ? e.target.closest('a[data-yt]') : null;
 if (!a) return;
-grab(a);
+var p = resolve(a.getAttribute('href'));
+if (p) lastJump = { t: p.t || 0 };
 if (play(a.getAttribute('href'))) e.preventDefault();
 });
-window.TP = { stop: function () { leaveFs(); stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
+window.TP = { stop: function () { stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
 })();
