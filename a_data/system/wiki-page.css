@@ -39,7 +39,7 @@ a.wk-dl:hover { background: #2341b6; border-color: #3a5cff; }
 :root:not([data-mode="phone"]) #wiki-page { grid-column: 1; grid-row: 1; min-width: 0; }
 :root:not([data-mode="phone"]) #wk-player { grid-column: 2; grid-row: 1; align-self: start; min-width: 0; }
 :root:not([data-mode="phone"]) #wk-player .tp-box:not(.tp-fs) { width: 100%; margin: 0; }
-:root:not([data-mode="phone"]) #wk-player:not(:has(.tp-box:not([hidden]))):not(:has(.wk-prev:not([hidden])))::before { content: "Выберите запись или таймкод слева"; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 16px; box-sizing: border-box; text-align: center; color: #bbb; background: rgba(4,4,5,0.92); border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px; }
+:root:not([data-mode="phone"]) .wk2:has(#wiki-page:not(:empty)) #wk-player:not(:has(.tp-box:not([hidden]))):not(:has(.wk-prev:not([hidden])))::before { content: "Выберите запись или таймкод слева"; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; padding: 16px; box-sizing: border-box; text-align: center; color: #bbb; background: rgba(4,4,5,0.92); border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px; }
 }
 @media (max-width: 700px) {
 .wk-blk { padding: 12px 14px; font-size: 15px; }

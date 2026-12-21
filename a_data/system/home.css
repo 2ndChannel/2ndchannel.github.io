@@ -217,7 +217,11 @@ html[data-mode="tablet"] .intro-card .donate-grid { grid-template-columns: repea
 .news-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
 .news-new { padding: 0 6px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #1a1300; background: #d8a400; border-radius: 8px; }
 .news-text { font-size: 15px; line-height: 1.35; color: #fff; }
-.news-text a { color: #d8a400; text-decoration: underline; }
+.news-text a, #pane-about .intro-item a { color: var(--home-green, #319b0f); text-decoration: underline; }
+#pane-about .intro-item a[href="tnu4/"] { color: #cf4100; }
+#pane-about .intro-item a[href="streams/"] { color: #c00000; }
+#pane-about .intro-item a[href="games/"] { color: #d8a400; }
+#pane-about .intro-item a[href="wiki/"] { color: #2341b6; }
 .news-timer { display: inline-block; margin-left: 6px; padding: 1px 8px; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; color: #1a1300; background: #d8a400; border-radius: 6px; }
 .news-timer.live { color: #fff; background: #ff2b42; }
 .news-timer[hidden] { display: none; }
@@ -749,7 +753,8 @@ html:not([data-mode="phone"]) #pane-support .donate-grid .yt-title { font-size: 
 .side-more.swap-pre > * { transition: none; }
 html[data-mode] .home-card.intro-card #pane-about .intro-lead, html[data-mode] .home-card.intro-card #pane-about .intro-h, html[data-mode] .home-card.intro-card #pane-about .intro-item, html[data-mode] .home-card.intro-card #pane-support .donate-block p.intro-lead, html[data-mode] .news-text { font-size: var(--side-fs, 14px); line-height: 1.35; }
 html[data-mode] #pane-about:not([hidden]) { display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px; }
-html[data-mode] #pane-about .intro-lead { margin: 0; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+html[data-mode] #pane-about .intro-lead { margin: 0; }
+.side-card .side-tab:focus-visible { outline: 2px solid var(--home-green, #319b0f); outline-offset: -2px; border-radius: 12px 12px 0 0; }
 html[data-mode] #pane-about .intro-list { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; margin: 0; }
 html[data-mode] #pane-about .intro-h { margin: 0; font-weight: bold; }
 html[data-mode] #pane-about .intro-item { flex: 0 0 auto; display: flex; align-items: center; gap: 0.6em; }
@@ -761,4 +766,15 @@ html[data-mode] .side-card:not(.folded) #pane-support .donate-block > p.intro-le
 html[data-mode] .side-card:not(.folded) #pane-support .donate-block > p.donate-note { padding-top: 8px; }
 html[data-mode] .side-card:not(.folded) #pane-support .donate-block > .donate-grid { flex-shrink: 0; margin: 0; }
 html[data-mode] #pane-support .donate-block .donate-grid .yt-title { font-size: var(--side-fs, 14px); }
+html[data-mode] #pane-about .intro-logo { display: block; flex: 1 1 0; width: 100%; min-height: 44px; max-height: 90px; object-fit: contain; }
+html[data-mode="pc"] #pane-about:not([hidden]) { gap: 6px; }
+html[data-mode="pc"] #pane-about .intro-list { gap: 6px; }
+html[data-mode="pc"] #pane-about .intro-lead { padding-bottom: 0; }
+html[data-mode] #pane-about .intro-ico { flex: 0 0 1.5em; font-size: inherit; color: #cf4100; }
+html[data-mode] #pane-about .intro-ico svg { display: block; width: 1.5em; height: 1.5em; }
+html[data-mode] #pane-about .intro-item:nth-of-type(2) .intro-ico { color: #c00000; }
+html[data-mode] #pane-about .intro-item:nth-of-type(3) .intro-ico { color: #d8a400; }
+html[data-mode] #pane-about .intro-item:nth-of-type(4) .intro-ico { color: #2341b6; }
 html[data-mode] #pane-support .donate-block .donate-grid .yt-img-box { width: calc(var(--side-fs, 14px) * 2); height: calc(var(--side-fs, 14px) * 2); }
+html[data-mode="phone"] .home-card.intro-card #pane-about .intro-item { font-size: calc(var(--side-fs, 15px) * 0.8); }
+html[data-mode="phone"] .news-meta { font-size: calc(var(--side-fs, 15px) * 0.8); }
