@@ -175,7 +175,7 @@
     var html = parts.map(function (part) { return '<span>' + part + '</span>'; }).join(' ');
     if (strip.innerHTML !== html) strip.innerHTML = html;
     var nav = document.getElementById('nav-inner');
-    if (nav) strip.style.top = Math.round((nav.querySelector('.dev-strip') || nav).getBoundingClientRect().bottom) + 'px';
+    if (nav) strip.style.top = Math.round((nav.querySelector('.dev-strip:not(.live-strip)') || nav).getBoundingClientRect().bottom) + 'px';
     if (leaving || !strip.isConnected) {
       leaving = false;
       strip.getAnimations().forEach(function (a) { a.cancel(); });

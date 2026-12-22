@@ -27,6 +27,117 @@ function closeImg(){
 const fs = document.getElementById("fs");
 if(fs) fs.style.display = "none";
 }
+function loadLive(relPath) {
+const at = v => new Date(v + '+04:00');
+let cached;
+try { const raw = localStorage.getItem('liveStrip'); if (raw) cached = JSON.parse(raw); } catch (e) {}
+const fresh = fetch(relPath + 'a_data/news/news.json', { cache: 'no-cache' }).then(r => r.json()).then(news => {
+const item = news.filter(n => n.stream && n.event && (!n.date || at(n.date) <= Date.now())).sort((x, y) => at(y.event) - at(x.event))[0] || null;
+try { localStorage.setItem('liveStrip', JSON.stringify(item)); } catch (e) {}
+return item;
+}).catch(() => cached || null);
+const first = cached !== undefined ? Promise.resolve(cached) : Promise.race([fresh, new Promise(r => setTimeout(r, 1500, null))]);
+return { first, fresh };
+}
+let liveTimer = 0;
+let liveSize;
+function showLive(navCont, item) {
+const channels = { youtube: ['YouTube', 'https://www.youtube.com/@2ndChannelGO'], vk: ['VK Live', 'https://live.vkvideo.ru/2ndchannel'], twitch: ['Twitch', 'https://www.twitch.tv/2ndchannelgo'] };
+const at = v => new Date(v + '+04:00');
+clearInterval(liveTimer);
+if (liveSize) liveSize.disconnect();
+document.documentElement.style.removeProperty('--sp');
+document.documentElement.style.removeProperty('--spp');
+const prev = navCont.querySelector('.live-strip');
+if (prev) prev.remove();
+if (!item || item.stream.off) return;
+const s = item.stream;
+const host = navCont.querySelector('.nav');
+if (!host) return;
+const make = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; if (text) el.textContent = text; return el; };
+const link = (cls, url, text) => { const a = make('a', cls, text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+const keys = Object.keys(channels).filter(k => k in s);
+if (!keys.length) keys.push('youtube');
+const url = k => s[k] || channels[k][1];
+const strip = make('div', 'dev-strip live-strip');
+const dot = make('span', 'live-dot');
+const label = make('b', 'live-label');
+const title = s.title || (item.text || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{\w+\}/g, '');
+const main = make('button', 'live-main');
+main.type = 'button';
+main.append(dot, label, make('span', 'live-title', title));
+strip.append(main);
+const id = ((s.youtube || '').match(/(?:youtu\.be\/|v=|\/live\/)([\w-]{11})/) || [])[1];
+const cover = s.cover || (id ? 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' : '');
+const card = link('live-card', url(keys[0]));
+if (cover) { const img = make('img', ''); img.src = cover; img.alt = ''; card.append(img); }
+card.append(make('b', '', title));
+if (s.desc) card.append(make('span', '', s.desc));
+let hideT = 0;
+let pointer = 'mouse';
+const hide = () => card.classList.remove('show');
+const show = (anchor, key) => {
+clearTimeout(hideT);
+card.href = url(key);
+card.className = 'live-card live-' + key + ' show';
+const box = strip.getBoundingClientRect();
+const r = anchor.getBoundingClientRect();
+const left = r.left + r.width / 2 - box.left - card.offsetWidth / 2;
+card.style.left = Math.max(6, Math.min(box.width - card.offsetWidth - 6, left)) + 'px';
+};
+const hover = (el, key) => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(el, key); });
+const icons = { youtube: 'youtube', vk: 'vkvideolive', twitch: 'twitch' };
+keys.forEach(k => {
+const btn = link('live-btn live-' + k, url(k), '');
+const img = make('img', '');
+img.src = '/home/' + icons[k] + '.png';
+img.alt = channels[k][0];
+btn.setAttribute('aria-label', channels[k][0]);
+btn.append(img);
+hover(btn, k);
+strip.append(btn);
+});
+const shade = make('div', 'live-shade');
+shade.addEventListener('click', hide);
+strip.append(card, shade);
+strip.addEventListener('pointerdown', e => { pointer = e.pointerType; });
+strip.addEventListener('pointerenter', () => clearTimeout(hideT));
+strip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideT = setTimeout(hide, 200); });
+main.addEventListener('click', e => {
+if (pointer === 'mouse' && e.detail) return;
+if (card.classList.contains('show')) hide();
+else show(main, keys[0]);
+});
+document.addEventListener('pointerdown', e => { if (!strip.contains(e.target)) hide(); });
+const dev = host.querySelector('.dev-strip:not(.live-strip)');
+host.insertBefore(strip, dev);
+if (dev) {
+liveSize = new ResizeObserver(() => {
+const h = dev.offsetHeight;
+strip.style.top = 'calc(100% + ' + (3 + h) + 'px)';
+document.documentElement.style.setProperty('--sp', (34 + h) + 'px');
+document.documentElement.style.setProperty('--spp', (31 + h) + 'px');
+});
+liveSize.observe(dev);
+}
+const two = n => String(n).padStart(2, '0');
+const start = at(item.event);
+const tick = () => {
+const left = Math.ceil((start - Date.now()) / 1000);
+const time = two(start.getHours()) + ':' + two(start.getMinutes());
+let text;
+if (left > 0) {
+const d = Math.floor(left / 86400);
+text = 'Стрим через ' + (d ? d + ' д ' : '') + two(Math.floor(left / 3600) % 24) + ':' + two(Math.floor(left / 60) % 60) + ':' + two(left % 60);
+} else if (s.ended) text = 'Эфир окончен';
+else if (left > -43200) text = 'Начался в ' + time;
+else text = 'Стрим от ' + two(start.getDate()) + '.' + two(start.getMonth() + 1);
+label.textContent = text;
+dot.classList.toggle('on', left <= 0 && !s.ended && left > -(s.hours || 4) * 3600);
+};
+tick();
+liveTimer = setInterval(tick, 1000);
+}
 async function loadNavbar() {
 const navCont = document.getElementById('nav');
 if (!navCont) return;
@@ -35,13 +146,17 @@ const pth = window.location.pathname;
 const secM = pth.match(/\/(games|streams|tnu4|wiki)\//);
 let relPath = './';
 if (secM) { const rest = pth.slice(pth.indexOf(secM[0]) + secM[0].length); relPath = '../'.repeat(1 + rest.split('/').length - 1); }
+const live = loadLive(relPath);
 const response = await fetch(relPath + 'a_data/system/nav.html');
 const html = await response.text();
+const item = await live.first;
 navCont.innerHTML = html;
 if (!secM || (secM[1] !== 'tnu4' && secM[1] !== 'wiki')) {
 const devStrip = navCont.querySelector('.dev-strip');
 if (devStrip) devStrip.remove();
 }
+showLive(navCont, item);
+live.fresh.then(n => { if (JSON.stringify(n) !== JSON.stringify(item)) showLive(navCont, n); });
 const navInner = document.getElementById('nav-inner');
 const menuList = document.getElementById('menu-list');
 const menuBtn = document.getElementById('menu-btn');
@@ -371,7 +486,7 @@ function update() {
 const nav = document.getElementById('nav-inner');
 const strip = nav ? nav.querySelector('.dev-strip') : null;
 const load = document.getElementById('page-loading');
-const nb = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + (load ? load.offsetHeight : 0);
+const nb = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + (load && !(strip && strip.classList.contains('live-strip')) ? load.offsetHeight : 0);
 document.documentElement.style.setProperty('--nav-h', nb + 'px');
 const edge = stuck ? anchor.getBoundingClientRect().bottom - 4 : anchor.getBoundingClientRect().top + card.offsetHeight;
 const want = edge <= nb + 2;
