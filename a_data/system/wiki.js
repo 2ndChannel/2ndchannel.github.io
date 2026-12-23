@@ -6,6 +6,13 @@ src.id = 'wk-src';
 const under = document.createElement('div');
 under.className = 'wk-under';
 let prevEl = null;
+let prevKey = '';
+let prevTimer = 0;
+const flashPrev = () => {
+prevEl.removeAttribute('data-quiet');
+clearTimeout(prevTimer);
+prevTimer = setTimeout(() => prevEl.setAttribute('data-quiet', ''), 3000);
+};
 let tcEl = null;
 let tcHtml = '';
 let started = false;
@@ -17,6 +24,8 @@ prevEl.hidden = true;
 prevEl.setAttribute('data-yt', '1');
 prevEl.target = '_blank';
 prevEl.rel = 'noopener noreferrer';
+prevEl.addEventListener('pointerdown', flashPrev);
+prevEl.addEventListener('contextmenu', e => { if (window.matchMedia('(hover: none)').matches) e.preventDefault(); });
 prevEl.addEventListener('click', () => { if (TP.enabled()) { started = true; setTimeout(refresh, 0); autoTc(); } });
 const stage = document.createElement('div');
 stage.className = 'wk-stage';
@@ -168,7 +177,7 @@ if (!prevEl) return;
 const t = current();
 const refs = t ? (t.streams || []).map(r => ({ r: r, o: opts(r) })).filter(x => x.o.length) : [];
 const eff = refs.find(x => act && x.r.id === act.sid) || refs[0];
-if (started || !eff) { prevEl.hidden = true; return; }
+if (started || !eff) { prevKey = ''; prevEl.hidden = true; return; }
 const l = eff.o.find(o => act && o.name === act.k) || eff.o[0];
 const s = byId.get(eff.r.id);
 const u = safeUrl(l.url);
@@ -183,6 +192,8 @@ img.onload = low;
 img.onerror = low;
 }
 prevEl.hidden = false;
+const key = eff.r.id + '|' + l.name;
+if (key !== prevKey) { prevKey = key; flashPrev(); }
 };
 const paintTc = () => {
 if (!tcEl || !window.TP) return;
@@ -319,7 +330,6 @@ if (t > 0) { const u = withT(a.getAttribute('href'), t); if (u) a.setAttribute('
 });
 const autoTc = () => setTimeout(() => {
 if (!tcEl || tcEl.hidden || document.documentElement.classList.contains('wk-noscroll')) return;
-tcEl.open = true;
 fit();
 alignList();
 setTimeout(alignList, 700);
@@ -470,7 +480,9 @@ wrap.style.setProperty('--wk-th', (vh + 8 + need) + 'px');
 }
 under.scrollTop = top;
 };
-const pf = { q: '', asc: false };
+const pf = { q: '', asc: false, by: 'updated' };
+const pubDate = x => String((pf.by === 'created' && x.created) || x.updated || '');
+const byLabel = () => pf.by === 'created' ? 'Дате создания' : 'Дате правки';
 const pubIcon = (n, label, d) => n ? '<span class="wk-pub-n" role="img" title="' + n + ' ' + label + '" aria-label="' + n + ' ' + label + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' + n + '</span>' : '';
 const pubInfo = t => {
 const video = (t.streams || []).filter(r => opts(r).length).length;
@@ -482,9 +494,9 @@ const mn = ['Январь', 'Февраль', 'Март', 'Апрель', 'Ма�
 const q = pf.q.trim().toLowerCase();
 const months = new Map();
 topics.filter(x => !q || [x.title, x.summary].join(' ').toLowerCase().includes(q))
-.sort((a, b) => (pf.asc ? 1 : -1) * String(a.updated || '').localeCompare(String(b.updated || '')))
+.sort((a, b) => (pf.asc ? 1 : -1) * pubDate(a).localeCompare(pubDate(b)))
 .forEach(x => {
-const d = String(x.updated || '');
+const d = pubDate(x);
 const k = d.slice(0, 7);
 if (!months.has(k)) months.set(k, []);
 const s = (x.streams || []).map(r => byId.get(r.id)).find(Boolean);
@@ -498,11 +510,13 @@ const pubTools = () => {
 return '<div class="page-card top-card wk-tools"><div class="search-row"><input type="search" class="wk-q" placeholder="Поиск публикации…" aria-label="Поиск" value="' + escHtml(pf.q) + '"><button id="toggleFilters" type="button" aria-expanded="false">🛠️ Настройки</button></div>' +
 '<div class="filters-panel" id="filters" hidden>' +
 '<div class="filter-group"><label>Перейти к дате</label><input type="hidden" class="wk-date" data-datepicker></div>' +
+'<div class="filter-group sort-group"><label>Сортировать по</label><button type="button" class="wk-by">' + byLabel() + '</button></div>' +
 '<div class="filter-group sort-group"><label>Сортировка</label><button type="button" class="wk-dir">' + (pf.asc ? '▲ Сначала старые' : '▼ Сначала новые') + '</button></div>' +
 '<div class="panel-actions"><button type="button" class="accept-btn wk-ok">Принять</button><button type="button" class="wk-reset">Сброс</button></div></div></div>';
 };
 const paintPubs = () => {
 page.querySelector('.wk-pubs').innerHTML = pubList(current());
+page.querySelector('.wk-by').textContent = byLabel();
 page.querySelector('.wk-dir').textContent = pf.asc ? '▲ Сначала старые' : '▼ Сначала новые';
 
 };
@@ -521,10 +535,11 @@ hit.parentElement.previousElementSibling.scrollIntoView({ block: 'start', behavi
 hit.focus({ preventScroll: true });
 });
 page.addEventListener('click', e => {
-const b = e.target.closest && e.target.closest('#toggleFilters, .wk-ok, .wk-dir, .wk-reset');
+const b = e.target.closest && e.target.closest('#toggleFilters, .wk-ok, .wk-by, .wk-dir, .wk-reset');
 if (!b) return;
+if (b.classList.contains('wk-by')) { pf.by = pf.by === 'created' ? 'updated' : 'created'; paintPubs(); return; }
 if (b.classList.contains('wk-dir')) { pf.asc = !pf.asc; paintPubs(); return; }
-if (b.classList.contains('wk-reset')) { pf.asc = false; paintPubs(); return; }
+if (b.classList.contains('wk-reset')) { pf.asc = false; pf.by = 'updated'; paintPubs(); return; }
 const panel = page.querySelector('#filters');
 const open = panel.hidden;
 panel.hidden = !open;
@@ -561,6 +576,7 @@ const render = () => {
 const t = current();
 act = null;
 started = false;
+if (tcEl) tcEl.open = false;
 if (window.TP) TP.stop();
 document.title = (t ? t.title + ' | Вики' : 'Вики по темам') + ' | 2nd Channel';
 host.inert = !t;

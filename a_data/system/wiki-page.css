@@ -68,6 +68,11 @@ a.wk-dl:hover { background: #2341b6; border-color: #3a5cff; }
 .wk-prev-play.wk-p-tw { background: #5b309f; border-color: #a970ff; }
 .wk-prev .wk-prev-play img { width: 26px; height: 26px; padding: 3px; box-sizing: border-box; border-radius: 6px; background: #fff; object-fit: contain; opacity: 1; }
 .wk-prev:hover .wk-prev-play { filter: brightness(1.15); }
+@media (hover: none) {
+.wk-prev { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.wk-prev .wk-prev-play { transition: opacity 0.3s; }
+.wk-prev[data-quiet] .wk-prev-play { opacity: 0; }
+}
 @media (hover: hover) {
 .wk-prev .wk-prev-play { opacity: 0; transition: opacity 0.15s; }
 .wk-prev:hover .wk-prev-play, .wk-prev:focus-visible .wk-prev-play { opacity: 1; }

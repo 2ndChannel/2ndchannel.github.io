@@ -1,43 +1,11 @@
 [
   {
-    "id": "site",
-    "title": "Сайт 2nd Channel",
-    "updated": "2026-12-16",
-    "summary": "Демонстрация непосредственной разработки данного сайта",
-    "streams": [
-      {
-        "id": "s164",
-        "note": "Новый сайт"
-      },
-      {
-        "id": "s166",
-        "note": "Работа с Gemini"
-      }
-    ],
-    "blocks": [
-      {
-        "type": "text",
-        "text": "Сайт разрабатывался с помощью ИИ, в том числе Gemini."
-      },
-      {
-        "type": "downloads",
-        "title": "Материалы",
-        "items": [
-          {
-            "name": "Gemini",
-            "url": "https://gemini.google.com/"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "jurassic",
-    "title": "Парк юрского периода: NES и Gameboy • Прохождение и картриджи",
+    "title": "Парк юрского периода",
     "tab": "Jurassic Park",
     "group": "Игры",
-    "updated": "2026-12-18",
-    "summary": "Эфиры по игре Jurassic Park на Денди.",
+    "updated": "2026-12-24",
+    "summary": "NES и Gameboy-версии + картриджи",
     "streams": [
       {
         "id": "s180n",
@@ -113,45 +81,7 @@
       }
     ],
     "cover": "/wiki/covers/5b137b35ab.jpg",
-    "coverShape": "square"
-  },
-  {
-    "id": "rollergames",
-    "title": "RollerGames: хак и редактор",
-    "updated": "2026-11-29",
-    "summary": "Изменения в игре и редактор для неё.",
-    "sections": [
-      {
-        "title": "О теме",
-        "text": "Пример: опишите, что меняется в игре и чем."
-      }
-    ],
-    "links": [],
-    "streams": [
-      {
-        "id": "s182"
-      }
-    ]
-  },
-  {
-    "id": "twitch-test",
-    "title": "Тест Twitch: запись эфира",
-    "updated": "2026-12-14",
-    "summary": "Проверка встроенного плеера Twitch и таймкодов из описания записи.",
-    "sections": [
-      {
-        "title": "О теме",
-        "text": "Тестовая тема: запись стрима #172 на Twitch открывается во встроенном плеере, кнопки таймкодов перематывают её на нужный момент."
-      }
-    ],
-    "links": [],
-    "streams": [
-      {
-        "id": "s172",
-        "note": "Запись на Twitch",
-        "marksOn": "tw",
-        "marksFile": "/wiki/marks/s172-twitch.txt"
-      }
-    ]
+    "coverShape": "square",
+    "created": "2026-12-18"
   }
 ]
