@@ -52,7 +52,7 @@ text-decoration: none;
 font-family: "Machina", "IBM Plex Sans", Arial, Helvetica, sans-serif;
 font-weight: normal;
 text-transform: uppercase;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 text-rendering: geometricPrecision;
 -webkit-font-smoothing: antialiased;
@@ -102,7 +102,7 @@ stroke-width: 2;
 }
 .nav.tight { padding: 0 8px; }
 .nav.tight .menu-links { gap: 6px; }
-.nav.tight .menu-links a { gap: 6px; padding: 7px 9px 5px; font-size: 12px; letter-spacing: 0.5px; border-radius: 9px; }
+.nav.tight .menu-links a { gap: 6px; padding: 7px 9px 5px; font-size: 12px; letter-spacing: var(--mls-s); border-radius: 9px; }
 .nav.tight .menu-icon { width: 15px; height: 15px; }
 .mobile-header {
 display: none;
@@ -142,7 +142,7 @@ background: rgba(0, 0, 0, 0.6);
 color: white;
 font-weight: normal;
 font-size: 16px;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 text-transform: uppercase;
 text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 text-rendering: geometricPrecision;
@@ -380,7 +380,7 @@ padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px));
 .nav.mobile-mode.icons { padding: 0 8px; }
 .nav.mobile-mode.icons .mobile-header { display: none; }
 .nav.mobile-mode.icons .menu-links { display: flex; flex-direction: row; position: static; top: auto; width: auto; padding: 0; gap: 9px; background: none; border-bottom: none; z-index: auto; }
-.nav.mobile-mode.icons .menu-links a { width: auto; margin: 0; padding: 0.4em 0.7em 0.3em; justify-content: center; gap: 0.55em; font-size: var(--nav-fs, 13px); letter-spacing: 0.03em; color: var(--btn-color); }
+.nav.mobile-mode.icons .menu-links a { width: auto; margin: 0; padding: 0.4em 0.7em 0.3em; justify-content: center; gap: 0.55em; font-size: var(--nav-fs, 13px); letter-spacing: 0.06em; color: var(--btn-color); }
 .nav.mobile-mode.icons .menu-links a:hover, .nav.mobile-mode.icons .menu-links a.active { color: #ffffff; }
 .nav.mobile-mode.icons .menu-links a:not(.active) .menu-label { display: none; }
 .nav.mobile-mode.icons.all .menu-links a:not(.active) .menu-label,
@@ -390,7 +390,7 @@ padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px));
 .nav.mobile-mode.icons .menu-links a .menu-icon { width: 1.4em; height: 1.4em; }
 .nav.mobile-mode.icons.snug { padding: 0 3px; }
 .nav.mobile-mode.icons.snug .menu-links { gap: 4px; }
-.nav.mobile-mode.icons.snug .menu-links a { padding-left: 0.45em; padding-right: 0.45em; gap: 0.35em; letter-spacing: 0; }
+.nav.mobile-mode.icons.snug .menu-links a { padding-left: 0.45em; padding-right: 0.45em; gap: 0.35em; letter-spacing: 0.02em; }
 .nav.mobile-mode.icons, .nav.mobile-mode.icons.compact { height: 42px; }
 .nav.mobile-mode.icons .menu-links, .nav.mobile-mode.icons.compact .menu-links { top: auto; }
 html body:has(#nav-inner.mobile-mode.icons) { padding-top: calc(var(--nav-base-phone, 61px) + var(--spp, 0px) - 14px); }

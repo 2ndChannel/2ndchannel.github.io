@@ -114,11 +114,16 @@ f.style.height = on ? Math.round(big * 9 / 16) + 'px' : '';
 f.style.transformOrigin = on ? '0 0' : '';
 f.style.transform = on ? 'scale(' + (w / big) + ')' : '';
 }
-function fmt(s) {
+function fmt(s, len) {
 s = Math.max(0, Math.floor(s || 0));
 var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
 var p = function (n) { return (n < 10 ? '0' : '') + n; };
-return h ? h + ':' + p(m) + ':' + p(r) : m + ':' + p(r);
+var top = Math.max(s, Math.floor(len || 0));
+if (top >= 3600) {
+var th = String(Math.floor(top / 3600)).length;
+return String(h).padStart(th, '0') + ':' + p(m) + ':' + p(r);
+}
+return (top >= 600 ? p(m) : m) + ':' + p(r);
 }
 function hms(t) {
 t = Math.max(0, Math.floor(t || 0));
@@ -234,6 +239,10 @@ document.head.appendChild(s);
 jobs.vk = one(0).catch(function () { return one(1); }).catch(function (e) { jobs.vk = null; throw e; });
 return jobs.vk;
 }
+var vkMute = false;
+function readMute() {
+try { if (vkp) vkMute = !!vkp.isMuted() || vkp.getVolume() === 0; } catch (e) {}
+}
 function vkLen() {
 try {
 if (vkp && typeof vkp.getDuration === 'function') {
@@ -247,9 +256,10 @@ function keepLen() {
 if (!vkDur && !vkDirty) vkDur = vkLen();
 }
 function vkSrc(p) {
-return 'https://vk.ru/video_ext.php?oid=' + p.oid + '&id=' + p.id + '&hd=4&js_api=1&autoplay=1' + (p.hash ? '&hash=' + p.hash : '') + (p.t > 0 ? '&t=' + hms(p.t) : '');
+return 'https://vk.ru/video_ext.php?oid=' + p.oid + '&id=' + p.id + '&hd=4&js_api=1&autoplay=1&muted=' + (vkMute ? 1 : 0) + (p.hash ? '&hash=' + p.hash : '') + (p.t > 0 ? '&t=' + hms(p.t) : '');
 }
 function vkReload(p) {
+if (vkReady) readMute();
 reset();
 cur = p;
 var mine = p;
@@ -269,7 +279,28 @@ if (vkWant) { var w = vkWant; vkWant = null; vk(w); }
 try {
 vkp = VK.VideoPlayer(f);
 vkp.on('inited', function () { if (vkReady) vkDirty = true; else flush(); });
-vkp.on('started', keepLen);
+var early = false, late = false, watch = false;
+var apply = function () {
+if (cur !== mine || !vkp) return;
+try {
+if (vkMute) vkp.mute();
+else {
+vkp.unmute();
+if (vkp.getVolume() === 0) vkp.setVolume(1);
+}
+} catch (e) {}
+};
+var note = function () { if (watch && cur === mine) readMute(); };
+vkp.on('inited', function () { if (!early) { early = true; apply(); } });
+vkp.on('started', function () {
+keepLen();
+if (late) return;
+late = true;
+apply();
+setTimeout(function () { watch = true; }, 1500);
+});
+vkp.on('volumechange', note);
+vkp.on('timeupdate', note);
 vkp.on('timeupdate', keepLen);
 setTimeout(flush, 3000);
 } catch (e) { vkp = null; }

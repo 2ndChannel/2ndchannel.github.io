@@ -27,7 +27,7 @@ font-size: 100px !important;
 margin: 0;
 color: #fff;
 line-height: 1;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 }
 .error-card h2 {
 font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
@@ -35,7 +35,7 @@ font-size: 32px;
 margin: 10px 0 20px 0;
 color: #b4b7be;
 text-transform: uppercase;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 }
 .error-card p {
 font-family: "IBM Plex Sans", Arial, sans-serif;

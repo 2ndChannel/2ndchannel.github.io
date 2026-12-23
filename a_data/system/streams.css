@@ -5,7 +5,7 @@
   padding: 12px 16px; margin: 0 auto 5px auto; max-width: var(--page-w); width: 100%;  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 22px -15px rgba(0, 0, 0, 0.6);
 }
 .head-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
-.page-card h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 24px; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
+.page-card h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 24px; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: var(--mls); }
 .hint { font-size: 12.5px; color: #999; }
 .legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; color: #bbb; }
 .legend > span { display: inline-flex; align-items: center; gap: 5px; }
@@ -52,12 +52,12 @@
 
 .stream-list { display: grid; gap: 4px; margin: 6px auto 0; max-width: var(--page-w); grid-template-columns: minmax(0, 1fr); }
 .stream-list > .year-sep, .stream-list > .empty { grid-column: 1 / -1; }
-.year-sep { justify-self: start; margin: 10px 0 2px 2px; padding: 3px 14px 2px; font-family: "MachinaNum", "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; letter-spacing: 1px; color: #fff; background: rgba(4,4,5,0.97); border: 1px solid rgba(255,255,255,0.18); border-radius: 9px; box-shadow: 0 4px 12px -8px rgba(0,0,0,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+.year-sep { justify-self: start; margin: 10px 0 2px 2px; padding: 3px 14px 2px; font-family: "MachinaNum", "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; letter-spacing: var(--mls); color: #fff; background: rgba(4,4,5,0.97); border: 1px solid rgba(255,255,255,0.18); border-radius: 9px; box-shadow: 0 4px 12px -8px rgba(0,0,0,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
 .stream-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 0 10px; align-items: center; padding: 5px 12px; border-radius: 10px;  background: rgba(4,4,5,0.97); border: 1px solid rgba(255,255,255,0.07);  }
 .stream-row:hover { background: rgb(14,47,15); border-color: var(--st-green); }
 .stream-row:hover .stream-num { color: #b9e8a6; }
 .stream-row:hover .stream-meta { color: #c9d8c2; }
-.stream-num { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 15px; font-style: italic; color: #777; text-align: right; }
+.stream-num { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 15px; font-style: italic; color: #777; text-align: right; letter-spacing: var(--mls); }
 .stream-main { min-width: 0; display: flex; align-items: flex-start; gap: 6px; }
 .stream-main .stream-title { flex: 0 1 auto; min-width: 0; }
 .stream-types { flex: none; display: inline-flex; gap: 3px; font-size: 14px; line-height: 1.2; cursor: help; }
@@ -76,7 +76,7 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   .stream-side { color: color-mix(in srgb, var(--mc) 60%, #fff); }
 }
-.stream-date { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-weight: normal; color: inherit; opacity: .85; font-size: 13px; letter-spacing: .08em; word-spacing: .1em; }
+.stream-date { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-weight: normal; color: inherit; opacity: .85; font-size: 13px; letter-spacing: var(--mls); word-spacing: .1em; }
 .stream-side > span:not(.stream-date) { font-weight: bold; }
 .stream-row:hover .stream-side { color: #fff; }
 @supports (color: color-mix(in srgb, red 50%, blue)) {
@@ -96,7 +96,7 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .cs-popup { background: rgba(10,10,12,0.97); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; font-size: 13px; box-shadow: 0 10px 28px -20px rgba(0,0,0,0.65); }
 .cs-item { padding: 5px 10px; }
 .top-card { padding: 7px 12px; margin-bottom: 4px; }
-.top-card h1 { font-size: 19px; letter-spacing: .6px; }
+.top-card h1 { font-size: 19px; letter-spacing: var(--mls); }
 .top-card .head-row { gap: 2px 12px; }
 .top-card .hint, .top-card .legend { font-size: 11.5px; }
 .top-card .search-row { margin-top: 6px; gap: 6px; }

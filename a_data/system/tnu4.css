@@ -18,7 +18,7 @@ font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 margin: 0 0 6px 0;
 color: #fff;
 text-transform: uppercase;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 }
 .tnu-card h1 { font-size: 30px; }
 .tnu-card h2 {
@@ -68,12 +68,12 @@ font-size: 19px;
 line-height: 1.2;
 color: #fff;
 text-transform: uppercase;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 overflow-wrap: anywhere;
 }
 .tnu-facts { gap: 6px; margin-top: 12px; }
 .tnu-facts .tnu-fact { gap: 1px; padding: 5px 10px; border-radius: 10px; }
-.tnu-facts .tnu-fact-val { font-size: 15px; line-height: 1.15; letter-spacing: .8px; }
+.tnu-facts .tnu-fact-val { font-size: 15px; line-height: 1.15; letter-spacing: var(--mls-s); }
 .tnu-facts .tnu-fact-key { font-size: 11.5px; line-height: 1.2; }
 .tnu-fact-key {
 font-size: 12.5px;
@@ -264,7 +264,7 @@ border: 1px solid rgba(255, 255, 255, 0.1);
 margin: 18px 0 0 0;
 font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 font-size: 14px;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 text-transform: uppercase;
 color: #aaa;
 }
@@ -341,7 +341,7 @@ filter: none;
 flex-shrink: 0;
 font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 font-size: 13px;
-letter-spacing: 1px;
+letter-spacing: var(--mls);
 color: #ff8a4c;
 }
 .tnu-lb {

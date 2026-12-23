@@ -44,32 +44,28 @@
     const live = /^live\./.test(h), yt = /^(youtube\.com|youtu\.be)$/.test(h);
     x.searchParams.set(live ? 'tc' : 't', live || yt ? t : hmsOf(t));
     return x.href;
-  };
-  const markRe = /^\s*(?:[-•*▪►▶>]\s*)?[(\[]?(\d{1,2}(?::\d{2}){1,2})[)\]]?(?!\d|:\d)[\s:.\-–—|)\]]*(.*)$/;
+  };  const markRe = /^\s*(?:[-•*▪►▶>]\s*)?[(\[]?(\d{1,2}(?::\d{2}){1,2})[)\]]?(?!\d|:\d)[\s:.\-–—|)\]]*(.*)$/;
+  const lenOf = d => String(d || '').split(':').reduce((a, x) => a * 60 + +x, 0) || 0;
   const marks = (ref, links) => {
-    const l = (ref.marksOn && links.find(x => x.k === ref.marksOn)) || links[0];
-    if (!l || !ref.marks) return '';
+    const l = (ref.marksOn && links.find(x => x.k === ref.marksOn)) || links[0];    if (!l || !ref.marks) return '';
+    const top = String(ref.marks).split(/\r?\n/).reduce((n, line) => { const m = markRe.exec(line); return m ? Math.max(n, lenOf(m[1])) : n; }, lenOf(l.duration));
     const out = String(ref.marks).split(/\r?\n/).map(line => {
       const m = markRe.exec(line);
       if (!m) return '';
       const t = m[1].split(':').reduce((a, x) => a * 60 + +x, 0);
-      const name = m[2].trim();
-      return tcPill(withT(l.url, t), () => TP.fmt(t) + (name ? ' · ' + escHtml(name) : ''));
+      const name = m[2].trim();      return tcPill(withT(l.url, t), () => TP.fmt(t, top) + (name ? ' · ' + escHtml(name) : ''));
     }).filter(Boolean);
     return out.length ? '<div class="wiki-marks">' + out.join('') + '</div>' : '';
   };
   const current = () => topics.find(t => t.id === location.hash.slice(1)) || topics[0];
   const stream = ref => {
     const s = byId.get(ref.id);
-    if (!s) return '';
-    const links = (typeof streamLinks === 'function' ? streamLinks(s) : [{ name: '', url: s.link }]).map((l, i) => ({ k: l.k, name: l.name, url: i === 0 && ref.timecode ? ref.timecode : l.url }));
-    const url = safeUrl(ref.timecode || s.link);
-    const lbl = (l, t) => links.length > 1 ? l.name + (t ? ' · ' + TP.fmt(t) : '') : (t ? TP.fmt(t) : 'Смотреть');
+    if (!s) return '';    const links = (typeof streamLinks === 'function' ? streamLinks(s) : [{ name: '', url: s.link }]).map((l, i) => ({ k: l.k, name: l.name, duration: l.duration || s.duration, url: i === 0 && ref.timecode ? ref.timecode : l.url }));
+    const url = safeUrl(ref.timecode || s.link);    const lbl = (l, t) => links.length > 1 ? l.name + (t ? ' · ' + TP.fmt(t, lenOf(l.duration)) : '') : (t ? TP.fmt(t, lenOf(l.duration)) : 'Смотреть');
     const btn = links.map(l => tcPill(l.url, t => lbl(l, t))).filter(Boolean).map(b => ' ' + b).join('');
     const gtime = g => { const i = tcInfo(g.timecode); return i ? i.t : 0; };
     const gl = (gamesBy.get(s.id) || []).filter(g => tcInfo(g.timecode) && safeUrl(g.timecode))
-      .sort((a, b) => gtime(a) - gtime(b))
-      .map(g => [tcPill(g.timecode, t => escHtml(g.name) + ' · ' + TP.fmt(t)), tcPill(g.vkTimecode, t => 'VK Live · ' + TP.fmt(t)), tcPill(g.twTimecode, t => 'Twitch · ' + TP.fmt(t))].filter(Boolean).join(' ')).join(' ');
+      .sort((a, b) => gtime(a) - gtime(b))      .map(g => [tcPill(g.timecode, t => escHtml(g.name) + ' · ' + TP.fmt(t, lenOf(s.duration))), tcPill(g.vkTimecode, t => 'VK Live · ' + TP.fmt(t, lenOf(s.vkDuration || s.duration))), tcPill(g.twTimecode, t => 'Twitch · ' + TP.fmt(t, lenOf(s.twDuration || s.duration)))].filter(Boolean).join(' ')).join(' ');
     return '<li><a href="/streams/#' + encodeURIComponent(s.id) + '">#' + s.num + '</a> ' +
       (url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>' : escHtml(s.title)) + btn +
       '<div class="wiki-meta">' + fmtDate(s.date) + (ref.note ? ', ' + escHtml(ref.note) : '') + '</div>' +      (gl ? '<div class="wiki-games">' + gl + '</div>' : '') + marks(ref, links) + '</li>';

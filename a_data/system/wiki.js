@@ -93,15 +93,17 @@ x.searchParams.set(live ? 'tc' : 't', live || yt ? t : hmsOf(t));
 return x.href;
 };
 const markRe = /^\s*(?:[-•*▪►▶>]\s*)?[(\[]?(\d{1,2}(?::\d{2}){1,2})[)\]]?(?!\d|:\d)[\s:.\-–—|)\]]*(.*)$/;
+const lenOf = d => String(d || '').split(':').reduce((a, x) => a * 60 + +x, 0) || 0;
 const marks = (ref, links) => {
 const l = (ref.marksOn && links.find(x => x.k === ref.marksOn)) || links[0];
 if (!l || !ref.marks) return '';
+const top = String(ref.marks).split(/\r?\n/).reduce((n, line) => { const m = markRe.exec(line); return m ? Math.max(n, lenOf(m[1])) : n; }, lenOf(l.duration));
 const out = String(ref.marks).split(/\r?\n/).map(line => {
 const m = markRe.exec(line);
 if (!m) return '';
 const t = m[1].split(':').reduce((a, x) => a * 60 + +x, 0);
 const name = m[2].trim();
-return tcPill(withT(l.url, t), () => TP.fmt(t) + (name ? ' · ' + escHtml(name) : ''));
+return tcPill(withT(l.url, t), () => TP.fmt(t, top) + (name ? ' · ' + escHtml(name) : ''));
 }).filter(Boolean);
 return out.length ? '<div class="wiki-marks">' + out.join('') + '</div>' : '';
 };
@@ -188,9 +190,11 @@ const t = current();
 const refs = t ? (t.streams || []).map(r => ({ r: r, o: opts(r) })).filter(x => x.o.length) : [];
 const eff = refs.find(x => act && x.r.id === act.sid) || refs[0];
 const items = [];
+let len = 0;
 if (eff) {
 const s = byId.get(eff.r.id);
 const k = (eff.o.find(o => act && o.name === act.k) || eff.o[0]).k;
+len = lenOf((streamsOf(s).find(x => x.k === k) || {}).duration || s.duration);
 const add = (u, name) => {
 const url = u && safeUrl(u);
 const p = url && TP.resolve(clean(url));
@@ -212,7 +216,8 @@ mk((descMarks[s.id] || {})[k], k);
 }
 items.sort((a, b) => a.t - b.t);
 for (let i = items.length - 1; i > 0; i--) if (items[i].t === items[i - 1].t) items.splice(i, 1);
-const h = items.map(x => '<a data-yt="1" href="' + x.url + '" target="_blank" rel="noopener noreferrer"><b>' + TP.fmt(x.t) + '</b><span>' + escHtml(x.name) + '</span></a>').join('');
+const top = items.reduce((n, x) => Math.max(n, x.t), len);
+const h = items.map(x => '<a data-yt="1" href="' + x.url + '" target="_blank" rel="noopener noreferrer"><b>' + TP.fmt(x.t, top) + '</b><span>' + escHtml(x.name) + '</span></a>').join('');
 if (h !== tcHtml) { tcHtml = h; tcEl.lastElementChild.innerHTML = h; }
 tcEl.firstElementChild.textContent = 'Таймкоды • ' + items.length;
 tcEl.hidden = !items.length;
@@ -249,11 +254,26 @@ lineW = window.innerWidth;
 refresh();
 });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => lineTitle());
+const metaDate = iso => {
+if (document.documentElement.getAttribute('data-mode') !== 'phone') return fmtDate(iso);
+const p = iso.slice(0, 10).split('-').map(Number);
+const d = new Date(p[0], p[1] - 1, p[2]);
+const now = new Date();
+const diff = Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+if (diff === 0) return 'Сегодня';
+if (diff === -1) return 'Вчера';
+return d.toLocaleDateString('ru-RU', d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+};
+const nowEl = document.createElement('div');
+nowEl.id = 'wk-now';
+document.body.appendChild(nowEl);
 const refresh = () => {
 const t = current();
 const refs = t ? (t.streams || []).map(r => ({ r: r, o: opts(r) })).filter(x => x.o.length) : [];
+const keep = src.querySelector(':scope > .wk-vpart');
 if (!window.TP || !refs.length) {
 src.innerHTML = '';
+nowEl.textContent = '';
 } else {
 const eff = refs.find(x => act && x.r.id === act.sid) || refs[0];
 const seg = (items, cls) => '<div class="wk-seg' + cls + '">' + items.join('') + '</div>';
@@ -265,10 +285,14 @@ return link(x === eff, x.r.id, o.name, o.url, escHtml(x.r.label || String(i + 1)
 const at = eff.o.findIndex(l => act && l.name === act.k);
 const pl = eff.o.length < 2 ? '' : seg(eff.o.map((l, i) => link(i === Math.max(0, at), eff.r.id, l.name, l.url, '<img class="wk-ico wk-k-' + l.k + '" src="/home/' + ({ yt: 'youtube', tw: 'twitch' }[l.k] || 'vk') + '.png" alt="">' + escHtml(l.name), true)), ' wk-seg-v');
 const cs = byId.get(eff.r.id);
+nowEl.innerHTML = (cs.video ? '' : '<span class="wk-num">#' + cs.num + '</span>') + '<b></b>';
+nowEl.lastElementChild.textContent = cs.title;
+if (nowEl.offsetWidth && typeof lineSplitOne === 'function') lineSplitOne(nowEl.lastElementChild);
 const cl = eff.o[Math.max(0, at)];
-const meta = [cs.date ? fmtDate(cs.date) : '', cl.duration ? '⏱ ' + escHtml(cl.duration) : ''].filter(Boolean).join(' · ');
+const meta = [cs.date ? metaDate(cs.date) : '', cl.duration ? '⏱ ' + escHtml(cl.duration) : ''].filter(Boolean).join(' · ');
 src.innerHTML = '<div class="wk-vrow">' + ep + '<div class="wk-info"><b>' + (cs.video ? '' : '<span class="wk-num">#' + cs.num + '</span><span class="wk-dot">·</span>') + escHtml(cs.title) + '</b><small>' + meta + '</small></div><div class="wk-side">' + peopleBox(t, cs) + pl + '</div></div>';
 }
+if (keep) src.appendChild(keep);
 lineTitle();
 wrap.querySelectorAll('[data-for]').forEach(e => { e.hidden = !(act && act.sid === e.dataset.for); });
 const vp = wrap.querySelector('.wk-vpart');
@@ -347,14 +371,16 @@ const desk = !(window.matchMedia('(max-width: 700px)').matches || root.getAttrib
 root.classList.toggle('wk-noscroll', desk);
 const inUnder = desk && !!window.TP && !wrap.classList.contains('wk-pick');
 const desc = page.querySelector('[data-tp="desc"]');
-const vpNew = page.querySelector('.wk-vpart');
+const vpNew = page.querySelector('.wk-vpart') || src.querySelector('.wk-vpart');
 if (inUnder) {
 if (src.parentElement !== under) under.insertBefore(src, under.firstChild);
 if (vpNew) under.appendChild(vpNew);
 } else {
 if (window.TP && src.parentElement !== host) host.insertBefore(src, host.firstChild);
-const vpOld = under.querySelector('.wk-vpart');
-if (vpOld && desc) desc.appendChild(vpOld);
+const vpOld = under.querySelector('.wk-vpart') || vpNew;
+if (vpOld && !desk && window.TP) {
+if (vpOld.parentElement !== src) src.appendChild(vpOld);
+} else if (vpOld && desc && vpOld.parentElement !== desc) desc.appendChild(vpOld);
 }
 if (!desk) {
 wrap.style.removeProperty('--wk-h');
@@ -535,7 +561,7 @@ const gen = b => (b.type === 'text' || b.type === 'note') && !b.stream;
 const html = bl.map((b, i) => block(b, i, t));
 const part = f => bl.map((b, i) => f(b) ? html[i] : '').join('');
 const dls = part(b => b.type === 'downloads');
-const stale = under.querySelector('.wk-vpart');
+const stale = under.querySelector('.wk-vpart') || src.querySelector('.wk-vpart');
 if (stale) stale.remove();
 page.innerHTML = '<div class="wk-blk wk-main">' + pubTools() + '<div class="wk-pubs">' + pubList(t) + '</div><div class="wk-pane">' + (t ?
 '<h1>' + escHtml(t.title) + '</h1>' +

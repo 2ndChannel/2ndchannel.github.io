@@ -9,7 +9,7 @@
 .wk-blk { background: rgba(4,4,5,0.92); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 18px; margin: 0 0 10px; font-size: 16px; line-height: 1.5; scroll-margin-top: 90px; }
 .wk-blk h2 { font-size: 18px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.15); }
 .wk-blk p { margin: 6px 0; }
-.wk-head h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 26px; margin: 0 0 6px; text-transform: uppercase; }
+.wk-head h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 26px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: var(--mls); }
 
 .wk-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .wk-toc button { border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; background: #1c1c21; color: #fff; font: inherit; font-size: 13px; padding: 2px 12px; cursor: pointer; }
@@ -50,11 +50,11 @@ a.wk-dl:hover { background: #2341b6; border-color: #3a5cff; }
 .wk-blk[hidden] { display: none; }
 .wk-tabbar { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .wk-tabs { position: relative; flex: 1 1 auto; min-width: 0; display: flex; gap: 18px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.wk-tab { flex: none; padding: 0 0 7px; font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; line-height: 24px; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,0.42); text-decoration: none; border-bottom: 3px solid transparent; }
+.wk-tab { flex: none; padding: 0 0 7px; font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; line-height: 24px; letter-spacing: var(--mls); text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,0.42); text-decoration: none; border-bottom: 3px solid transparent; }
 .wk-tab:hover { color: #fff; }
 .wk-tab.on { color: #fff; border-bottom-color: #cf4100; }
 .wk-tpslot { flex: none; padding-bottom: 6px; }
-.wk-pane h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 26px; margin: 0 0 6px; text-transform: uppercase; }
+.wk-pane h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 26px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: var(--mls); }
 .wk-main .wk-pane .wk-blk { background: none; border: 0; border-radius: 0; padding: 0; margin: 12px 0 0; }
 .wk-main .wk-pane .wk-note { border-left: 4px solid #d8a400; padding-left: 12px; }
 #wk-src { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 8px 10px; background: rgba(4,4,5,0.92); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; }
@@ -82,7 +82,7 @@ a.wk-sb { padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(255,25
 a.wk-sb:hover, a.wk-sb.on { background: #2341b6; border-color: #3a5cff; }
 .wk-main { border-color: rgba(255,255,255,0.12); box-shadow: 0 12px 30px -21px rgba(0,0,0,0.65); }
 .wk-tabbar { align-items: flex-end; gap: 18px; }
-.wk-menu { display: flex; align-items: center; gap: 8px; width: auto; margin: 0 0 7px; padding: 5px 14px; font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 14px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; box-shadow: none; cursor: pointer; }
+.wk-menu { display: flex; align-items: center; gap: 8px; width: auto; margin: 0 0 7px; padding: 5px 14px; font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 14px; font-weight: bold; letter-spacing: var(--mls); text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; box-shadow: none; cursor: pointer; }
 .wk-menu svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .wk-menu:hover, .wk-menu[aria-expanded="true"] { background: #2341b6; border-color: #3a5cff; }
 span.wk-tab { cursor: default; }
@@ -146,6 +146,10 @@ a.wk-pub:hover, a.wk-pub.on { border-color: #3a5cff; background: rgba(35,65,182,
 :root[data-mode="phone"] #wk-player .wk-prev { width: min(100%, calc(32vh * 16 / 9)); margin: 0 auto 8px; }
 :root[data-mode="phone"] #wk-player .tp-box.tp-fs { z-index: 2147483000; }
 :root[data-mode="phone"] .wk-locked #wk-player > * { opacity: 0.35; filter: grayscale(1); pointer-events: none; }
+#wk-src > .wk-vpart { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+#wk-src > .wk-vpart .wk-blk { margin: 0; padding: 0; background: none; border: 0; font-size: 13px; line-height: 1.35; }
+#wk-src > .wk-vpart p { margin: 4px 0 0; }
+#wk-src > .wk-vpart h2 { font-size: 13px; margin: 0; padding: 0; border: 0; }
 .wk-vrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .wk-info { flex: 1 1 220px; display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .wk-info small { color: #999; }
@@ -217,7 +221,7 @@ html.wk-noscroll, html.wk-noscroll body { overflow: hidden; }
 .wk2.wk-pick #wiki-page { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .wk2.wk-pick .wk-main { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; }
 .wk-inlist .wk-tabbar { display: none; }
-.wk2 .wk-month { display: inline-block; margin: 8px 0; padding: 3px 14px 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: var(--mc, #222); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); font-family: "MachinaNum", "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; }
+.wk2 .wk-month { display: inline-block; margin: 8px 0; padding: 3px 14px 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: var(--mc, #222); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); font-family: "MachinaNum", "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; letter-spacing: var(--mls); }
 .wk-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 8px; }
 .wk-wrap:has(.wk2.wk-pick) { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .wk2 a.wk-pub { min-width: 0; padding: 6px; flex-direction: row; gap: 10px; margin: 0; background: #121216; background: color-mix(in srgb, var(--mc, #333) 15%, rgb(4,4,5)); border-color: color-mix(in srgb, var(--mc, #333) 45%, transparent); }
@@ -286,13 +290,13 @@ html.wk-noscroll, html.wk-noscroll body { overflow: hidden; }
 :root[data-mode="phone"] .wk-pane.wk-fold .wk-tabbar button.wk-tab.on::after { content: " ▸"; }
 :root[data-mode="phone"] .wk-pane.wk-fold [data-tp] { display: none; }
 @media (max-width: 700px) {
-.wk2 .wk-tc summary { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; line-height: 24px; letter-spacing: 1px; text-transform: uppercase; }
+.wk2 .wk-tc summary { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; line-height: 24px; letter-spacing: var(--mls); text-transform: uppercase; }
 .wk2 .wk-tcl a { font-size: 15px; line-height: 1.4; }
 .wk2 .wk-tcl b { font-family: inherit; font-weight: bold; font-variant-numeric: tabular-nums; }
 .wk-seg-v { grid-auto-flow: column; }
 .wk-seg-v a.wk-sb, .wk-seg-v a.wk-sb:hover { text-align: center; }
 }
-:root[data-mode="phone"] .wk2 .wk-tc summary { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; line-height: 24px; letter-spacing: 1px; text-transform: uppercase; }
+:root[data-mode="phone"] .wk2 .wk-tc summary { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; line-height: 24px; letter-spacing: var(--mls); text-transform: uppercase; }
 :root[data-mode="phone"] .wk2 .wk-tcl a { font-size: 15px; line-height: 1.4; }
 :root[data-mode="phone"] .wk2 .wk-tcl b { font-family: inherit; font-weight: bold; font-variant-numeric: tabular-nums; }
 :root[data-mode="phone"] .wk-seg-v { grid-auto-flow: column; }
@@ -344,3 +348,15 @@ html.wk-fill body:has(#to-top) { padding-bottom: 0; }
 :root:not([data-mode="phone"]) .wk2.wk-snug .wk-under { align-self: start; max-height: none; }
 :root:not([data-mode="phone"]) .wk2.wk-snug .wk-tc .wk-tcl { max-height: var(--wk-th); }
 }
+:root[data-mode="phone"] .wk2 .wk-blk { font-size: 13px; line-height: 1.35; }
+:root[data-mode="phone"] .wk2 .wk-tcl a { font-size: 13px; line-height: 1.35; }
+:root[data-mode="phone"] #wk-src .wk-info small { font-size: calc(var(--side-fs, 15px) * 0.8); color: rgba(255,255,255,0.55); font-variant-numeric: tabular-nums; }
+#wk-now { display: none; }
+:root[data-mode="phone"] #wk-now:not(:empty) { display: flex; align-items: center; gap: 10px; visibility: hidden; position: fixed; left: 16px; right: 64px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9997; box-sizing: border-box; min-height: 40px; padding: 3px 10px; background: rgba(4,4,5,0.92); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; color: #fff; font-size: 13px; line-height: 16px; }
+:root[data-mode="phone"] body:has(#to-top.show) #wk-now:not(:empty) { visibility: visible; }
+#wk-now .wk-num { flex: none; padding-right: 10px; line-height: 28px; border-right: 1px solid rgba(255,255,255,0.2); }
+#wk-now b { flex: 1; min-width: 0; text-wrap: balance; font-weight: normal; font-style: italic; color: rgba(255,255,255,0.55); }
+#wk-now b .tl { display: block; white-space: nowrap; }
+#wk-now b .tl-first { text-align: left; }
+#wk-now b .tl-mid { text-align: center; }
+#wk-now b .tl-last { text-align: right; }

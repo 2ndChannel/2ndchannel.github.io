@@ -35,6 +35,8 @@ background-color: #000;
 overflow-x: hidden;
 }
 :root {
+--mls: 0.08em;
+--mls-s: 0.05em;
 --page-w: clamp(950px, 90vw, 2200px);
 --ui-scale: 1;
 }
