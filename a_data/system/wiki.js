@@ -17,7 +17,7 @@ prevEl.hidden = true;
 prevEl.setAttribute('data-yt', '1');
 prevEl.target = '_blank';
 prevEl.rel = 'noopener noreferrer';
-prevEl.addEventListener('click', () => { if (TP.enabled()) { started = true; setTimeout(refresh, 0); } });
+prevEl.addEventListener('click', () => { if (TP.enabled()) { started = true; setTimeout(refresh, 0); autoTc(); } });
 const stage = document.createElement('div');
 stage.className = 'wk-stage';
 const vbox = document.createElement('div');
@@ -317,12 +317,21 @@ if (!a || !window.TP || !TP.now) return;
 const t = Math.floor(TP.now());
 if (t > 0) { const u = withT(a.getAttribute('href'), t); if (u) a.setAttribute('href', u); }
 });
+const autoTc = () => setTimeout(() => {
+if (!tcEl || tcEl.hidden || document.documentElement.classList.contains('wk-noscroll')) return;
+tcEl.open = true;
+fit();
+alignList();
+setTimeout(alignList, 700);
+}, 60);
 const onClick = e => {
 const a = e.target.closest ? e.target.closest('a[data-yt]') : null;
 if (!a) return;
+const first = !started && !!window.TP && TP.enabled();
 if (window.TP && TP.enabled()) started = true;
 hit(a.getAttribute('href'));
 setTimeout(refresh, 0);
+if (first) autoTc();
 };
 src.addEventListener('click', e => {
 const a = e.target.closest ? e.target.closest('a.wk-sb') : null;
