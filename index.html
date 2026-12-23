@@ -62,6 +62,7 @@
 <div class="intro-item"><span class="intro-ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="m6 12h4M8 10v4"/><circle cx="15" cy="12" r="0.5" fill="currentColor"/><circle cx="18" cy="12" r="0.5" fill="currentColor"/></svg></span><span><a href="games/">Список игр со стримов</a>: таймкоды и ссылки на скачивание</span></div>
 <div class="intro-item"><span class="intro-ico"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M3 18V4h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v14h-7a2 2 0 0 0-2 2 2 2 0 0 0-2-2z"/></svg></span><span>Дополнительные <a href="wiki/">материалы</a></span></div>
 </div>
+<div class="side-art" aria-hidden="true"></div>
 </div>
 <div class="side-pane" id="pane-support" hidden>
 <div class="donate-block">
@@ -80,6 +81,7 @@
 </div>
 </a>
 </div>
+<div class="side-art" aria-hidden="true"></div>
 </div>
 </div>
 <div class="side-pane" id="news-block" hidden>
@@ -201,6 +203,64 @@ YouTube
 </div>
 </div>
 <script src="a_data/system/script.js"></script>
+<script>
+(function () {
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll(".side-art").forEach(box => {
+const lines = [0, 1, 2, 3, 4].map(() => box.appendChild(document.createElement("i")));
+if (calm || !box.animate) {
+lines.forEach(line => { line.style.opacity = "0.3"; });
+return;
+}
+let queue = [];
+let last = -1;
+const next = () => {
+if (!onScreen) {
+waiting = true;
+return;
+}
+if (!queue.length) {
+queue = [0, 1, 2, 3, 4];
+for (let i = queue.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[queue[i], queue[j]] = [queue[j], queue[i]];
+}
+if (queue[0] === last) queue.push(queue.shift());
+}
+const n = queue.shift();
+last = n;
+lines[n].animate([
+{ transform: "scaleY(0.2)", opacity: 0, easing: "ease-in-out" },
+{ transform: "scaleY(1)", opacity: 1, offset: 0.25 },
+{ transform: "scaleY(1)", opacity: 1, offset: 0.75, easing: "ease-in-out" },
+{ transform: "scaleY(1)", opacity: 0 }
+], 2500);
+timer = setTimeout(next, 1875);
+};
+let timer = 0;
+let shown = false;
+let onScreen = true;
+let waiting = false;
+new ResizeObserver(() => {
+const visible = box.clientHeight > 0;
+if (visible === shown) return;
+shown = visible;
+clearTimeout(timer);
+waiting = false;
+lines.forEach(line => line.getAnimations().forEach(a => a.cancel()));
+if (!visible) return;
+queue = [];
+timer = setTimeout(next, 500);
+}).observe(box);
+if (window.IntersectionObserver) new IntersectionObserver(entries => {
+onScreen = entries[entries.length - 1].isIntersecting;
+if (!onScreen || !waiting) return;
+waiting = false;
+next();
+}, { rootMargin: "-42px 0px 0px 0px" }).observe(box);
+});
+})();
+</script>
 <script>
 (function () {
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
