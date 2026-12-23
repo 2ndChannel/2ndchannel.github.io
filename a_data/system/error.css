@@ -17,7 +17,7 @@ width: 100%;
 max-width: 600px;
 box-sizing: border-box;
 border-radius: 18px;
-border: 1px solid rgba(255, 255, 255, 0.1);
+border: 1px solid rgba(255, 255, 255, 0.18);
 box-shadow: 0 12px 30px -21px rgba(0, 0, 0, 0.65);
 text-align: center;
 }

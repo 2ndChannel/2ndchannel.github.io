@@ -9,7 +9,7 @@ margin: 0 auto 6px auto;
 max-width: min(var(--page-w), 1200px);
 width: 100%;
 border-radius: 18px;
-border: 1px solid rgba(255, 255, 255, 0.1);
+border: 1px solid rgba(255, 255, 255, 0.18);
 box-shadow: 0 12px 30px -21px rgba(0, 0, 0, 0.65);
 }
 .tnu-card h1,

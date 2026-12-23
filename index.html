@@ -201,8 +201,34 @@ YouTube
 </div>
 </div>
 </div>
+<div class="side-art page-art" aria-hidden="true"></div>
 </div>
 <script src="a_data/system/script.js"></script>
+<script>
+(function () {
+const art = document.querySelector(".page-art");
+const last = document.querySelector(".triple-layout");
+const fit = () => {
+if (document.documentElement.dataset.mode !== "pc") return;
+const style = getComputedStyle(art.parentElement);
+const scale = parseFloat(style.zoom) || 1;
+const bottom = last.getBoundingClientRect().bottom + window.scrollY;
+const free = (window.innerHeight - bottom) / scale - (parseFloat(style.paddingBottom) || 0) - 10;
+art.hidden = free < 60;
+art.style.height = Math.max(0, Math.floor(free)) + "px";
+};
+window.addEventListener("resize", fit);
+window.addEventListener("modechange", fit);
+window.addEventListener("load", fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+if (window.ResizeObserver) {
+const watcher = new ResizeObserver(fit);
+watcher.observe(last);
+watcher.observe(document.getElementById("nav"));
+}
+fit();
+})();
+</script>
 <script>
 (function () {
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

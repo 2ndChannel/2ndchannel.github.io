@@ -1,5 +1,5 @@
 .wiki { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 10px; align-items: start; }
-.wiki-box { background: rgba(4,4,5,0.92); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.5; }
+.wiki-box { background: rgba(4,4,5,0.92); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.5; }
 .wiki-box h1 { font-family: "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 24px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: var(--mls); }
 .wiki-box h2 { font-size: 18px; margin: 20px 0 8px; border-bottom: 1px solid rgba(255,255,255,0.15); }
 .wiki-meta { font-size: 13px; color: #bbb; }
