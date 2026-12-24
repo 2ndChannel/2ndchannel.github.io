@@ -116,7 +116,6 @@ a.wk-pub:hover, a.wk-pub.on { border-color: #3a5cff; background: rgba(35,65,182,
 .wk-pub-t { flex: 1; }
 .wk-pub-f { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 10px; margin-top: auto; padding-top: 4px; color: #aaa; color: color-mix(in srgb, var(--mc, #aaa) 60%, #fff); font-style: italic; text-align: right; }
 .wk-pub-n { display: inline-flex; align-items: center; gap: 4px; }
-.wk-pub-f .stream-types { margin-right: auto; }
 .wk-pub-n svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wk-pub-f time { white-space: nowrap; }
 .wk-segbox { max-width: 100%; overflow-x: auto; }

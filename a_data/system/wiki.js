@@ -489,8 +489,7 @@ const pubIcon = (n, label, d) => n ? '<span class="wk-pub-n" role="img" title="'
 const pubInfo = t => {
 const video = (t.streams || []).filter(r => opts(r).length).length;
 const mat = blocksOf(t).reduce((n, b) => n + (b.type === 'downloads' ? (b.items || []).filter(x => safeUrl(x.url)).length : 0), 0);
-const kinds = [...new Set((t.streams || []).map(r => byId.get(r.id)).filter(s => s && !s.video).flatMap(s => s.types && s.types.length ? s.types : ['game']))];
-return (kinds.length ? streamTypesHtml({ types: kinds }) : '') + pubIcon(video, 'видео', 'M3 5h18v14H3zM10 9l5 3-5 3z') + pubIcon(mat, plural(mat, 'материал', 'материала', 'материалов'), 'M12 4v12M6 11l6 6 6-6M5 20h14');
+return pubIcon(video, 'видео', 'M3 5h18v14H3zM10 9l5 3-5 3z') + pubIcon(mat, plural(mat, 'материал', 'материала', 'материалов'), 'M12 4v12M6 11l6 6 6-6M5 20h14');
 };
 const pubList = t => {
 const q = pf.q.trim().toLowerCase();
