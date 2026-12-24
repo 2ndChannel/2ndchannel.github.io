@@ -347,7 +347,9 @@ if (first) autoTc();
 src.addEventListener('click', e => {
 const a = e.target.closest ? e.target.closest('a.wk-sb') : null;
 if (!a) return;
+const other = !a.hasAttribute('data-plat') && (!act || act.sid !== a.dataset.sid);
 act = { sid: a.dataset.sid, k: a.dataset.k };
+if (other && started) { started = false; TP.stop(); }
 if (!started) {
 e.preventDefault();
 e.stopImmediatePropagation();

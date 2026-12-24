@@ -323,8 +323,8 @@ vkReload(p);
 }
 function stopAny() {
 if (!cur) return;
-if (cur.k === 'yt' && ytReady) { try { ytp.pauseVideo(); } catch (e) {} }
-else if (cur.k === 'tw' && twReady) { try { twp.pause(); } catch (e) {} }
+if (cur.k === 'yt') { if (ytReady) { try { ytp.pauseVideo(); } catch (e) {} } else reset(); }
+else if (cur.k === 'tw') { if (twReady) { try { twp.pause(); } catch (e) {} } else reset(); }
 else if (cur.k === 'vk') { if (vkReady && vkp) { try { vkp.pause(); } catch (e) { reset(); } } else reset(); }
 }
 function play(url) {
@@ -422,5 +422,5 @@ var p = resolve(a.getAttribute('href'));
 if (p) lastJump = { t: p.t || 0 };
 if (play(a.getAttribute('href'))) e.preventDefault();
 });
-window.TP = { stop: function () { stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
+window.TP = { stop: function () { tok++; stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
 })();
