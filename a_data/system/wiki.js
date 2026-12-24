@@ -330,6 +330,7 @@ if (t > 0) { const u = withT(a.getAttribute('href'), t); if (u) a.setAttribute('
 });
 const autoTc = () => setTimeout(() => {
 if (!tcEl || tcEl.hidden || document.documentElement.classList.contains('wk-noscroll')) return;
+tcEl.open = true;
 fit();
 alignList();
 setTimeout(alignList, 700);
@@ -482,15 +483,16 @@ under.scrollTop = top;
 };
 const pf = { q: '', asc: false, by: 'updated' };
 const pubDate = x => String((pf.by === 'created' && x.created) || x.updated || '');
-const byLabel = () => pf.by === 'created' ? 'Дате создания' : 'Дате правки';
+const byLabel = () => pf.by === 'created' ? 'Создания' : 'Правки';
+const paintRange = () => setDateRange(topics.map(pubDate), 'pub', [page.querySelector('.wk-date')]);
 const pubIcon = (n, label, d) => n ? '<span class="wk-pub-n" role="img" title="' + n + ' ' + label + '" aria-label="' + n + ' ' + label + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' + n + '</span>' : '';
 const pubInfo = t => {
 const video = (t.streams || []).filter(r => opts(r).length).length;
 const mat = blocksOf(t).reduce((n, b) => n + (b.type === 'downloads' ? (b.items || []).filter(x => safeUrl(x.url)).length : 0), 0);
-return pubIcon(video, 'видео', 'M3 5h18v14H3zM10 9l5 3-5 3z') + pubIcon(mat, plural(mat, 'материал', 'материала', 'материалов'), 'M12 4v12M6 11l6 6 6-6M5 20h14');
+const kinds = [...new Set((t.streams || []).map(r => byId.get(r.id)).filter(s => s && !s.video).flatMap(s => s.types && s.types.length ? s.types : ['game']))];
+return (kinds.length ? streamTypesHtml({ types: kinds }) : '') + pubIcon(video, 'видео', 'M3 5h18v14H3zM10 9l5 3-5 3z') + pubIcon(mat, plural(mat, 'материал', 'материала', 'материалов'), 'M12 4v12M6 11l6 6 6-6M5 20h14');
 };
 const pubList = t => {
-const mn = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const q = pf.q.trim().toLowerCase();
 const months = new Map();
 topics.filter(x => !q || [x.title, x.summary].join(' ').toLowerCase().includes(q))
@@ -504,19 +506,20 @@ const own = typeof x.cover === 'string' && /^\/(?!\/)[^\s"'<>]+$/.test(x.cover) 
 const cover = own || (s && typeof streamCover === 'function' ? String(streamCover(s)).replace('/mqdefault.jpg', '/hqdefault.jpg') : '');
 months.get(k).push('<a class="wk-pub mc mc-' + d.slice(5, 7) + (x === t ? ' on' : '') + '" data-d="' + escHtml(d) + '" href="#' + encodeURIComponent(x.id) + '"><span class="wk-pub-img' + (own ? ' wk-own' + (x.coverShape === 'square' ? ' wk-sq' : '') : '') + '">' + (cover ? '<img src="' + escHtml(cover) + '" alt="" loading="lazy">' : '') + '</span><span class="wk-pub-t"><b>' + escHtml(x.title) + '</b>' + (x.summary ? '<i>' + escHtml(x.summary) + '</i>' : '') + '<small class="wk-pub-f">' + pubInfo(x) + (d ? '<span class="wk-pub-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><time datetime="' + escHtml(d) + '">' + fmtDate(d) + '</time></span>' : '') + '</small></span></a>');
 });
-return [...months].map(([k, a]) => '<div class="wk-month mc mc-' + k.slice(5, 7) + '">' + (k ? mn[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) : 'Без даты') + '</div><div class="wk-mgrid">' + a.join('') + '</div>').join('') || '<p>Ничего не найдено</p>';
+return [...months].map(([k, a]) => '<div class="wk-month year-sep' + (k ? ' mc mc-' + k.slice(5, 7) : '') + '">' + (k ? MONTH_NAMES[k.slice(5, 7)] + ' ' + k.slice(0, 4) : 'Без даты') + '</div><div class="wk-mgrid">' + a.join('') + '</div>').join('') || '<p>Ничего не найдено</p>';
 };
 const pubTools = () => {
 return '<div class="page-card top-card wk-tools"><div class="search-row"><input type="search" class="wk-q" placeholder="Поиск публикации…" aria-label="Поиск" value="' + escHtml(pf.q) + '"><button id="toggleFilters" type="button" aria-expanded="false">🛠️ Настройки</button></div>' +
 '<div class="filters-panel" id="filters" hidden>' +
 '<div class="filter-group"><label>Перейти к дате</label><input type="hidden" class="wk-date" data-datepicker></div>' +
-'<div class="filter-group sort-group"><label>Сортировать по</label><button type="button" class="wk-by">' + byLabel() + '</button></div>' +
+'<div class="filter-group sort-group"><label>Сортировать по дате</label><button type="button" class="wk-by">' + byLabel() + '</button></div>' +
 '<div class="filter-group sort-group"><label>Сортировка</label><button type="button" class="wk-dir">' + (pf.asc ? '▲ Сначала старые' : '▼ Сначала новые') + '</button></div>' +
 '<div class="panel-actions"><button type="button" class="accept-btn wk-ok">Принять</button><button type="button" class="wk-reset">Сброс</button></div></div></div>';
 };
 const paintPubs = () => {
 page.querySelector('.wk-pubs').innerHTML = pubList(current());
 page.querySelector('.wk-by').textContent = byLabel();
+paintRange();
 page.querySelector('.wk-dir').textContent = pf.asc ? '▲ Сначала старые' : '▼ Сначала новые';
 
 };
@@ -594,9 +597,13 @@ page.innerHTML = '<div class="wk-blk wk-main">' + pubTools() + '<div class="wk-p
 '<div class="wk-vpart" hidden>' + part(b => (b.type === 'text' || b.type === 'note') && b.stream) + '</div>' +
 '</div>' +
 (dls ? '<div data-tp="dl" hidden>' + dls + '</div>' : '') : '') + '</div></div>';
-const first = t && (t.streams || []).map(r => ({ r: r, o: opts(r) })).find(x => x.o.length);
+const want = new URLSearchParams(location.search).get('s');
+const refs = t ? (t.streams || []).map(r => ({ r: r, o: opts(r) })).filter(x => x.o.length) : [];
+const first = refs.find(x => x.r.id === want) || refs[0];
 if (first) act = { sid: first.r.id, k: first.o[0].name };
+if (want) history.replaceState(null, '', location.pathname + location.hash);
 view(!t);
+paintRange();
 if (window.DatePicker) DatePicker.attach(page.querySelector('.wk-date'));
 refresh();
 fit();

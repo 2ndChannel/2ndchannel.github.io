@@ -151,7 +151,7 @@ const response = await fetch(relPath + 'a_data/system/nav.html');
 const html = await response.text();
 const item = await live.first;
 navCont.innerHTML = html;
-if (!secM || (secM[1] !== 'tnu4' && secM[1] !== 'wiki')) {
+if (!secM || secM[1] !== 'tnu4') {
 const devStrip = navCont.querySelector('.dev-strip');
 if (devStrip) devStrip.remove();
 }
@@ -459,6 +459,7 @@ function escHtml(t) {
 function safeUrl(u) {
   return /^https?:\/\//i.test(u || "") ? escHtml(u) : "";
 }
+const MONTH_NAMES = { '01': 'Январь', '02': 'Февраль', '03': 'Март', '04': 'Апрель', '05': 'Май', '06': 'Июнь', '07': 'Июль', '08': 'Август', '09': 'Сентябрь', '10': 'Октябрь', '11': 'Ноябрь', '12': 'Декабрь' };
 function fmtDate(iso) {
   const p = iso.split('-');  const mn = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];  return mn[+p[1] - 1] + ' ' + (+p[2]) + ' \u2019' + p[0].slice(2);
 }
@@ -580,12 +581,18 @@ function chipGroup(box, values, allBtn, noneBtn, labels) {
   count();  const set = vals => { boxes().forEach(c => c.checked = vals.has(c.value)); box.dispatchEvent(new Event('change', { bubbles: true })); };
   return { el: box, selected, set, active: () => selected().size !== values.length, reset: () => { boxes().forEach(c => c.checked = true); count(); } };
 }
-function setDateRange(dates, kind) {
-  const d = dates.filter(Boolean).sort();
+function setDateRange(dates, kind, inputs) {
+  const d = dates.filter(Boolean).map(x => x.slice(0, 10)).sort();
   if (!d.length) return;
-  ['f-date-start', 'f-date-end'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.dataset.min = d[0]; el.dataset.max = d[d.length - 1]; el.dataset.minMsg = (kind === 'game' ? 'Самая ранняя игра была на стриме от ' : 'Самый ранний стрим был ') + d[0].split('-').reverse().join('.') + '.\nЭфиры после бана прежнего канала.'; el.dataset.maxMsg = (kind === 'game' ? 'Самая поздняя игра была на стриме от ' : 'Самый поздний стрим был ') + d[d.length - 1].split('-').reverse().join('.') + '.'; }
+  const dm = x => x.split('-').reverse().join('.');
+  const first = { game: 'Самая ранняя игра была на стриме от ', pub: 'Самая давняя публикация от ' }[kind] || 'Самый ранний стрим был ';
+  const last = { game: 'Самая поздняя игра была на стриме от ', pub: 'Самая новая публикация от ' }[kind] || 'Самый поздний стрим был ';
+  (inputs || ['f-date-start', 'f-date-end'].map(id => document.getElementById(id))).forEach(el => {
+    if (!el) return;
+    el.dataset.min = d[0];
+    el.dataset.max = d[d.length - 1];
+    el.dataset.minMsg = first + dm(d[0]) + '.' + (kind === 'pub' ? '' : '\nЭфиры после бана прежнего канала.');
+    el.dataset.maxMsg = last + dm(d[d.length - 1]) + '.';
   });
 }
 document.addEventListener('click', e => {
@@ -766,7 +773,14 @@ function streamCover(s) {
   const l = streamLinks(s)[0];
   return l ? l.cover : (s.cover || '');
 }
-function setupStreamPreview(box, all, getView) {  const canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+const BOOK_ICON = '<svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="25" rx="2"/><path d="M5 8h4M5 12h4M5 18h12M5 22h8"/><path class="bm" d="M11.5 1.5h6v13l-3-3-3 3z"/></svg>';
+const splitPeople = v => (v || '').split(',').map(x => x.trim()).filter(Boolean).map(x => x.toLowerCase() === 'blood_man' ? 'Blood_Man' : x);
+const loadTopics = () => fetch('/wiki/topics.json').then(r => r.ok ? r.json() : []).catch(() => []);
+const topicsFor = (topics, sid) => topics.filter(t => (t.streams || []).some(x => x.id === sid));
+const wikiHref = (sid, t) => '/wiki/?s=' + encodeURIComponent(sid) + '#' + encodeURIComponent(t.id);
+const wikiRibs = (topics, sid) => topicsFor(topics, sid).map(t => '<a class="wiki-rib" href="' + wikiHref(sid, t) + '" title="Публикация в Вики: ' + escHtml(t.title) + '" aria-label="Публикация в Вики: ' + escHtml(t.title) + '">' + BOOK_ICON + '</a>').join('');
+function setupStreamPreview(box, all, opt) {
+  const getView = opt.view, rowSel = opt.row || '.stream-row', linkSel = opt.link || 'a.stream-title';  const canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
   const byId = new Map(all.map(s => [s.id, s]));
   const card = document.createElement('a');
   card.className = 'stream-preview';
@@ -786,7 +800,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const topLimit = (nav ? Math.round((strip || nav).getBoundingClientRect().bottom) : 66) + 8;    const bottomLimit = window.innerHeight - (canHover ? 36 : 8);    if (lastPtr === 'mouse' && px != null) {
       const gap = 48, right = px + gap + w <= window.innerWidth - 8;
       if (right || px - gap - w >= 8) {
-        const row = (anchor.closest('.stream-row') || anchor).getBoundingClientRect();
+        const row = (anchor.closest(rowSel) || anchor).getBoundingClientRect();
         card.style.left = (right ? px + gap : px - gap - w) + 'px';
         card.style.top = Math.max(topLimit, Math.min((row.top + row.bottom) / 2 - 24, bottomLimit - h)) + 'px';
         return;
@@ -802,7 +816,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     card.style.top = top + 'px';
   };
   const show = anchor => {    const s = byId.get(anchor.dataset.sid);
-    if (s) { [...card.classList].filter(c => c === 'mc' || c.startsWith('mc-')).forEach(c => card.classList.remove(c)); card.classList.add('mc', 'mc-' + s.date.slice(5, 7)); }
+    if (s) { [...card.classList].filter(c => c === 'mc' || c.startsWith('mc-')).forEach(c => card.classList.remove(c)); if (opt.tint !== false) card.classList.add('mc', 'mc-' + s.date.slice(5, 7)); }
     if (!s) return;
     const cover = streamCover(s);
     
@@ -816,7 +830,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     card.innerHTML = tabsHtml + '<div class="sp-thumb' + (/^\/home\//.test(cover) ? ' sp-logo' : '') + '"' + (cover ? '' : ' style="display:none"') + '><img src="' + escHtml(cover) + '" alt="" draggable="false">' +
       (links[0] && links[0].duration ? '<span class="sp-dur">' + escHtml(links[0].duration) + '</span>' : '') + '</div>' +
       '<div class="sp-title">' + escHtml(s.title) + '</div>' +
-      '<div class="sp-meta">' + info.join(' • ') + '</div>' +      ((!getView || getView().frame) && s._frame.length ? '<div class="sp-people"><b class="sp-frame">В кадре:</b> <i>' + escHtml(names(s._frame)) + '</i></div>' : '') +      ((!getView || getView().voice) && s._voice.length ? '<div class="sp-people"><b class="sp-voice">В голосе:</b> <i>' + escHtml(names(s._voice)) + '</i></div>' : '');    lineSplitOne(card.querySelector('.sp-title'));
+      '<div class="sp-meta">' + info.join(' • ') + '</div>' +      ((!getView || getView().frame) && splitPeople(s.frame).length ? '<div class="sp-people"><b class="sp-frame">В кадре:</b> <i>' + escHtml(names(splitPeople(s.frame))) + '</i></div>' : '') +      ((!getView || getView().voice) && splitPeople(s.voice).length ? '<div class="sp-people"><b class="sp-voice">В голосе:</b> <i>' + escHtml(names(splitPeople(s.voice))) + '</i></div>' : '') + topicsFor(opt.topics, s.id).map(t => '<span class="sp-wiki" data-href="' + wikiHref(s.id, t) + '"><span class="wiki-rib">' + BOOK_ICON + '</span><span><b>Есть публикация в Вики</b><i>' + escHtml(t.title) + '</i></span></span>').join('');    lineSplitOne(card.querySelector('.sp-title'));
     const img = card.querySelector('img');
     img.addEventListener('error', () => { if (img.parentNode) img.parentNode.remove(); });
     const bindImg = () => { const im = card.querySelector('.sp-thumb img'); if (im) im.addEventListener('error', () => { if (im.parentNode) im.parentNode.remove(); }); };
@@ -843,20 +857,20 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const a = hostOf(e.target);
     if (!a) return;
     const rt = e.relatedTarget;
-    if (rt && ((a.closest('.stream-row').contains(rt) && !(rt.closest && rt.closest('.person'))) || card.contains(rt))) return;
+    if (rt && ((a.closest(rowSel).contains(rt) && !(rt.closest && rt.closest('.person, .wiki-rib'))) || card.contains(rt))) return;
     clearTimeout(showT);
     hideT = setTimeout(hide, 150);
-  });  const hostOf = t => { if (!t || !t.closest || t.closest('.person')) return null; const row = t.closest('.stream-row'); return row && box.contains(row) ? row.querySelector('a.stream-title') : null; };  box.addEventListener('touchstart', e => {
-    const a = e.target.closest ? e.target.closest('a.stream-title') : null;
+  });  const hostOf = t => { if (!t || !t.closest || t.closest('.person, ' + rowSel + ' .wiki-rib')) return null; const row = t.closest(rowSel); return row && box.contains(row) ? row.querySelector(linkSel) : null; };  box.addEventListener('touchstart', e => {
+    const a = e.target.closest ? e.target.closest(linkSel) : null;
     if (a && box.contains(a) && e.touches.length === 1) mx = e.touches[0].clientX;
   }, { passive: true });
   box.addEventListener('contextmenu', e => {
-    if (!canHover && e.target.closest && e.target.closest('a.stream-title')) e.preventDefault();
+    if (!canHover && e.target.closest && e.target.closest(linkSel)) e.preventDefault();
   });  document.addEventListener('pointerdown', e => { if (e.pointerType) lastPtr = e.pointerType; }, true);
   document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') lastPtr = 'mouse'; }, true);
   document.addEventListener('touchstart', e => {
     const t = e.target;
-    if (card.contains(t) || (t.closest && t.closest('.stream-row') && !t.closest('.person'))) return;
+    if (card.contains(t) || (t.closest && t.closest(rowSel) && !t.closest('.person'))) return;
     hide();
   }, { passive: true });
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
@@ -866,7 +880,7 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
   }, { passive: true });
   document.addEventListener('input', hide);
   document.addEventListener('click', hide);  box.addEventListener('click', e => {
-    const a = e.target.closest ? e.target.closest('a.stream-title') : null;
+    const a = e.target.closest ? e.target.closest(linkSel) : null;
     if (!a || !box.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     const s = byId.get(a.dataset.sid);
     if (!s) return;    if (lastPtr === 'mouse') return;
@@ -881,6 +895,13 @@ function setupStreamPreview(box, all, getView) {  const canHover = !!(window.mat
     const t = e.target.closest ? e.target.closest('.sp-tab') : null;    if (t && card._select && lastPtr === 'mouse') card._select(+t.dataset.i);
   });
   card.addEventListener('click', e => {
+    const w = e.target.closest ? e.target.closest('.sp-wiki') : null;
+    if (w) {
+      e.preventDefault();
+      e.stopPropagation();
+      location.href = w.dataset.href;
+      return;
+    }
     const t = e.target.closest ? e.target.closest('.sp-tab') : null;
     if (!t || !card._links) return;    const i = +t.dataset.i;
     if (!card._links[i]) return;
@@ -897,19 +918,14 @@ async function initStreamsPage() {
   const box = document.getElementById("streams-list");
   if (!box) return;
   const all = (await fetch('streams.json').then(r => r.json())).filter(s => !s.hidden);
-  const topics = await fetch('/wiki/topics.json').then(r => r.ok ? r.json() : []).catch(() => []);
-  const topicChips = sid => topics.filter(t => t.streams.some(x => x.id === sid)).map(t => '<a class="topic-chip" href="/wiki/#' + encodeURIComponent(t.id) + '" title="' + escHtml(t.title) + '">📘<span> ' + escHtml(t.title) + '</span></a>').join('');
+  const topics = await loadTopics();
   const $ = id => document.getElementById(id);
-  const canon = x => { const t = x.trim(); return t.toLowerCase() === 'blood_man' ? 'Blood_Man' : t; };
-  const parse = v => (v || '').split(',').map(canon).filter(Boolean);
-  all.forEach(s => { s._frame = parse(s.frame); s._voice = parse(s.voice); s._year = s.date.slice(0, 4); s._month = s.date.slice(5, 7); });
+  all.forEach(s => { s._frame = splitPeople(s.frame); s._voice = splitPeople(s.voice); s._year = s.date.slice(0, 4); s._month = s.date.slice(5, 7); });
   const ranked = lists => {
     const cnt = new Map();
     lists.forEach(l => l.forEach(p => cnt.set(p, (cnt.get(p) || 0) + 1)));    return [...cnt.keys()].sort(collate);
   };
-  setDateRange(all.map(s => s.date));  const years = [...new Set(all.map(s => s._year))].sort().reverse();  const gYear = chipGroup($('f-year'), years, $('year-all'), $('year-none'));
-  const MONTH_NAMES = { '01': 'Январь', '02': 'Февраль', '03': 'Март', '04': 'Апрель', '05': 'Май', '06': 'Июнь', '07': 'Июль', '08': 'Август', '09': 'Сентябрь', '10': 'Октябрь', '11': 'Ноябрь', '12': 'Декабрь' };
-  const months = [...new Set(all.map(s => s._month))].sort();
+  setDateRange(all.map(s => s.date));  const years = [...new Set(all.map(s => s._year))].sort().reverse();  const gYear = chipGroup($('f-year'), years, $('year-all'), $('year-none'));  const months = [...new Set(all.map(s => s._month))].sort();
   const gMonth = chipGroup($('f-month'), months, $('month-all'), $('month-none'), MONTH_NAMES);
   const gFrame = chipGroup($('f-frame'), ranked(all.map(s => s._frame)), $('frame-all'), $('frame-none'));  const gVoice = chipGroup($('f-voice'), ranked(all.map(s => s._voice)), $('voice-all'), $('voice-none'));  const vc = { frame: $('v-frame'), voice: $('v-voice'), raf: $('v-raf') }, vDef = { frame: true, voice: true, raf: false };
   const view = {
@@ -918,7 +934,7 @@ async function initStreamsPage() {
     active: () => Object.keys(vDef).some(k => vc[k].checked !== vDef[k]),
     reset: () => Object.keys(vDef).forEach(k => { vc[k].checked = vDef[k]; })
   };
-  setupStreamPreview(box, all, view.state);
+  setupStreamPreview(box, all, { view: view.state, topics: topics });
   if (window.CustomSelect) window.CustomSelect.attach($('f-group'));  $('f-group').addEventListener('change', render);
   const pickBar = $('pick-bar');
   let pick = null, applying = false;
@@ -997,7 +1013,7 @@ async function initStreamsPage() {
       const y = s.date.slice(0, 4);      const groupKey = byMonth ? s.date.slice(0, 7) : y;      if (!byDur && groupKey !== lastYear) { html += '<div class="year-sep' + (byMonth ? ' mc mc-' + s.date.slice(5, 7) : '') + '">' + (byMonth ? MONTH_NAMES[s.date.slice(5, 7)] + ' ' + y : y) + '</div>'; lastYear = groupKey; }
       const url = safeUrl(s.link);      const title = url ? '<a class="stream-title" href="' + url + '" data-sid="' + escHtml(s.id) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>'
                         : '<span class="stream-title">' + escHtml(s.title) + '</span>';
-      html += '<div id="' + escHtml(s.id) + '" class="stream-row mc mc-' + s.date.slice(5, 7) + '"><div class="stream-num">#' + s.num + '</div><div class="stream-main">' + streamTypesHtml(s) + title + topicChips(s.id) + '</div>' + peopleHtml(s, v) +
+      html += '<div id="' + escHtml(s.id) + '" class="stream-row mc mc-' + s.date.slice(5, 7) + '"><div class="stream-num">#' + s.num + '</div><div class="stream-main">' + streamTypesHtml(s) + title + '</div><div class="stream-extra"><div class="stream-wiki">' + wikiRibs(topics, s.id) + '</div>' + peopleHtml(s, v) + '</div>' +
         '<div class="stream-side"><span class="stream-date">' + fmtDate(s.date) + '</span>' +
         (s.duration ? '<span>⏱ ' + s.duration + '</span>' : '') + '</div></div>';
     });    box.innerHTML = html;
@@ -1040,10 +1056,11 @@ async function initStreamsPage() {
 async function initGamesPage() {
   const gamesContainer = document.getElementById("games");
   if (!gamesContainer) return;
-  const [streams, rawGames] = await Promise.all([
+  const [streams, rawGames, topics] = await Promise.all([
     fetch('../streams/streams.json').then(r => r.json()),
-    fetch('games.json').then(r => r.json())
-  ]);
+    fetch('games.json').then(r => r.json()),
+    loadTopics()  ]);
+  setupStreamPreview(gamesContainer, streams, { topics: topics, row: '.stream-header', link: 'a[data-sid]', tint: false });
   const $ = id => document.getElementById(id);
   const sById = {};  streams.forEach(s => sById[s.id] = s);
   const tpHost = $('tp-host');
@@ -1178,8 +1195,8 @@ async function initGamesPage() {
     });
     gamesContainer.innerHTML = order.map(s => {
       const url = safeUrl(s.link);
-      const title = url ? '<a href="' + url + '"' + (streamLinks(s).length > 1 ? ' data-sid="' + escHtml(s.id) + '"' : '') + ' target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>' : escHtml(s.title);
-      return '<div class="game-card"><div class="stream-header"><h3>' + (s.num > 0 ? '<span class="stream-no" title="Номер стрима">#' + s.num + '</span>' : '') + title + '</h3><span class="stream-date-header">' + (s.num > 0 ? '<span class="sdh-no">#' + s.num + ' • </span>' : '') + fmtDate(s.date) + '</span></div>' +
+      const title = url ? '<a href="' + url + '" data-sid="' + escHtml(s.id) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>' : escHtml(s.title);
+      return '<div class="game-card"><div class="stream-header"><h3>' + (s.num > 0 ? '<span class="stream-no" title="Номер стрима">#' + s.num + '</span>' : '') + title + '</h3><span class="stream-date-header">' + wikiRibs(topics, s.id) + (s.num > 0 ? '<span class="sdh-no">#' + s.num + ' • </span>' : '') + fmtDate(s.date) + '</span></div>' +
         '<div class="list-body">' + groups.get(s.id).slice().sort((a, b) => a.no - b.no).map(badge).join('') + '</div></div>';
     }).join('');
   }
@@ -1259,16 +1276,11 @@ async function initGamesPage() {
   window.addEventListener('resize', closePop);
   gamesContainer.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    const el = e.target.closest ? e.target.closest('a[data-att], a[data-sid]') : null;
+    if (e.target.closest && e.target.closest('a[data-sid]')) closePop();
+    const el = e.target.closest ? e.target.closest('a[data-att]') : null;
     if (!el || !gamesContainer.contains(el)) return;
-    let title = '', ls = [];
-    if (el.dataset.att) {
-      const at = attByIdx.get(+el.dataset.att);
-      if (at) { ls = momentLinks(at); title = at.game.name; }
-    } else {
-      const s = sById[el.dataset.sid];
-      if (s) { ls = streamLinks(s); title = s.title; }
-    }
+    const at = attByIdx.get(+el.dataset.att);
+    const title = at ? at.game.name : '', ls = at ? momentLinks(at) : [];
     if (ls.length < 2) return;
     e.preventDefault();
     e.stopPropagation();

@@ -60,9 +60,6 @@ a.wiki-tc.wiki-tc-x:hover { background: #8b3fd6; }
 #wiki-search { box-sizing: border-box; width: 100%; padding: 6px 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: #0a0a0c; color: #fff; font: inherit; }
 #wiki-list a { display: block; padding: 4px 8px; border-radius: 6px; color: #fff; }
 #wiki-list a[aria-current] { background: #2341b6; }
-.topic-chip { flex: none; font-size: 12px; line-height: 1.4; padding: 0 6px; margin-left: 4px; border-radius: 6px; background: #2341b6; color: #fff; font-weight: normal; }
 .stream-row.hit { outline: 3px solid #d8a400; }
-@media (max-width: 700px) {
-  .wiki { grid-template-columns: minmax(0, 1fr); }
-  .topic-chip span { display: none; }
+@media (max-width: 700px) {  .wiki { grid-template-columns: minmax(0, 1fr); }
 }

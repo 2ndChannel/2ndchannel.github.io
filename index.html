@@ -212,8 +212,10 @@ const fit = () => {
 if (document.documentElement.dataset.mode !== "pc") return;
 const style = getComputedStyle(art.parentElement);
 const scale = parseFloat(style.zoom) || 1;
-const bottom = last.getBoundingClientRect().bottom + window.scrollY;
-const free = (window.innerHeight - bottom) / scale - (parseFloat(style.paddingBottom) || 0) - 10;
+art.hidden = false;
+art.style.height = "0px";
+art.style.marginBottom = -(parseFloat(style.paddingBottom) || 0) + "px";
+const free = (window.innerHeight - art.getBoundingClientRect().top - window.scrollY) / scale;
 art.hidden = free < 60;
 art.style.height = Math.max(0, Math.floor(free)) + "px";
 };
@@ -225,6 +227,8 @@ if (window.ResizeObserver) {
 const watcher = new ResizeObserver(fit);
 watcher.observe(last);
 watcher.observe(document.getElementById("nav"));
+watcher.observe(document.body);
+document.body.addEventListener("transitionend", fit);
 }
 fit();
 })();

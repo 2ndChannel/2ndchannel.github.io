@@ -106,8 +106,7 @@ span.wk-tab { cursor: default; }
 .wk-pubs { display: none; }
 .wk-inlist .wk-pubs { display: block; }
 .wk-inlist .wk-pane, #wiki-page.wk-inlist > .wk-blk:not(.wk-main) { display: none; }
-.wk-month { margin: 12px 0 6px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #ff8a4c; }
-.wk-month:first-child { margin-top: 0; }
+
 a.wk-pub { display: flex; gap: 12px; margin-bottom: 8px; padding: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: #121216; color: #fff; text-decoration: none; }
 a.wk-pub:hover, a.wk-pub.on { border-color: #3a5cff; background: rgba(35,65,182,0.25); }
 .wk-pub-img { flex: none; align-self: flex-start; width: 144px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; }
@@ -117,6 +116,7 @@ a.wk-pub:hover, a.wk-pub.on { border-color: #3a5cff; background: rgba(35,65,182,
 .wk-pub-t { flex: 1; }
 .wk-pub-f { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 10px; margin-top: auto; padding-top: 4px; color: #aaa; color: color-mix(in srgb, var(--mc, #aaa) 60%, #fff); font-style: italic; text-align: right; }
 .wk-pub-n { display: inline-flex; align-items: center; gap: 4px; }
+.wk-pub-f .stream-types { margin-right: auto; }
 .wk-pub-n svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wk-pub-f time { white-space: nowrap; }
 .wk-segbox { max-width: 100%; overflow-x: auto; }
@@ -209,24 +209,14 @@ html.wk-noscroll, html.wk-noscroll body { overflow: hidden; }
 .wk2.wk-pick #wk-player { display: none !important; }
 .wk-desc:not(:has(.wk-blk:not([hidden]))) { display: none; }
 .wk-desc .wk-blk { margin: 0 0 6px; padding: 10px 14px; }
-.mc-01 { --mc: #3F6489; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-02 { --mc: #3F6489; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-03 { --mc: #4F8A50; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-04 { --mc: #4F8A50; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-05 { --mc: #4F8A50; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-06 { --mc: #D4B048; --mt: #000000; --ts: none; }
-.mc-07 { --mc: #D4B048; --mt: #000000; --ts: none; }
-.mc-08 { --mc: #D4B048; --mt: #000000; --ts: none; }
-.mc-09 { --mc: #A3442D; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-10 { --mc: #A3442D; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-11 { --mc: #A3442D; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
-.mc-12 { --mc: #3F6489; --mt: #FFFFFF; --ts: 0 1px 3px rgba(0,0,0,0.9); }
+
 .wk-tools { display: none; }
 .wk-inlist .wk-tools { display: flex; }
 .wk2.wk-pick #wiki-page { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .wk2.wk-pick .wk-main { background: none; border: 0; box-shadow: none; padding: 0; backdrop-filter: none; }
 .wk-inlist .wk-tabbar { display: none; }
-.wk2 .wk-month { display: inline-block; margin: 8px 0; padding: 3px 14px 2px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: var(--mc, #222); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); font-family: "MachinaNum", "Machina", "IBM Plex Sans", Arial, sans-serif; font-size: 16px; letter-spacing: var(--mls); }
+.wk2 .wk-month { display: inline-block; margin: 8px 0; }
+.wk2 .wk-month:first-child { margin-top: 0; }
 .wk-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 8px; }
 .wk-wrap:has(.wk2.wk-pick) { background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .wk2 a.wk-pub { min-width: 0; padding: 6px; flex-direction: row; gap: 10px; margin: 0; background: #121216; background: color-mix(in srgb, var(--mc, #333) 15%, rgb(4,4,5)); border-color: color-mix(in srgb, var(--mc, #333) 45%, transparent); }
