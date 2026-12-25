@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Проба: архив из иконок</title>
+<style>
+body{background:#0b0b0d;color:#eee;font-family:system-ui,sans-serif;margin:0;padding:12px}
+#bar{position:sticky;top:0;background:#0b0b0d;padding:8px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+label{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid #333;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
+img{width:32px;height:32px;object-fit:contain}
+button{padding:8px 14px;border-radius:8px;border:1px solid #555;background:#222;color:#eee;cursor:pointer}
+button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="bar"><label><input type="checkbox" id="all">Выбрать все</label><button id="go" disabled>Скачать выбранное</button><span id="info">Загрузка…</span></div>
+<div id="list"></div>
+<script>
+const $ = id => document.getElementById(id);
+const boxes = () => [...document.querySelectorAll('#list input')];
+const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc = d => { let c = 0xFFFFFFFF; for (const b of d) c = table[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const head = (size, fields) => { const v = new DataView(new ArrayBuffer(size)); let p = 0; for (const [n, val] of fields) { n === 2 ? v.setUint16(p, val, true) : v.setUint32(p, val, true); p += n; } return new Uint8Array(v.buffer); };
+function zip(files) {
+  const parts = [], dir = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = new TextEncoder().encode(f.name);
+    const common = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, crc(f.data)], [4, f.data.length], [4, f.data.length], [2, name.length], [2, 0]];
+    parts.push(head(30, [[4, 0x04034b50], ...common]), name, f.data);
+    dir.push(head(46, [[4, 0x02014b50], [2, 20], ...common, [2, 0], [2, 0], [2, 0], [4, 0], [4, offset]]), name);
+    offset += 30 + name.length + f.data.length;
+  }
+  const dirSize = dir.reduce((s, a) => s + a.length, 0);
+  const end = head(22, [[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, dirSize], [4, offset], [2, 0]]);
+  return new Blob([...parts, ...dir, end], { type: 'application/zip' });
+}
+function sync() {
+  const n = boxes().filter(b => b.checked).length;
+  $('go').disabled = !n;
+  $('all').checked = n > 0 && n === boxes().length;
+  $('info').textContent = 'Выбрано: ' + n + ' из ' + boxes().length;
+}
+$('all').onchange = () => { boxes().forEach(b => { b.checked = $('all').checked; }); sync(); };
+$('list').onchange = sync;
+$('go').onclick = async () => {
+  $('go').disabled = true;
+  $('info').textContent = 'Упаковка…';
+  try {
+    const files = await Promise.all(boxes().filter(b => b.checked).map(async b => {
+      const r = await fetch(b.value);
+      if (!r.ok) throw new Error(b.value);
+      return { name: b.value.split('/').pop(), data: new Uint8Array(await r.arrayBuffer()) };
+    }));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zip(files));
+    a.download = 'icons.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    sync();
+  } catch (e) {
+    sync();
+    $('info').textContent = 'Не удалось загрузить: ' + e.message;
+  }
+};
+fetch('games.json').then(r => r.json()).then(games => {
+  const icons = new Map();
+  games.forEach(g => { if (g.icon && !icons.has(g.icon)) icons.set(g.icon, g.name); });
+  for (const [src, name] of icons) {
+    const label = document.createElement('label'), box = document.createElement('input'), img = document.createElement('img');
+    box.type = 'checkbox';
+    box.value = src;
+    img.src = src;
+    img.alt = '';
+    img.loading = 'lazy';
+    label.append(box, img, name);
+    $('list').append(label);
+  }
+  sync();
+}).catch(() => { $('info').textContent = 'Не удалось прочитать games.json'; });
+</script>
+</body>
+</html>
