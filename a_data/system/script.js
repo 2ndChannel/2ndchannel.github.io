@@ -1367,8 +1367,7 @@ if (!list) {
             return;
           }
 const cur = pick(now);
-          const base = cur.url.replace(/([?&])(t|tc)=[^&#]*&?/, '$1').replace(/[?&]$/, '');          TP.play(base + (base.includes('?') ? '&' : '?') + (cur.k === 'yt' ? 't=' + btn.dataset.t + 's' : 'tc=' + btn.dataset.t));
-          if (root.dataset.mode === 'phone') toPlayer();
+          const base = cur.url.replace(/([?&])(t|tc)=[^&#]*&?/, '$1').replace(/[?&]$/, '');          TP.play(base + (base.includes('?') ? '&' : '?') + (cur.k === 'yt' ? 't=' + btn.dataset.t + 's' : 'tc=' + btn.dataset.t));          toPlayer(true);
         });
       }
       rows.sort((a, b) => a.t - b.t);      const min = list.classList.contains('gp-min');      const html = '<button type="button" class="gp-fold" aria-expanded="' + !min + '"><i>' + rows.length + ' ' + plural(rows.length, 'таймкод', 'таймкода', 'таймкодов') + '</i>' + (allGames.filter(g => g.streamId === now.sid).length > 1 ? '<span>• ' + escHtml(now.game.name) + '</span>' : '') + '</button>' + rows.map(r => '<button type="button" data-t="' + r.t + '"><b>' + r.time + '</b><span>' + escHtml(r.name) + '</span></button>').join('');      if (list.dataset.src !== html) { list.dataset.src = html; list.innerHTML = html; }
