@@ -212,13 +212,7 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 .view-panel .status-group { margin-left: 10px; }
 .top-card .search-row input[type="search"] { flex: 1 1 110px; max-width: 260px; }
 :where(html[data-mode="phone"]) {
-  .stream-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-  .stream-main { grid-column: 1 / -1; grid-row: 1; align-self: start; padding-right: 36px; }  .stream-title { width: max-content; max-width: 100%; font-size: 13px; text-align-last: right; text-wrap: balance; }
-  .stream-title.lined { width: 100%; }
-  .tl { display: block; white-space: nowrap; }
-  .tl-first { text-align: left; text-align-last: left; }
-.tl-mid { text-align: center; text-align-last: center; }
-.tl-last { text-align: right; text-align-last: right; }
+  .stream-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }  .stream-main { grid-column: 1 / -1; grid-row: 1; align-self: start; padding-right: 36px; }  .stream-title { width: max-content; max-width: 100%; font-size: 13px; text-align-last: right; text-wrap: balance; }
   .stream-num { position: absolute; top: 6px; right: 10px; font-size: 13px; font-style: italic; line-height: 1.2; text-align: right; }  .stream-people { grid-column: 1 / -1; grid-row: 3; justify-self: start; flex-wrap: wrap; gap: 8px; margin-top: 4px; }  .stream-people:not(:has(.person)) { display: none; }
   .stream-extra { grid-column: 1 / -1; grid-row: 3; display: flex; align-items: center; gap: 9px; margin-top: 4px; }
   .stream-extra:not(:has(.person, .wiki-rib)) { display: none; }

@@ -298,6 +298,7 @@ filter: brightness(1.15);
 body:has(#to-top.show) {
 padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
 }
+:root[data-mode="phone"].fab-idle #to-top, :root[data-mode="phone"].fab-idle #to-player { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s, visibility 0s 0.4s; }
 .nav .dev-strip {
 color: color-mix(in srgb, var(--active-color, #d4af37) 55%, #ffffff);
 background: rgb(4, 4, 5);

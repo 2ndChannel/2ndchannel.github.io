@@ -91,6 +91,11 @@ button:hover { background: rgba(255, 255, 255, 0.16); }
 button:active { transform: scale(0.98); }
 a { color: #2ecc71; text-decoration: none;  }
 a:hover { filter: brightness(1.2); }
+.lined { display: block; width: 100%; }
+.tl { display: block; white-space: nowrap; }
+.tl-first { text-align: left; text-align-last: left; }
+.tl-mid { text-align: center; text-align-last: center; }
+.tl-last { text-align: right; text-align-last: right; }
 .num-fix {
 font-family: inherit !important;
 font-size: 1.14em !important;

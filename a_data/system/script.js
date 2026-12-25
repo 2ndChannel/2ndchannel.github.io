@@ -144,8 +144,7 @@ if (!navCont) return;
 try {
 const pth = window.location.pathname;
 const secM = pth.match(/\/(games|streams|tnu4|wiki)\//);
-let relPath = './';
-if (secM) { const rest = pth.slice(pth.indexOf(secM[0]) + secM[0].length); relPath = '../'.repeat(1 + rest.split('/').length - 1); }
+const relPath = '/';
 const live = loadLive(relPath);
 const response = await fetch(relPath + 'a_data/system/nav.html');
 const html = await response.text();
@@ -446,9 +445,19 @@ function setupToTop() {
     b.classList.toggle('show', show);
   };
   window.refreshToTop = check;
-  window.addEventListener('scroll', check, { passive: true });
-  window.addEventListener('resize', check);
+  window.addEventListener('scroll', check, { passive: true });  window.addEventListener('resize', check);
   check();
+  let idle = 0;
+  const wake = () => {
+    document.documentElement.classList.remove('fab-idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => document.documentElement.classList.add('fab-idle'), 3000);
+  };
+  window.addEventListener('wheel', wake, { passive: true });
+  window.addEventListener('touchmove', wake, { passive: true });
+  window.addEventListener('keydown', wake);
+  document.addEventListener('touchend', () => setTimeout(wake, 350), { passive: true });
+  wake();
 }
 document.addEventListener("DOMContentLoaded", () => {loadNavbar(); fixNumbers(); setupToTop(); });
 window.addEventListener("load", fixNumbers);
@@ -663,15 +672,9 @@ function peopleHtml(s, v) {
   return '<div class="stream-people">' + (v.frame ? '<div class="people-group people-frame">' + mk(s._frame, 'в кадре', 'frame') + '</div>' : '') +
     (v.voice ? '<div class="people-group people-voice">' + mk(s._voice, 'в голосе', 'voice') + '</div>' : '') + '</div>';
 }
-function lineStreamTitles() {
-  const mob = document.documentElement.dataset.mode === 'phone';
-  const items = [];
-  document.querySelectorAll('#streams-list .stream-title').forEach(t => {
-    if (t.dataset.t === undefined) t.dataset.t = t.textContent;
-    const txt = t.dataset.t;
-    t.classList.remove('lined');
-    t.textContent = txt;
-    if (!mob) return;    const chars = txt.trim().match(/\S\s*/g) || [];
+function splitLines(list) {
+  const items = list.map(t => {
+    const chars = t.textContent.trim().match(/\S\s*/g) || [];
     t.textContent = '';
     const sp = chars.map(c => {
       const s = document.createElement('span');
@@ -679,7 +682,7 @@ function lineStreamTitles() {
       t.appendChild(s);
       return s;
     });
-    items.push({ t: t, sp: sp });
+    return { t: t, sp: sp };
   });
   const result = items.map(it => {
     const lines = [];
@@ -699,8 +702,18 @@ function lineStreamTitles() {
       d.textContent = l.join('').trim();
       r.t.appendChild(d);
     });
-    r.t.classList.add('lined');
   });
+}
+function lineStreamTitles() {
+  const titles = Array.from(document.querySelectorAll('#streams-list .stream-title, #games .stream-header h3 a[data-sid]'));
+  titles.forEach(t => {
+    if (t.dataset.t === undefined) t.dataset.t = t.textContent;
+    t.classList.remove('lined');
+    t.textContent = t.dataset.t;
+  });
+  if (document.documentElement.dataset.mode !== 'phone') return;
+  splitLines(titles);
+  titles.forEach(t => t.classList.add('lined'));
 }
 (function () {
   let lastW = window.innerWidth, timer = 0;
@@ -710,32 +723,11 @@ function lineStreamTitles() {
     clearTimeout(timer);
     timer = setTimeout(lineStreamTitles, 150);
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (document.getElementById('streams-list')) lineStreamTitles(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(lineStreamTitles);
+  window.addEventListener('modechange', lineStreamTitles);
 })();
 function lineSplitOne(t) {
-  if (!t) return;
-  const chars = t.textContent.trim().match(/\S\s*/g) || [];
-  t.textContent = '';
-  const sp = chars.map(c => {
-    const s = document.createElement('span');
-    s.textContent = c;
-    t.appendChild(s);
-    return s;
-  });
-  const lines = [];
-  let top = null;
-  sp.forEach(s => {
-    const y = s.offsetTop;
-    if (top === null || Math.abs(y - top) > 3) { lines.push([]); top = y; }
-    lines[lines.length - 1].push(s.textContent);
-  });
-  t.textContent = '';
-  lines.forEach((l, i) => {
-    const d = document.createElement('span');
-    d.className = 'tl ' + (i === 0 ? 'tl-first' : i === lines.length - 1 ? 'tl-last' : 'tl-mid');
-    d.textContent = l.join('').trim();
-    t.appendChild(d);
-  });
+  if (t) splitLines([t]);
 }
 function youtubeId(u) {
   const m = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u || '');
@@ -816,8 +808,8 @@ function setupStreamPreview(box, all, opt) {
     card.style.top = top + 'px';
   };
   const show = anchor => {    const s = byId.get(anchor.dataset.sid);
-    if (s) { [...card.classList].filter(c => c === 'mc' || c.startsWith('mc-')).forEach(c => card.classList.remove(c)); if (opt.tint !== false) card.classList.add('mc', 'mc-' + s.date.slice(5, 7)); }
-    if (!s) return;
+    if (s) { [...card.classList].filter(c => c === 'mc' || c.startsWith('mc-')).forEach(c => card.classList.remove(c)); if (opt.tint !== false) card.classList.add('mc', 'mc-' + s.date.slice(5, 7)); }    if (!s) return;
+    if (lastPtr === 'mouse' && document.querySelector('.game-pop:not([hidden])')) return;
     const cover = streamCover(s);
     
     const info = [];
@@ -872,7 +864,7 @@ function setupStreamPreview(box, all, opt) {
     const t = e.target;
     if (card.contains(t) || (t.closest && t.closest(rowSel) && !t.closest('.person'))) return;
     hide();
-  }, { passive: true });
+  }, { passive: true });  box.addEventListener('click', () => { if (lastPtr === 'mouse') hide(); }, true);
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
   card.addEventListener('mouseleave', () => { if (lastPtr === 'mouse') hideT = setTimeout(hide, 150); });  window.addEventListener('scroll', () => {
     if (lastPtr !== 'mouse' && card.classList.contains('show') && Math.abs((window.scrollY || 0) - shownY) < 24) return;
@@ -1074,14 +1066,11 @@ async function initGamesPage() {
   const byTime = (a, b) => {
     const x = a.t == null ? Infinity : a.t, y = b.t == null ? Infinity : b.t;
     return x === y ? 0 : x - y;
-  };
-  const merged = new Map();
-  const perStream = new Map();
-  rawGames.forEach((g, i) => {
-    const k = g.streamId + '|' + g.name + '|' + (g.platform || '');
+  };  const merged = new Map();
+  const perStream = new Map();rawGames.forEach((g, i) => {    const k = g.streamId + '|' + (g.group ? 'g:' + g.group : 'i:' + i);
     let m = merged.get(k);
     if (!m) { m = Object.assign({}, g, { attempts: [] }); merged.set(k, m); }
-    const at = { status: g.status, timecode: g.timecode, vkTimecode: g.vkTimecode, twTimecode: g.twTimecode, ytTimecode: g.ytTimecode, vkVideoTimecode: g.vkVideoTimecode, sid: g.streamId, game: m, t: secOf(g.timecode) ?? secOf(g.vkTimecode), idx: i }; attByIdx.set(i, at);
+    const at = { status: g.status, timecode: g.timecode, vkTimecode: g.vkTimecode, twTimecode: g.twTimecode, ytTimecode: g.ytTimecode, vkVideoTimecode: g.vkVideoTimecode, marks: g.marks, sid: g.streamId, game: m, t: secOf(g.timecode) ?? secOf(g.vkTimecode), idx: i }; attByIdx.set(i, at);
     m.attempts.push(at);
     if (!perStream.has(g.streamId)) perStream.set(g.streamId, []);
     perStream.get(g.streamId).push(at);
@@ -1157,7 +1146,7 @@ async function initGamesPage() {
   }
 
   function momentLink(a, cls, text, title) {
-    const ls = momentLinks(a); const tc = ls.length ? escHtml(ls[0].url) : ''; const att = ls.length > 1 ? ' data-att="' + a.idx + '"' : '';
+    const ls = momentLinks(a); const tc = ls.length ? escHtml(ls[0].url) : ''; const att = ' data-a="' + a.idx + '"' + (ls.length > 1 ? ' data-att="' + a.idx + '"' : '');
     return '<a class="' + (cls ? cls + ' ' : '') + (tc ? '' : 'off') + '"' + (tc ? ' data-yt="1" href="' + tc + '" target="_blank" rel="noopener noreferrer"' + att : '') + ' title="' + escHtml(title) + '">' + text + '</a>';
   }
 
@@ -1174,14 +1163,14 @@ async function initGamesPage() {
     const n = g.attempts.length;
     const meta = g.platform ? escHtml(g.platform) : '';
     const moments = n > 1
-      ? g.attempts.map((a, i) => momentLink(a, 'try ' + a.status, i + 1, 'Попытка ' + (i + 1) + ' (запуск №' + a.no + '): ' + (statusIcon[a.status] || ''))).join('')
-      : momentLink(g.attempts[0], '', '🎥', 'Момент на стриме');
+      ? g.attempts.map((a, i) => momentLink(a, 'try ' + a.status, '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><mask id="cm' + a.idx + '"><rect width="24" height="24" fill="#fff"/><text x="9.5" y="16.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#000" style="text-shadow:none">' + (i + 1) + '</text></mask><rect x="1" y="5" width="17" height="14" rx="3" mask="url(#cm' + a.idx + ')"/><path d="M19.5 10.5 23 8v8l-3.5-2.5z"/></svg>', 'Попытка ' + (i + 1) + ' (запуск №' + a.no + '): ' + (statusIcon[a.status] || ''))).join('')
+      : momentLink(g.attempts[0], '', '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="M17 10.5 22 7.5v9l-5-3z"/></svg>', 'Момент на стриме');
     return '<div class="badge ' + g.status + '" data-gi="' + g.gi + '" title="' + escHtml(tipOf(g)) + '">' +
       '<div class="game-lead">' + (g.icon ? '<img class="game-icon" src="' + escHtml(g.icon) + '" alt="" loading="lazy">' : '') +
       '<span class="launch-no" title="Порядок запуска в эфире">' + g.nos + '</span></div><div class="game-content"><span class="game-name">' + escHtml(g.name) + '</span>' + (g.note ? '<span class="game-note">' + escHtml(g.note) + '</span>' : '') +
       (meta ? '<span class="plat-label">' + meta + '</span>' : '') + '</div>' +
       '<div class="game-links">' + moments +
-      '<a ' + (dl ? 'href="' + dl + '" target="_blank" rel="noopener noreferrer"' : 'class="off"') + ' title="Скачать / страница игры">📥</a>' +
+      '<a ' + (dl ? 'href="' + dl + '" target="_blank" rel="noopener noreferrer"' : 'class="off"') + ' title="Скачать / страница игры"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></a>' +
       '</div></div>';
   }
 
@@ -1195,10 +1184,9 @@ async function initGamesPage() {
     });
     gamesContainer.innerHTML = order.map(s => {
       const url = safeUrl(s.link);
-      const title = url ? '<a href="' + url + '" data-sid="' + escHtml(s.id) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>' : escHtml(s.title);
-      return '<div class="game-card"><div class="stream-header"><h3>' + (s.num > 0 ? '<span class="stream-no" title="Номер стрима">#' + s.num + '</span>' : '') + title + '</h3><span class="stream-date-header">' + wikiRibs(topics, s.id) + (s.num > 0 ? '<span class="sdh-no">#' + s.num + ' • </span>' : '') + fmtDate(s.date) + '</span></div>' +
-        '<div class="list-body">' + groups.get(s.id).slice().sort((a, b) => a.no - b.no).map(badge).join('') + '</div></div>';
-    }).join('');
+      const title = url ? '<a href="' + url + '" data-sid="' + escHtml(s.id) + '" target="_blank" rel="noopener noreferrer">' + escHtml(s.title) + '</a>' : escHtml(s.title);      return '<div class="game-card"><div class="stream-header"><h3>' + title + '</h3><span class="sh-side">' + (s.num > 0 ? '<span class="stream-no" title="Номер стрима">#' + s.num + '</span>' : '') + '<span class="stream-date-header">' + fmtDate(s.date) + '</span></span><span class="sh-wiki">' + wikiRibs(topics, s.id) + '</span></div>' +
+        '<div class="list-body">' + groups.get(s.id).slice().sort((a, b) => a.no - b.no).map(badge).join('') + '</div></div>';    }).join('');
+    lineStreamTitles();
   }
 
   function renderByLetter(list) {
@@ -1228,8 +1216,8 @@ async function initGamesPage() {
   pop.className = 'game-pop';
   pop.hidden = true;
   document.body.appendChild(pop);
-  const openPop = (title, items, x, y) => {    pop.innerHTML = '<div class="pop-title">' + escHtml(title) + '</div>' + items.join('');
-    pop.dataset.gi = '';
+  const openPop = (title, items, x, y) => {    pop.innerHTML = '<div class="pop-title">' + escHtml(title) + '</div>' + items.join('');    pop.dataset.gi = '';
+    decoratePop();
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
     const left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));
@@ -1237,7 +1225,7 @@ async function initGamesPage() {
     if (top + r.height > window.innerHeight - 8) top = y - r.height - 8;
     pop.style.left = left + 'px';
     pop.style.top = Math.max(8, top) + 'px';
-  };
+  };  let decoratePop = () => {};
   const closePop = () => { pop.hidden = true; pop.dataset.gi = ''; };
   gamesContainer.addEventListener('click', e => {
     const b = e.target.closest('.badge');
@@ -1255,12 +1243,12 @@ async function initGamesPage() {
     const dl = safeUrl(g.download);
     if (dl) {
       urls.push(dl);
-      items.push('<a class="pop-item pop-dl" href="' + dl + '" target="_blank" rel="noopener noreferrer">📥 Скачать / страница игры</a>');
+      items.push('<a class="pop-item pop-dl" href="' + dl + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Скачать / страница игры</a>');
     }
     if (!urls.length) { closePop(); return; }
-    if (urls.length === 1) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }
-    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');
-    pop.dataset.gi = b.dataset.gi;
+    if (urls.length === 1 && urls[0] === dl) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }
+    pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');    pop.dataset.gi = b.dataset.gi;
+    decoratePop();
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
     const left = Math.max(8, Math.min(e.clientX, window.innerWidth - r.width - 8));
@@ -1277,15 +1265,339 @@ async function initGamesPage() {
   gamesContainer.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     if (e.target.closest && e.target.closest('a[data-sid]')) closePop();
-    const el = e.target.closest ? e.target.closest('a[data-att]') : null;
+    const el = e.target.closest ? e.target.closest('a[data-a]') : null;
     if (!el || !gamesContainer.contains(el)) return;
-    const at = attByIdx.get(+el.dataset.att);
+    const at = attByIdx.get(+el.dataset.a);
     const title = at ? at.game.name : '', ls = at ? momentLinks(at) : [];
-    if (ls.length < 2) return;
+    if (!ls.length) return;
     e.preventDefault();
     e.stopPropagation();
     const r = el.getBoundingClientRect();
     const hasPt = e.clientX || e.clientY;    openPop(title, [chipRow(ls)], hasPt ? e.clientX : r.left, hasPt ? e.clientY : r.bottom);
-  }, true);
-  setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus]);
+  }, true);  setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus]);  if (window.TP && tpHost) {
+    const root = document.documentElement;
+    const box = tpHost.parentElement;
+    const side = document.createElement('div');
+    side.id = 'gp-side';
+    tpHost.appendChild(side);
+    tpHost.classList.add('gp-float');
+    tpHost.style.top = '';
+    let now = null, card = null, saved = '', asked = null;
+    const pref = () => { try { return localStorage.getItem('gp-plat') || 'yt'; } catch (e) { return 'yt'; } };
+    const noTc = u => /\/\/([^/]*\.)?(vk\.com|vk\.ru|vkvideo\.ru)\//i.test(u) && !/[?&#](t|tc|start)=/.test(u);
+    const playable = a => {
+      const ls = momentLinks(a).filter(l => TP.resolve(l.url)), timed = ls.filter(l => !noTc(l.url));
+      return timed.length ? timed : ls;
+    };
+    const pick = a => { const ls = playable(a); return ls.find(l => l.k === pref()) || ls[0]; };    const placeBox = () => {
+      if (!card) return;
+      tpHost.classList.remove('gp-pin');
+      const body = card.querySelector('.list-body');
+      const zoom = parseFloat(getComputedStyle(box).zoom) || 1;
+      const o = box.getBoundingClientRect(), c = card.getBoundingClientRect(), b = body.getBoundingClientRect();
+      const wide = root.dataset.mode === 'pc';
+      const pad = b.left - c.left;
+      tpHost.style.left = ((wide ? b.right + 8 : b.left) - o.left) / zoom + 'px';      tpHost.style.width = (wide ? c.right - pad - b.right - 8 : b.width) / zoom + 'px';      const dot = side.querySelector('.gp-dot');
+      if (dot) {
+        side.classList.remove('gp-two');
+        dot.hidden = false;
+        const low = dot.previousElementSibling.offsetTop + dot.previousElementSibling.offsetHeight;
+        const two = dot.nextElementSibling.offsetTop >= low || side.lastElementChild.offsetTop >= low;
+        side.classList.toggle('gp-two', two);
+        dot.hidden = two;
+      }
+      body.style.marginTop = wide ? '' : tpHost.offsetHeight + 6 + 'px';
+      card.style.minHeight = wide ? (b.top - c.top) / zoom + tpHost.offsetHeight + 10 + 'px' : '';
+      const r = body.getBoundingClientRect();
+      tpHost.style.top = (r.top - o.top) / zoom - (wide ? 0 : tpHost.offsetHeight + 6) + 'px';
+    };    const place = () => {      placeBox();
+      pin();
+      const art = card && card.querySelector('.gp-art');
+      if (!art) return;
+      const zoom = parseFloat(getComputedStyle(box).zoom) || 1;
+      const c = card.getBoundingClientRect(), v = tpHost.querySelector('.tp-box').getBoundingClientRect(), b = card.querySelector('.list-body').getBoundingClientRect();
+      const free = (c.right - v.right) / zoom - 24;
+      art.hidden = root.dataset.mode !== 'pc' || free < 100;
+      art.style.left = (v.right - c.left) / zoom + 12 + 'px';
+      art.style.width = Math.max(0, free) + 'px';      art.style.top = (b.top - c.top) / zoom + 'px';
+      showMarks(art, free, zoom);    };    const stretch = () => {
+      const list = tpHost.querySelector('.gp-marks');
+      if (!list) return;
+      const zoom = parseFloat(getComputedStyle(box).zoom) || 1;
+      const bar = root.dataset.mode === 'phone' && document.querySelector('.top-card.stuck:not(.unstick)');      const edge = Math.max(topEdge(), bar ? bar.offsetTop + bar.offsetHeight + 4 : 0);
+      const rest = tpHost.getBoundingClientRect().height - list.getBoundingClientRect().height;      let head = 0;
+      if (card && root.dataset.mode === 'phone') {
+        const body = card.querySelector('.list-body');
+        head = body.getBoundingClientRect().top - card.getBoundingClientRect().top - (parseFloat(body.style.marginTop) || 0) * zoom;
+      }
+      const max = Math.floor(Math.max(120, window.innerHeight - edge - head - rest - 1) / zoom) + 'px';
+      if (list.style.maxHeight !== max) list.style.maxHeight = max;
+    };    const pin = () => {
+      if (!card || root.dataset.mode !== 'phone') return;
+      stretch();
+const c = card.getBoundingClientRect(), b = card.querySelector('.list-body').getBoundingClientRect();
+      const h = tpHost.getBoundingClientRect().height;
+      const bar = document.querySelector('.top-card.stuck:not(.unstick)');
+      const edge = Math.max(topEdge(), bar ? bar.offsetTop + bar.offsetHeight : 0) + 6;      const opened = !!tpHost.querySelector('.gp-marks:not(.gp-min)');      if (!opened && h <= window.innerHeight * 0.6 && b.top - h - 6 < edge - 12) {
+        tpHost.classList.add('gp-pin');
+        tpHost.style.left = b.left + 'px';
+        tpHost.style.width = b.width + 'px';        tpHost.style.top = Math.min(edge, c.bottom - h - 8) + 'px';
+      } else if (tpHost.classList.contains('gp-pin')) placeBox();
+    };    const showMarks = (art, free, zoom) => {      let list = card.querySelector('.gp-marks') || tpHost.querySelector('.gp-marks');
+      const l = pick(now);
+      const k = l.k === 'yt' ? 'yt' : l.k === 'tw' ? '' : 'vk';
+      const rows = [];
+      now.game.attempts.forEach(a => String((a.marks && a.marks[k]) || '').split('\n').forEach(line => {
+        const m = /^\s*(\d{1,2}(?::\d{2}){1,2})\s*(.*)$/.exec(line);
+        if (m) rows.push({ t: m[1].split(':').reduce((s, x) => s * 60 + +x, 0), time: m[1], name: m[2] });
+      }));      const beside = root.dataset.mode === 'pc' && free >= 200;      if (!rows.length) {
+        if (list) list.remove();
+        return;
+      }
+if (beside) art.hidden = true;
+if (!list) {
+        list = document.createElement('div');
+        list.className = 'gp-marks';
+        card.appendChild(list);
+        list.addEventListener('click', e => {          const btn = e.target.closest('button');
+          if (!btn) return;
+          if (btn.classList.contains('gp-fold')) {
+            const min = list.classList.toggle('gp-min');
+            btn.setAttribute('aria-expanded', !min);            list.scrollTop = 0;            if (root.dataset.mode === 'phone') requestAnimationFrame(() => { toPlayer(true); requestAnimationFrame(() => toPlayer(true)); });
+            return;
+          }
+const cur = pick(now);
+          const base = cur.url.replace(/([?&])(t|tc)=[^&#]*&?/, '$1').replace(/[?&]$/, '');          TP.play(base + (base.includes('?') ? '&' : '?') + (cur.k === 'yt' ? 't=' + btn.dataset.t + 's' : 'tc=' + btn.dataset.t));
+          if (root.dataset.mode === 'phone') toPlayer();
+        });
+      }
+      rows.sort((a, b) => a.t - b.t);      const min = list.classList.contains('gp-min');      const html = '<button type="button" class="gp-fold" aria-expanded="' + !min + '"><i>' + rows.length + ' ' + plural(rows.length, 'таймкод', 'таймкода', 'таймкодов') + '</i>' + (allGames.filter(g => g.streamId === now.sid).length > 1 ? '<span>• ' + escHtml(now.game.name) + '</span>' : '') + '</button>' + rows.map(r => '<button type="button" data-t="' + r.t + '"><b>' + r.time + '</b><span>' + escHtml(r.name) + '</span></button>').join('');      if (list.dataset.src !== html) { list.dataset.src = html; list.innerHTML = html; }
+      const body = card.querySelector('.list-body');      list.classList.toggle('gp-inline', !beside);
+      list.classList.toggle('gp-min', min);      if (!beside) {
+        list.style.left = list.style.top = list.style.width = list.style.height = '';
+        if (tpHost.lastElementChild !== list) tpHost.appendChild(list);
+        stretch();
+        return;
+      }
+      list.style.maxHeight = '';
+if (list.parentElement !== card) card.appendChild(list);
+      const b = body.getBoundingClientRect(), end = body.lastElementChild ? body.lastElementChild.getBoundingClientRect().bottom : b.top;
+      list.style.left = art.style.left;
+      list.style.width = art.style.width;
+      list.style.top = art.style.top;
+      list.style.height = (Math.max(side.getBoundingClientRect().bottom, end) - b.top) / zoom + 'px';
+};
+    const addArt = el => {
+const art = document.createElement('div');
+      art.className = 'gp-art';
+      art.setAttribute('aria-hidden', 'true');
+      el.appendChild(art);
+      const lines = [0, 1, 2, 3, 4].map(() => art.appendChild(document.createElement('i')));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !art.animate) { lines.forEach(x => { x.style.opacity = '0.3'; }); return; }      let last = -1, bag = [];
+const next = () => {
+        if (!art.isConnected) return;        if (!bag.length) {
+          bag = [0, 1, 2, 3, 4];
+          for (let i = 4; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+          if (bag[4] === last) bag.unshift(bag.pop());
+        }
+        const n = bag.pop();
+        last = n;
+        lines[n].animate([{ transform: 'scaleY(0.2)', opacity: 0 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.25 }, { transform: 'scaleY(1)', opacity: 1, offset: 0.75 }, { transform: 'scaleY(1)', opacity: 0 }], 2500);
+        setTimeout(next, 1875);
+      };
+      setTimeout(next, 500);
+    };
+    const collapse = () => {
+      if (!card) return;      card.classList.remove('gp-card');
+      card.style.minHeight = '';
+      const body = card.querySelector('.list-body');      body.style.marginTop = '';
+      body.innerHTML = saved;
+      const art = card.querySelector('.gp-art');      if (art) art.remove();      const list = card.querySelector('.gp-marks') || tpHost.querySelector('.gp-marks');
+      if (list) list.remove();
+      card = null;
+    };
+    const expand = el => {
+      card = el;      card.classList.add('gp-card');
+      addArt(card);
+      const body = card.querySelector('.list-body');
+      saved = body.innerHTML;
+      body.innerHTML = allGames.filter(g => g.streamId === now.sid).sort((a, b) => a.no - b.no).map(badge).join('');      const rows = Array.from(body.querySelectorAll('.badge'), el => {
+        const a = allGames[+el.dataset.gi].attempts.find(x => pick(x));
+        return a ? { el: el, t: TP.resolve(pick(a).url).t } : null;
+      }).filter(Boolean);
+      const top = Math.max(0, ...rows.map(r => r.t));
+      rows.forEach(r => r.el.querySelector('.game-lead').insertAdjacentHTML('beforebegin', '<b class="gp-tc">' + TP.fmt(r.t, top) + '</b>'));
+    };
+    const mark = () => {
+      if (!card) return;
+      card.querySelectorAll('.badge').forEach(b => b.classList.toggle('gp-now', +b.dataset.gi === now.game.gi));
+    };    const summary = games => {
+      const count = st => games.filter(g => g.status === st).length;
+      const g = count('green'), r = count('red'), y = count('yellow'), n = games.length;
+      const paint = (k, text) => '<span class="st-' + k + '">' + text + '</span>';
+      const done = x => plural(x, 'пройдена', 'пройдены', 'пройдено');
+      const head = n + ' ' + plural(n, 'игра', 'игры', 'игр');
+      if (n === 1) return g ? head + ' ' + paint('g', 'пройдена') : r ? head + ' ' + paint('r', 'не пройдена') : '1 игру ' + paint('y', 'просто смотрели');
+      const every = n === 2 ? 'обе' : 'все';
+      if (g === n) return head + ': ' + paint('g', every + ' пройдены');
+      if (r === n) return head + ': ' + paint('r', every + ' не пройдены');
+      if (y === n) return head + ': ' + paint('y', every + ' просто смотрели');
+      const parts = [];
+      if (g) parts.push(paint('g', g + ' ' + done(g)));
+      if (r) parts.push(paint('r', g ? r + ' — нет' : r + ' не ' + done(r)));
+      if (y) parts.push(paint('y', y + ' просто смотрели'));
+      const last = parts.pop();
+      return head + ': ' + parts.join(', ') + ' и ' + last;
+    };
+    const draw = () => {      let l = pick(now);
+      if (l.k === 'vklive' && TP.resolve(l.url).k === 'vk') l = { k: 'vk', name: 'VK' };
+      const icon = { yt: '/home/youtube.png', vklive: VK_LOGO, vk: '/home/vk.png', tw: TW_LOGO }[l.k];
+      side.innerHTML = '<b class="gp-src pop-' + l.k + '"><img src="' + icon + '" alt="">' + escHtml(l.name) + '</b><b class="gp-dot">•</b><span>' + summary(allGames.filter(g => g.streamId === now.sid)) + '</span><button type="button" class="gp-close">✕ Закрыть</button>';
+    };    const jump = document.createElement('button');
+    jump.id = 'to-player';
+    jump.type = 'button';
+    jump.title = 'К плееру';
+    jump.setAttribute('aria-label', 'К плееру');
+    jump.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+    document.body.appendChild(jump);    const topEdge = () => {
+      const tops = [document.getElementById('nav-inner'), document.querySelector('#nav .dev-strip'), document.getElementById('page-loading')].filter(Boolean);
+      return Math.max(0, ...tops.map(el => el.getBoundingClientRect().bottom)) + (root.dataset.mode === 'phone' ? 4 : 44);
+    };
+    const away = () => {
+      const r = tpHost.getBoundingClientRect(), t = topEdge();
+      return r.top < t - 8 || (r.bottom > window.innerHeight + 8 && r.top > t + 8);
+    };
+    const shifted = () => {
+      const bar = root.dataset.mode === 'phone' && document.querySelector('.top-card.stuck:not(.unstick)');
+      const r = tpHost.getBoundingClientRect(), c = card.getBoundingClientRect();
+      const t = Math.max(topEdge(), bar ? bar.offsetTop + bar.offsetHeight + 4 : 0);
+      const top = r.bottom - c.top <= window.innerHeight - t ? c.top : r.top;
+      const first = card === gamesContainer.querySelector('.game-card') && r.bottom + window.scrollY <= window.innerHeight;
+      const y = first ? 0 : Math.max(0, window.scrollY + top - t);
+      return Math.abs(Math.min(y, document.documentElement.scrollHeight - window.innerHeight) - window.scrollY) > 24;
+    };
+    let arrow = null, drop = 0;
+    const sync = () => {
+      if (!arrow && (arrow = document.getElementById('to-top'))) new MutationObserver(sync).observe(arrow, { attributeFilter: ['class'] });      const show = !!(now && card) && (away() || shifted() || tpHost.classList.contains('gp-pin')), up = !!arrow && arrow.classList.contains('show');
+      if (show && !jump.classList.contains('show')) {
+        jump.classList.toggle('up', up);
+        void jump.offsetWidth;
+      } else if (show && up) {
+        clearTimeout(drop);
+        drop = 0;
+        jump.classList.add('up');
+      } else if (show && jump.classList.contains('up') && !drop) {
+        drop = setTimeout(() => {
+          drop = 0;
+          if (jump.classList.contains('show') && !arrow.classList.contains('show')) jump.classList.remove('up');
+        }, 250);
+      }
+      jump.classList.toggle('show', show);
+    };    const toPlayer = force => {
+      if (!now || !card) return;
+      place();      if (force || away()) {
+        placeBox();        const bar = root.dataset.mode === 'phone' && document.querySelector('.top-card.stuck:not(.unstick)');
+        const r = tpHost.getBoundingClientRect(), c = card.getBoundingClientRect();
+        const t = Math.max(topEdge(), bar ? bar.offsetTop + bar.offsetHeight + 4 : 0);
+        const top = r.bottom - c.top <= window.innerHeight - t ? c.top : r.top;        const first = card === gamesContainer.querySelector('.game-card') && r.bottom + window.scrollY <= window.innerHeight;        window.scrollTo({ top: first ? 0 : Math.max(0, window.scrollY + top - t), behavior: 'instant' });
+        pin();
+      }
+      sync();
+    };    jump.addEventListener('click', () => {
+      toPlayer(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => toPlayer(true)));
+      setTimeout(() => toPlayer(true), 350);
+    });
+    window.addEventListener('blur', () => setTimeout(() => {
+      const el = document.activeElement;
+      if (el && el.tagName === 'IFRAME' && tpHost.contains(el)) toPlayer();
+    }, 0));
+    window.addEventListener('scroll', pin, { passive: true });
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    const open = (a, from) => {
+      const l = pick(a);
+      if (!l || !TP.play(l.url)) return false;      const moved = !card || !now || now.sid !== a.sid;      now = a;
+      document.body.classList.add('gp-open');
+      const folded = tpHost.querySelector('.gp-marks');
+      if (folded) folded.classList.remove('gp-min');
+      draw();
+      if (moved) {
+        const next = from || card;
+        collapse();
+        expand(next);
+      }
+      mark();
+      place();      requestAnimationFrame(() => toPlayer(true));
+      setTimeout(() => toPlayer(true), 300);
+      return true;
+    };
+    const close = () => {
+      if (!now) return;
+      TP.stop();
+      document.body.classList.remove('gp-open');
+      side.innerHTML = '';
+      const el = card;      collapse();
+      now = null;
+      sync();
+      if (el && el.isConnected) el.scrollIntoView({ block: 'nearest' });
+    };
+    const popSw = TP.switchEl('Открывать в плеере');    const markExt = () => {
+      pop.querySelectorAll('a.vk-copy').forEach(c => c.remove());
+      const on = TP.enabled();
+      pop.querySelectorAll('a.pop-chip').forEach(c => {
+        const url = c.getAttribute('href'), r = TP.resolve(url), live = vkName(url) === 'VK Live';        c.classList.toggle('dim', noTc(url) || (on && (live || !r)));
+        if (!live || !r || r.k !== 'vk') return;
+        const copy = c.cloneNode(true);        copy.className = 'pop-item pop-chip pop-vk vk-copy';        if (!on) copy.href = 'https://vk.ru/video' + r.oid + '_' + r.id;
+        else if (noTc(url)) copy.classList.add('dim');
+        copy.querySelector('img').src = '/home/vk.png';
+        copy.querySelector('span').textContent = 'VK';
+        c.after(copy);
+      });
+    };
+    window.addEventListener('click', e => {
+      if (!e.target.closest || !e.target.closest('.game-pop a.dim')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+    popSw.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!TP.enabled()) close();
+      markExt();
+    });
+    decoratePop = () => { pop.appendChild(popSw); markExt(); };    side.addEventListener('click', e => { if (e.target.closest('.gp-close')) close(); });
+    document.addEventListener('click', e => {      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !gamesContainer.contains(e.target)) return;
+      const link = e.target.closest('a');
+      const badgeEl = e.target.closest('.badge');      let a = null;
+      if (link) a = link.dataset.a ? attByIdx.get(+link.dataset.a) : null;
+      else if (badgeEl) a = allGames[+badgeEl.dataset.gi].attempts.find(x => pick(x));
+      if (!a) return;      const from = e.target.closest('.game-card');      if (!TP.enabled() || !now || now.sid !== a.sid) { asked = { game: a.game, card: from }; return; }
+      if (open(a, from)) { e.preventDefault(); e.stopPropagation(); closePop(); }
+    }, true);
+    document.addEventListener('click', e => {
+      const chipEl = e.target.closest ? e.target.closest('.game-pop a.pop-chip') : null;
+      if (!chipEl || !asked || !TP.enabled() || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const url = chipEl.getAttribute('href');
+      const a = asked.game.attempts.find(x => playable(x).some(l => l.url === url));
+      if (!a || !asked.card.isConnected) return;
+      try { localStorage.setItem('gp-plat', playable(a).find(l => l.url === url).k); } catch (x) {}
+      if (open(a, asked.card)) { e.preventDefault(); e.stopPropagation(); closePop(); }
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    new MutationObserver(() => {
+      if (!now) return;
+      card = null;
+      const el = gamesContainer.querySelector('.badge[data-gi="' + now.game.gi + '"]');
+      if (!el) { close(); return; }
+      expand(el.closest('.game-card'));
+      mark();
+      place();
+    }).observe(gamesContainer, { childList: true });
+    if (window.ResizeObserver) {
+      const watcher = new ResizeObserver(place);
+      [box, gamesContainer, tpHost].forEach(el => watcher.observe(el));
+    }
+    window.addEventListener('resize', place);
+    window.addEventListener('modechange', place);
+  }
 }

@@ -52,6 +52,8 @@ fetch('/streams/streams.json').then(r => r.json()),
 fetch('/games/games.json').then(r => r.json()).catch(() => [])
 ]);
 const descMarks = await fetch('/wiki/marks/auto.json', { cache: 'no-cache', optional: true }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const iconByUrl = new Map();
+games.forEach(g => { if (g.download && g.icon) iconByUrl.set(g.download.trim(), '/games/' + g.icon); });
 const gamesBy = new Map();
 games.forEach(g => {
 if (!g.streamId || !(g.timecode || g.vkTimecode || g.twTimecode)) return;
@@ -136,7 +138,7 @@ if (b.type === 'downloads') {
 const it = (b.items || []).map(x => {
 const u = safeUrl(x.url);
 if (!u) return '';
-return '<a class="wk-dl" href="' + u + '" target="_blank" rel="noopener noreferrer"><span class="wk-dl-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span><span class="wk-dl-t"><b>' + escHtml(x.name || x.url) + '</b>' + (x.note ? '<i>' + escHtml(x.note) + '</i>' : '') + '</span></a>';
+return '<a class="wk-dl" href="' + u + '" target="_blank" rel="noopener noreferrer"><span class="wk-dl-i">' + (iconByUrl.has(x.url) ? '<img src="' + escHtml(encodeURI(iconByUrl.get(x.url))) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>') + '</span><span class="wk-dl-t"><b>' + escHtml(x.name || x.url) + '</b>' + (x.note ? '<i>' + escHtml(x.note) + '</i>' : '') + '</span></a>';
 }).join('');
 return it ? open + '<div class="wk-dls">' + it + '</div></section>' : '';
 }

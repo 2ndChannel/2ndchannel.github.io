@@ -1,18 +1,18 @@
 :root { --page-color: #888888; --scrollbar-color: #888888; }
-body { background: linear-gradient(to bottom, #1d1e22 0%, #0b0b0d 100%) no-repeat fixed; background-color: #000; }
-.bg { filter: grayscale(1); }
 .center {
 display: flex;
 justify-content: center;
-align-items: center;
+align-items: flex-start;
 min-height: calc(100vh - 150px);
 }
+:where(html[data-mode="pc"][data-input="mouse"][data-size="wide"]) .container.center { padding-top: 14px; }
+body:has(#nav-inner.mobile-mode) .container.center { padding-top: 0; }
 .error-card {
 background: rgba(4, 4, 5, 0.85);
 backdrop-filter: blur(8px);
 -webkit-backdrop-filter: blur(8px);
-padding: 40px 25px;
-margin: 20px auto;
+padding: 26px 25px 20px;
+margin: 0 auto 20px;
 width: 100%;
 max-width: 600px;
 box-sizing: border-box;
@@ -32,7 +32,7 @@ letter-spacing: var(--mls);
 .error-card h2 {
 font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
 font-size: 32px;
-margin: 10px 0 20px 0;
+margin: 8px 0 0;
 color: #b4b7be;
 text-transform: uppercase;
 letter-spacing: var(--mls);
@@ -40,19 +40,27 @@ letter-spacing: var(--mls);
 .error-card p {
 font-family: "IBM Plex Sans", Arial, sans-serif;
 line-height: 1.6;
-margin: 15px 0;
+margin: 10px 0;
 color: #fff;
 font-size: 18px;
+}
+.error-card .error-label {
+font-family: "Machina", "IBM Plex Sans", Arial, sans-serif;
+font-size: 28px;
+line-height: 1;
+margin: 0 0 8px;
+text-transform: uppercase;
+letter-spacing: var(--mls);
 }
 .error-actions {
 display: flex;
 justify-content: center;
 align-items: center;
 gap: 15px;
-margin-top: 25px;
+margin-top: 18px;
 }
 .error-card button, .btn-play-mini {
-background: #55585f;
+background: #3b3f47;
 color: #fff;
 border: none;
 font-family: "IBM Plex Sans", Arial, sans-serif;
@@ -60,35 +68,25 @@ font-weight: bold;
 cursor: pointer;
 }
 .btn-continue {
-padding: 14px 30px;
+height: 52px;
+box-sizing: border-box;
+padding: 0 30px;
 font-size: 18px;
 border-radius: 12px;
 display: flex;
 align-items: center;
 justify-content: center;
 gap: 8px;
-flex-wrap: wrap;
-max-width: 250px;
+white-space: nowrap;
 }
 .divider {
 display: inline-block;
 }
 :where(html[data-size="tiny"]) {
 .btn-continue {
-flex-direction: column;
-gap: 5px;
-padding: 10px 20px;
-}
-.btn-continue .divider {
-display: none;
-}
-.word-yes {
-width: 100%;
-padding-bottom: 5px;
-border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
-.word-cont {
-padding-top: 5px;
+padding: 0 clamp(12px, 5vw, 30px);
+font-size: clamp(15px, 4.6vw, 18px);
+gap: 6px;
 }
 }
 .btn-play-mini {
@@ -101,12 +99,17 @@ align-items: center;
 justify-content: center;
 flex-shrink: 0;
 }
-.error-card button:hover, .btn-play-mini:hover {
-background: #6b6f77;
+.error-card button:hover, .btn-play-mini:hover, .btn-play-mini.playing {
+background: #4a4f59;
 }
-.btn-play-mini.playing {
-background: #6b6f77;
-}
+.err-art { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; height: 38vh; max-width: var(--page-w); margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 8px; padding: 0 6px; box-sizing: border-box; overflow: hidden; pointer-events: none; }
+.err-art i { background: var(--c); -webkit-mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0.83) 20%, rgba(0, 0, 0, 0.61) 40%, rgba(0, 0, 0, 0.37) 60%, rgba(0, 0, 0, 0.15) 80%, rgba(0, 0, 0, 0.05) 90%, transparent), linear-gradient(to right, transparent, rgba(0, 0, 0, 0.5) 7%, rgba(0, 0, 0, 0.9) 13%, #000 18%, #000 82%, rgba(0, 0, 0, 0.9) 87%, rgba(0, 0, 0, 0.5) 93%, transparent); mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0.83) 20%, rgba(0, 0, 0, 0.61) 40%, rgba(0, 0, 0, 0.37) 60%, rgba(0, 0, 0, 0.15) 80%, rgba(0, 0, 0, 0.05) 90%, transparent), linear-gradient(to right, transparent, rgba(0, 0, 0, 0.5) 7%, rgba(0, 0, 0, 0.9) 13%, #000 18%, #000 82%, rgba(0, 0, 0, 0.9) 87%, rgba(0, 0, 0, 0.5) 93%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; transform-origin: bottom; opacity: 0; }
+.err-art i:nth-child(1) { --c: #319b0f; }
+.err-art i:nth-child(2) { --c: #cf4100; }
+.err-art i:nth-child(3) { --c: #c00000; }
+.err-art i:nth-child(4) { --c: #d8a400; }
+.err-art i:nth-child(5) { --c: #2341b6; }
+.err-art[hidden] { display: none; }
 .error-hint {
 margin-top: 25px;
 font-size: 14px;
@@ -114,4 +117,8 @@ opacity: 0.7;
 color: #fff;
 border-top: 1px solid rgba(255, 255, 255, 0.1);
 padding-top: 20px;
+}
+.error-card p.error-hint {
+margin: 18px 0 0;
+padding-top: 14px;
 }

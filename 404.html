@@ -26,6 +26,7 @@
 </head>
 <body>
 <div class="bg"></div>
+<div class="err-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="nav">
 <noscript>
 <a href="/tnu4/">Team Ninja Unkende 4</a>
@@ -36,6 +37,7 @@
 <div class="container center">
 <div class="error-card">
 <div class="title-wrapper">
+<p class="error-label">Ошибка</p>
 <h1>404</h1>
 </div>
 <p>Страница не найдена</p>
@@ -55,6 +57,59 @@
 </p>
 </div>
 </div>
+<script>
+(function () {
+const art = document.querySelector('.err-art');
+const card = document.querySelector('.error-card');
+const fit = () => {
+const free = Math.floor(window.innerHeight - card.getBoundingClientRect().bottom - window.scrollY - 10);
+art.hidden = free < 30;
+art.style.height = Math.max(0, free) + 'px';
+};
+window.addEventListener('resize', fit);
+window.addEventListener('modechange', fit);
+window.addEventListener('load', fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+if (window.ResizeObserver) {
+const watcher = new ResizeObserver(fit);
+watcher.observe(card);
+watcher.observe(document.getElementById('nav'));
+watcher.observe(document.body, { box: 'border-box' });
+document.body.addEventListener('transitionend', fit);
+}
+fit();
+})();
+</script>
+<script>
+(function () {
+const lines = document.querySelectorAll('.err-art i');
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) {
+lines.forEach(line => { line.style.opacity = '0.3'; });
+return;
+}
+let queue = [];
+let last = -1;
+const next = () => {
+if (!queue.length) {
+queue = [0, 1, 2, 3, 4];
+for (let i = queue.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[queue[i], queue[j]] = [queue[j], queue[i]];
+}
+if (queue[0] === last) queue.push(queue.shift());
+}
+last = queue.shift();
+lines[last].animate([
+{ transform: 'scaleY(0.2)', opacity: 0, easing: 'ease-in-out' },
+{ transform: 'scaleY(1)', opacity: 1, offset: 0.25 },
+{ transform: 'scaleY(1)', opacity: 1, offset: 0.75, easing: 'ease-in-out' },
+{ transform: 'scaleY(1)', opacity: 0 }
+], 2500);
+setTimeout(next, 1875);
+};
+setTimeout(next, 500);
+})();
+</script>
 <script src="/a_data/system/script.js"></script>
 <script>
 loadNavbar();

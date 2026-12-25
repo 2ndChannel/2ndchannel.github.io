@@ -32,10 +32,6 @@ a.wiki-rib:hover, a.wiki-rib:focus-visible { outline: none; color: #fff; filter:
 .sp-dur { position: absolute; right: 6px; bottom: 6px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.78); font-size: 12px; font-weight: bold; line-height: 1.4; }
 .sp-title { margin-top: 8px; font-size: 13.5px; font-weight: bold; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sp-title { display: block; overflow: visible; -webkit-line-clamp: unset; text-wrap: balance; }
-.sp-title .tl { display: block; white-space: nowrap; }
-.sp-title .tl-first { text-align: left; text-align-last: left; }
-.sp-title .tl-mid { text-align: center; text-align-last: center; }
-.sp-title .tl-last { text-align: right; text-align-last: right; }
 .sp-meta, .sp-people { margin-top: 3px; font-size: 11.5px; line-height: 1.3; color: #999; }
 .sp-people b { font-weight: bold; }
 .sp-frame { color: #ff5a4f; }

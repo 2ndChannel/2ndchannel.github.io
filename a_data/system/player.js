@@ -387,7 +387,7 @@ bar.appendChild(x);
 box.appendChild(bar);
 }
 function stick() {
-if (!host) return;
+if (!host || host.classList.contains('gp-float')) return;
 var top = '';
 var n = document.getElementById('nav-inner');
 if (n && document.documentElement.getAttribute('data-mode') === 'phone') {
@@ -399,6 +399,10 @@ if (host.style.top !== top) host.style.top = top;
 function mount(h) {
 host = h;
 if (!host) return;
+if (host.hasAttribute('data-switch')) {
+try { enabled = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+paint();
+}
 build();
 if (host.id === 'tp-host') addClose();
 host.appendChild(box);
@@ -421,6 +425,15 @@ if (!a) return;
 var p = resolve(a.getAttribute('href'));
 if (p) lastJump = { t: p.t || 0 };
 if (play(a.getAttribute('href'))) e.preventDefault();
+});
+document.addEventListener('visibilitychange', function () {
+var a = document.activeElement;
+if (document.hidden && (document.documentElement.getAttribute('data-mode') === 'phone' || (a && a.tagName === 'IFRAME' && vid && vid.contains(a)))) stopAny();
+});
+document.addEventListener('click', function (e) {
+if (e.defaultPrevented) return;
+var a = e.target.closest ? e.target.closest('a[href]') : null;
+if (a && (parse(a.href) || ext(a.href))) stopAny();
 });
 window.TP = { stop: function () { tok++; stopAny(); if (box) box.hidden = true; }, enabled: function () { return enabled; }, mount: mount, switchEl: switchEl, play: play, parse: parse, ext: ext, fmt: fmt, mirrors: setMirrors, resolve: resolve, now: nowT };
 })();
