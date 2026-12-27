@@ -345,5 +345,6 @@ html.wk-fill body:has(#to-top) { padding-bottom: 0; }
 #wk-now { display: none; }
 :root[data-mode="phone"] #wk-now:not(:empty) { display: flex; align-items: center; gap: 10px; visibility: hidden; position: fixed; left: 16px; right: 64px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9997; box-sizing: border-box; min-height: 40px; padding: 3px 10px; background: rgba(4,4,5,0.92); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: #fff; font-size: 13px; line-height: 16px; }
 :root[data-mode="phone"] body:has(#to-top.show) #wk-now:not(:empty) { visibility: visible; }
+:root[data-mode="phone"].fab-idle body:has(#wk-now:not(:empty)) #to-top.show { opacity: 1; visibility: visible; pointer-events: auto; }
 #wk-now .wk-num { flex: none; padding-right: 10px; line-height: 28px; border-right: 1px solid rgba(255,255,255,0.2); }
 #wk-now b { flex: 1; min-width: 0; text-wrap: balance; font-weight: normal; font-style: italic; color: rgba(255,255,255,0.55); }

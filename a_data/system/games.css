@@ -235,6 +235,7 @@ body:not(.gp-open) #tp-host.gp-float { visibility: hidden; pointer-events: none;
   .launch-no { font-size: calc(9px * var(--ui-scale)); }
   .stream-header h3 { font-size: calc(14px * var(--ui-scale)); }
   .letter-card .stream-header h3 { font-size: calc(18px * var(--ui-scale)); }  .stream-date-header { font-size: calc(12px * var(--ui-scale)); }
-  .stream-date-header:where(:not(.letter-card *)) { font-size: calc(13px * var(--ui-scale)); }
-  .stream-no { font-size: calc(11px * var(--ui-scale)); }
+  .stream-date-header:where(:not(.letter-card *)) { font-size: calc(13px * var(--ui-scale)); }  .stream-no { font-size: calc(11px * var(--ui-scale)); }
 }
+button.gp-close, button.gp-close:hover, button.gp-close:focus-visible { background: #d8a400 !important; border-color: #d8a400 !important; color: #111 !important; text-shadow: none; }
+button.gp-close:hover { filter: brightness(1.15); }

@@ -206,8 +206,6 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 #vcount { display: inline-block; margin-left: 6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #d8a400; color: #000; font-size: 12px; line-height: 18px; text-align: center; }
 #vcount:empty { display: none; }
 #toggleFilters, #toggleView { position: relative; }
-#fcount, #vcount { position: absolute; top: -7px; right: -7px; margin: 0; box-shadow: 0 0 0 2px rgb(4, 4, 5); }
-.top-card.stuck #fcount, .top-card.stuck #vcount { top: -3px; right: -5px; }
 .stream-row:has(a.stream-title) { cursor: pointer; }
 .view-panel .status-group { margin-left: 10px; }
 .top-card .search-row input[type="search"] { flex: 1 1 110px; max-width: 260px; }

@@ -168,10 +168,14 @@
       time = now - since;
     } else {
       since = 0;
-    }    if (loading && time < 5000 && !failed) return hide();
+    }    var lists = { games: 'список игр', streams: 'список стримов', wiki: 'публикации' };
+    var opening = loading && !firstDone && section && lists[section[1]];
+    if (loading && time < 5000 && !failed && !opening) return hide();
     if (loading && time >= 5000) unblock();    var parts = loading && time >= 5000
       ? ['⏳ Загрузка страницы…', 'Похоже, она долго открывается.', 'Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.']
-      : ['⚠️ Часть страницы не загрузилась.', 'Обновите её и проверьте соединение или смените сеть.'];
+      : failed
+      ? ['⚠️ Часть страницы не загрузилась.', 'Обновите её и проверьте соединение или смените сеть.']
+      : ['⏳ Загружается ' + opening + '…'];
     var html = parts.map(function (part) { return '<span>' + part + '</span>'; }).join(' ');
     if (strip.innerHTML !== html) strip.innerHTML = html;
     var nav = document.getElementById('nav-inner');

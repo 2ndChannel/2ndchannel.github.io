@@ -465,6 +465,21 @@ window.addEventListener("load", fixNumbers);
 function escHtml(t) {
   return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+let internalHosts = ['2ndchannel.github.io', 'obsidianhr4-coder.github.io'];
+fetch('/a_data/system/internal-sites.json', { cache: 'no-cache', optional: true }).then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) internalHosts = list; }).catch(() => {});
+function ownFile(u) {
+  let x;
+  try { x = new URL(u, location.href); } catch (e) { return false; }
+  const hosts = [location.hostname, ...internalHosts];
+  const ext = /\.([a-z0-9]{1,8})$/i.exec(x.pathname);
+  return /^https?:$/.test(x.protocol) && hosts.includes(x.hostname) && !!ext && !/^(html?|php|json|xml|txt|pdf|png|jpe?g|gif|webp|svg|ico|mp3|mp4|webm)$/i.test(ext[1]);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a || !ownFile(a.href)) return;
+  a.removeAttribute('target');
+  a.setAttribute('download', '');
+}, true);
 function safeUrl(u) {
   return /^https?:\/\//i.test(u || "") ? escHtml(u) : "";
 }
@@ -550,7 +565,7 @@ function closeGroups() {
     if (b) b.setAttribute('aria-expanded', 'false');
   });
 }
-document.addEventListener('mousedown', e => { if (!e.target.closest('.plat-group')) closeGroups(); });
+document.addEventListener('mousedown', e => { if (!e.target.closest('.plat-group, .panel-actions')) closeGroups(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroups(); });
 window.addEventListener('resize', () => document.querySelectorAll('.plat-group.open').forEach(placeGroup));
 function chipGroup(box, values, allBtn, noneBtn, labels) {
@@ -617,24 +632,44 @@ function setupFilters(render, defaults, extra) {
   function updateCount() {
     const n = ids.filter(id => $(id).value !== defaults[id]).length + extras.filter(x => x.active()).length;
     cnt.textContent = n ? n : '';
-  }
+  }  const deferred = panel.id === 'filters';
+  const boxes = () => [...panel.querySelectorAll('input.plat-cb')];  const snapshot = () => ({ values: ids.map(id => $(id).value), checks: boxes().map(c => c.checked), extra: extras.map(x => x.state ? x.state() : null) });
+  let before = null;
+  const changed = () => { updateCount(); if (!deferred || panel.hasAttribute('hidden')) render(); };
+  const toDefaults = () => {
+    ids.forEach(id => $(id).value = defaults[id]);
+    extras.forEach(x => x.reset());
+  };
   btn.onclick = () => {
     closeGroups();
     const open = panel.hasAttribute('hidden');
-    if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
+    if (open) {
+      panel.removeAttribute('hidden');
+      before = snapshot();
+    } else {
+      panel.setAttribute('hidden', '');
+      if (deferred && before && JSON.stringify(snapshot()) !== JSON.stringify(before)) render();
+      before = null;
+    }
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
-  document.querySelectorAll('#filters select, #filters input:not(.plat-cb)').forEach(el => el.addEventListener('change', () => { updateCount(); render(); }));
-extras.forEach(x => x.el.addEventListener('change', () => { updateCount(); render(); }));
-setupStickyBar();
-const acceptBtn = $('acceptFilters'); if (acceptBtn) acceptBtn.onclick = () => { if (!panel.hasAttribute('hidden')) btn.click(); };
-  $('f-search').addEventListener('input', render);
+  document.querySelectorAll('#filters select, #filters input:not(.plat-cb)').forEach(el => el.addEventListener('change', changed));
+  extras.forEach(x => x.el.addEventListener('change', changed));
+  setupStickyBar();
+  const acceptBtn = $('acceptFilters'); if (acceptBtn) acceptBtn.onclick = () => { if (!panel.hasAttribute('hidden')) btn.click(); };
+  $('f-search').addEventListener('input', () => { if (deferred && !panel.hasAttribute('hidden')) btn.click(); render(); });
   $('resetFilters').onclick = () => {
+    if (deferred && before) {
+      ids.forEach((id, i) => $(id).value = before.values[i]);      boxes().forEach((c, i) => c.checked = before.checks[i]);
+      extras.forEach((x, i) => { if (x.restore) x.restore(before.extra[i]); });
+      extras.forEach(x => x.el.dispatchEvent(new Event('change', { bubbles: true })));
+      return;
+    }
     $('f-search').value = '';
-    ids.forEach(id => $(id).value = defaults[id]);
-extras.forEach(x => x.reset());
+    toDefaults();
     updateCount(); render();
   };
+  const defBtn = $('defaultFilters'); if (defBtn) defBtn.onclick = () => { toDefaults(); changed(); };
   updateCount(); render();
 }
 
@@ -1013,7 +1048,7 @@ async function initStreamsPage() {
   }  const dirBtn = $('f-dir');
   let dirAsc = false;
   const drawDir = () => { dirBtn.textContent = dirAsc ? '▲' : '▼'; dirBtn.title = dirAsc ? 'По возрастанию' : 'По убыванию'; dirBtn.setAttribute('aria-label', dirBtn.title); };
-  const gDir = { el: dirBtn, asc: () => dirAsc, active: () => dirAsc, reset: () => { dirAsc = false; drawDir(); } };
+  const gDir = { el: dirBtn, asc: () => dirAsc, state: () => dirAsc, restore: v => { dirAsc = v; drawDir(); }, active: () => dirAsc, reset: () => { dirAsc = false; drawDir(); } };
   dirBtn.addEventListener('click', () => { dirAsc = !dirAsc; drawDir(); dirBtn.dispatchEvent(new Event('change', { bubbles: true })); });
   drawDir();
   setupFilters(render, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date' }, [gYear, gMonth, gDir]);
@@ -1031,18 +1066,34 @@ async function initStreamsPage() {
     mBtn.setAttribute('aria-label', on ? 'Скрыть' : 'Показать остальное');
     mBtn.title = on ? 'Скрыть' : 'Показать остальное';
   });
-  const setOpen = (btn, panel, open) => { if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  const setOpen = (btn, panel, open) => { if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };  const vBoxes = () => [...vPanel.querySelectorAll('input[type="checkbox"]')];
+  const vSnap = () => JSON.stringify(vBoxes().map(c => c.checked));
+  let vBefore = null;
+  const vCount = () => { $('vcount').textContent = Object.keys(vDef).filter(k => vc[k].checked !== vDef[k]).length + (gFrame.active() ? 1 : 0) + (gVoice.active() ? 1 : 0) || ''; };
+  const vChanged = () => { vCount(); if (vPanel.hasAttribute('hidden')) render(); };
+  const closeView = () => {
+    if (vPanel.hasAttribute('hidden')) return;
+    setOpen(vBtn, vPanel, false);
+    if (vSnap() !== vBefore) render();
+  };
   vBtn.addEventListener('click', () => {
-    const open = vPanel.hasAttribute('hidden');
-    if (open) { closeGroups(); setOpen(fBtn, fPanel, false); }
-    setOpen(vBtn, vPanel, open);
-  });  fBtn.addEventListener('click', () => { if (!fPanel.hasAttribute('hidden')) setOpen(vBtn, vPanel, false); });
-  $('resetFilters').addEventListener('click', () => { closeGroups(); setOpen(fBtn, fPanel, false); });  $('acceptView').addEventListener('click', () => { closeGroups(); setOpen(vBtn, vPanel, false); });  const vCount = () => { $('vcount').textContent = Object.keys(vDef).filter(k => vc[k].checked !== vDef[k]).length + (gFrame.active() ? 1 : 0) + (gVoice.active() ? 1 : 0) || ''; };
-  [gFrame, gVoice].forEach(g => g.el.addEventListener('change', () => { vCount(); render(); }));
-  $('resetView').addEventListener('click', () => { endPick(false); gFrame.reset(); gVoice.reset(); view.reset(); vCount(); render(); closeGroups(); setOpen(vBtn, vPanel, false); });
-  view.el.addEventListener('change', () => {    vCount();
-    render();
+    if (!vPanel.hasAttribute('hidden')) { closeGroups(); closeView(); return; }
+    if (!fPanel.hasAttribute('hidden')) fBtn.click();
+    closeGroups();
+    setOpen(vBtn, vPanel, true);
+    vBefore = vSnap();
   });
+  fBtn.addEventListener('click', () => { if (!fPanel.hasAttribute('hidden')) closeView(); });
+  $('acceptView').addEventListener('click', () => { closeGroups(); closeView(); });
+  [gFrame, gVoice].forEach(g => g.el.addEventListener('change', vChanged));
+  view.el.addEventListener('change', vChanged);
+  $('resetView').addEventListener('click', () => {
+    if (vSnap() === vBefore) return;
+    const was = JSON.parse(vBefore);
+    vBoxes().forEach((c, i) => c.checked = was[i]);
+    [gFrame, gVoice, view].forEach(g => g.el.dispatchEvent(new Event('change', { bubbles: true })));
+  });
+  $('defaultView').addEventListener('click', () => { endPick(false); gFrame.reset(); gVoice.reset(); view.reset(); vChanged(); });
 }
 
 async function initGamesPage() {
@@ -1077,6 +1128,7 @@ async function initGamesPage() {
     if (!m.download && g.download) m.download = g.download;
     if (!m.icon && g.icon) m.icon = g.icon;
     if (!m.note && g.note) m.note = g.note;
+    if (!m.keys && g.keys) m.keys = g.keys;
   });
   // Порядковый номер запуска внутри стрима: по таймкоду; при равенстве/отсутствии
   // таймкода — по порядку в games.json (там новые сверху, поэтому idx берём в обратную сторону)
@@ -1102,16 +1154,26 @@ async function initGamesPage() {
     active: () => statusCbs().some(c => !c.checked),
     reset: () => statusCbs().forEach(c => { c.checked = true; })
   };
+  const inBox = $('f-in');
+  const inCbs = () => [...inBox.querySelectorAll('.plat-cb')];
+  const gIn = {
+    el: inBox,
+    selected: () => new Set(inCbs().filter(c => c.checked).map(c => c.value)),
+    active: () => inCbs().some(c => c.checked !== c.defaultChecked),
+    reset: () => inCbs().forEach(c => { c.checked = c.defaultChecked; })
+  };
   const statusIcon = { red: 'не пройдено', yellow: 'просто смотрели', green: 'пройдено' };
 
   function applyFilters() {
-    const q = $('f-search').value.trim().toLowerCase();
+    const words = $('f-search').value.trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+    const inOn = gIn.selected();
     const platOn = gPlat.active() ? gPlat.selected() : null, stOn = gStatus.selected();
     const dStart = $('f-date-start').value, dEnd = $('f-date-end').value, sortVal = $('f-sort').value;
     let list = allGames.filter(g => {
       const s = sById[g.streamId];
       if (!s) return false;
-      return (!q || g.name.toLowerCase().includes(q)) &&
+      const hay = [inOn.has('name') ? g.name : '', inOn.has('keys') ? g.keys || '' : '', inOn.has('stream') ? s.title : ''].join(' ').toLowerCase();
+      return words.every(w => hay.includes(w)) &&
         (!platOn || platOn.has(g.platform)) &&
         stOn.has(g.status) &&
         (!dStart || s.date >= dStart) && (!dEnd || s.date <= dEnd);
@@ -1246,7 +1308,12 @@ async function initGamesPage() {
       items.push('<a class="pop-item pop-dl" href="' + dl + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Скачать / страница игры</a>');
     }
     if (!urls.length) { closePop(); return; }
-    if (urls.length === 1 && urls[0] === dl) { closePop(); window.open(urls[0], '_blank', 'noopener,noreferrer'); return; }
+    if (urls.length === 1 && urls[0] === dl) {
+      closePop();
+      if (ownFile(g.download)) { const f = document.createElement('a'); f.href = g.download; f.download = ''; f.click(); }
+      else window.open(g.download, '_blank', 'noopener,noreferrer');
+      return;
+    }
     pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');    pop.dataset.gi = b.dataset.gi;
     decoratePop();
     pop.hidden = false;
@@ -1274,7 +1341,7 @@ async function initGamesPage() {
     e.stopPropagation();
     const r = el.getBoundingClientRect();
     const hasPt = e.clientX || e.clientY;    openPop(title, [chipRow(ls)], hasPt ? e.clientX : r.left, hasPt ? e.clientY : r.bottom);
-  }, true);  setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus]);  if (window.TP && tpHost) {
+  }, true);  setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus, gIn]);  if (window.TP && tpHost) {
     const root = document.documentElement;
     const box = tpHost.parentElement;
     const side = document.createElement('div');

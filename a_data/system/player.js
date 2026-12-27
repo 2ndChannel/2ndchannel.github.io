@@ -197,6 +197,9 @@ ytReady = true;
 sharpen();
 e.target.playVideo();
 if (ytWant) { var w = ytWant; ytWant = null; yt(w); }
+},
+onStateChange: function (e) {
+if (e.data === 0 && cur && cur.k === 'yt') e.target.cueVideoById(cur.id);
 }
 }
 });
@@ -222,6 +225,7 @@ twp.addEventListener(Twitch.Player.READY, function () {
 twReady = true;
 if (twWant) { var w = twWant; twWant = null; tw(w); }
 });
+twp.addEventListener(Twitch.Player.ENDED, function () { twp.pause(); });
 }
 function loadVk() {
 if (window.VK && VK.VideoPlayer) return Promise.resolve();
@@ -298,6 +302,9 @@ if (late) return;
 late = true;
 apply();
 setTimeout(function () { watch = true; }, 1500);
+});
+vkp.on('ended', function () {
+if (cur === mine) f.src = vkSrc(mine).replace('&autoplay=1', '&autoplay=0').replace(/&t=[^&]*/, '');
 });
 vkp.on('volumechange', note);
 vkp.on('timeupdate', note);

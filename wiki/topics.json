@@ -4,7 +4,7 @@
     "title": "Парк юрского периода",
     "tab": "Jurassic Park",
     "group": "Игры",
-    "updated": "2026-12-25",
+    "updated": "2026-12-28",
     "summary": "NES и Gameboy-версии + картриджи",
     "streams": [
       {
@@ -86,7 +86,7 @@
         "items": [
           {
             "name": "Jurassic Park",
-            "url": "https://2ndchannel.github.io/a_data/downloads/games/nes/Jurassic%20Park.nes",
+            "url": "https://obsidianhr4-coder.github.io/sitevlt/files/games/nes/Jurassic%20Park.nes",
             "note": "NES",
             "auto": true
           }

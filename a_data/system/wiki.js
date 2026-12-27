@@ -517,23 +517,36 @@ return '<div class="page-card top-card wk-tools"><div class="search-row"><input 
 '<div class="filter-group"><label>Перейти к дате</label><input type="hidden" class="wk-date" data-datepicker></div>' +
 '<div class="filter-group sort-group"><label>Сортировать по дате</label><button type="button" class="wk-by">' + byLabel() + '</button></div>' +
 '<div class="filter-group sort-group"><label>Сортировка</label><button type="button" class="wk-dir">' + (pf.asc ? '▲ Сначала старые' : '▼ Сначала новые') + '</button></div>' +
-'<div class="panel-actions"><button type="button" class="accept-btn wk-ok">Принять</button><button type="button" class="wk-reset">Сброс</button></div></div></div>';
+'<div class="panel-actions"><button type="button" class="accept-btn wk-ok">Принять</button><button type="button" class="wk-reset">Сброс</button><button type="button" class="wk-def">По умолчанию</button></div></div></div>';
+};
+let pubBefore = null;
+const pubState = () => pf.by + '|' + pf.asc;
+const paintLabels = () => {
+page.querySelector('.wk-by').textContent = byLabel();
+page.querySelector('.wk-dir').textContent = pf.asc ? '▲ Сначала старые' : '▼ Сначала новые';
 };
 const paintPubs = () => {
 page.querySelector('.wk-pubs').innerHTML = pubList(current());
-page.querySelector('.wk-by').textContent = byLabel();
 paintRange();
-page.querySelector('.wk-dir').textContent = pf.asc ? '▲ Сначала старые' : '▼ Сначала новые';
-
+paintLabels();
+};
+const closePubs = () => {
+const panel = page.querySelector('#filters');
+if (!panel || panel.hidden) return;
+panel.hidden = true;
+page.querySelector('#toggleFilters').setAttribute('aria-expanded', 'false');
+if (window.DatePicker) DatePicker.close();
+if (pubState() !== pubBefore) paintPubs();
 };
 page.addEventListener('input', e => {
-if (e.target.classList.contains('wk-q')) { pf.q = e.target.value; paintPubs(); }
+if (e.target.classList.contains('wk-q')) { pf.q = e.target.value; closePubs(); paintPubs(); }
 });
 page.addEventListener('change', e => {
 if (!e.target.classList.contains('wk-date') || !e.target.value) return;
 const m = /(\d{4})-(\d\d)-(\d\d)/.exec(e.target.value) || /(\d\d)\.(\d\d)\.(\d{4})/.exec(e.target.value);
 if (!m) return;
 const iso = m[1].length === 4 ? m[1] + '-' + m[2] + '-' + m[3] : m[3] + '-' + m[2] + '-' + m[1];
+paintPubs();
 const cards = [...page.querySelectorAll('a.wk-pub')];
 const hit = cards.find(c => pf.asc ? c.dataset.d >= iso : c.dataset.d <= iso) || cards[cards.length - 1];
 if (!hit) return;
@@ -541,16 +554,17 @@ hit.parentElement.previousElementSibling.scrollIntoView({ block: 'start', behavi
 hit.focus({ preventScroll: true });
 });
 page.addEventListener('click', e => {
-const b = e.target.closest && e.target.closest('#toggleFilters, .wk-ok, .wk-by, .wk-dir, .wk-reset');
+const b = e.target.closest && e.target.closest('#toggleFilters, .wk-ok, .wk-by, .wk-dir, .wk-reset, .wk-def');
 if (!b) return;
-if (b.classList.contains('wk-by')) { pf.by = pf.by === 'created' ? 'updated' : 'created'; paintPubs(); return; }
-if (b.classList.contains('wk-dir')) { pf.asc = !pf.asc; paintPubs(); return; }
-if (b.classList.contains('wk-reset')) { pf.asc = false; pf.by = 'updated'; paintPubs(); return; }
+if (b.classList.contains('wk-by')) { pf.by = pf.by === 'created' ? 'updated' : 'created'; paintLabels(); return; }
+if (b.classList.contains('wk-dir')) { pf.asc = !pf.asc; paintLabels(); return; }
+if (b.classList.contains('wk-def')) { pf.asc = false; pf.by = 'updated'; paintLabels(); return; }
+if (b.classList.contains('wk-reset')) { const [by, asc] = pubBefore.split('|'); pf.by = by; pf.asc = asc === 'true'; paintLabels(); return; }
 const panel = page.querySelector('#filters');
-const open = panel.hidden;
-panel.hidden = !open;
-page.querySelector('#toggleFilters').setAttribute('aria-expanded', String(open));
-if (!open && window.DatePicker) DatePicker.close();
+if (!panel.hidden) { closePubs(); return; }
+pubBefore = pubState();
+panel.hidden = false;
+page.querySelector('#toggleFilters').setAttribute('aria-expanded', 'true');
 });
 
 const view = list => {
