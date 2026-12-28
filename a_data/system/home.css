@@ -223,8 +223,10 @@ html[data-mode="tablet"] .intro-card .donate-grid { grid-template-columns: repea
 #pane-about .intro-item a[href="games/"] { color: #d8a400; }
 #pane-about .intro-item a[href="wiki/"] { color: #2341b6; }
 .news-timer { display: inline-block; margin-left: 6px; padding: 1px 8px; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; color: #1a1300; background: #d8a400; border-radius: 6px; }
-.news-timer.live { color: #fff; background: #ff2b42; }
+
 .news-timer[hidden] { display: none; }
+.news-live { padding: 0 6px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; background: #ff2b42; border-radius: 8px; }
+.news-live[hidden] { display: none; }
 .news-meta:empty { display: none; }
 .side-pane { overflow-y: auto; padding-right: 6px; }
 :where(html:not([data-mode="pc"])) .side-card:not(.folded) { display: flex; flex-direction: column; height: calc(100vh - var(--side-top, 108px) - 8px); height: calc(100svh - var(--side-top, 108px) - 8px); min-height: 260px; }

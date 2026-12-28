@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>setTimeout(function () { if (window.pageModeReady || document.body) return; var d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;background:#040405;border-bottom:3px solid #d4af37;color:#d4af37;font:italic 13px/1.4 Arial,sans-serif'); d.innerHTML = '<span style="display:inline-block">⏳ Загрузка страницы…</span> <span style="display:inline-block">Похоже, она долго открывается.</span> <span style="display:inline-block">Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.</span>'; document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000);</script>
+<script>(function () { var d, bad; function text() { return bad ? '<span style="display:inline-block">⚠️ Часть страницы не загрузилась.</span> <span style="display:inline-block">Обновите её и проверьте соединение или смените сеть.</span>' : '<span style="display:inline-block">⏳ Загрузка страницы…</span> <span style="display:inline-block">Похоже, она долго открывается.</span> <span style="display:inline-block">Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.</span>'; } window.addEventListener('error', function (e) { var t = e.target; if (window.pageModeReady || !(t.tagName === 'SCRIPT' || t.rel === 'stylesheet')) return; bad = true; if (d) d.innerHTML = text(); }, true); setTimeout(function () { if (window.pageModeReady || document.body) return; d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;background:#040405;border-bottom:3px solid #2341b6;color:color-mix(in srgb,#2341b6 55%,#fff);font:italic 13px/1.4 Arial,sans-serif'); d.innerHTML = text(); document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000); })();</script>
 <script src="../a_data/system/mode.js"></script>
 <link rel="stylesheet" href="../a_data/system/style.css">
 <link rel="stylesheet" href="../a_data/system/nav.css">
 <link rel="stylesheet" href="../a_data/system/scrollbar.css">
 <link rel="stylesheet" href="../a_data/system/topics.css">
 <link rel="stylesheet" href="../a_data/system/games.css">
+<link rel="stylesheet" href="../a_data/system/sticky.css">
 <link rel="stylesheet" href="../a_data/system/stream-card.css">
 <link rel="stylesheet" href="../a_data/system/filters.css">
 <link rel="stylesheet" href="../a_data/system/wiki-page.css">

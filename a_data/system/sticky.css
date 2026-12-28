@@ -1,0 +1,14 @@
+.sticky-anchor { height: 0; }
+.top-card.stuck { position: fixed; top: var(--nav-h, 66px); left: 50%; transform: translateX(-50%); width: min(var(--page-w), calc(100% - 30px)); margin: 0; padding: 4px 10px; z-index: 900; border-radius: 0 0 12px 12px; }
+.top-card.stuck .head-row { display: none; }
+@keyframes stuck-in { from { transform: translate(-50%, calc(-100% - 4px)); } to { transform: translate(-50%, 0); } }
+@keyframes stuck-out { from { transform: translate(-50%, 0); } to { transform: translate(-50%, calc(-100% - 4px)); } }
+.top-card.stuck { animation: stuck-in .24s steps(16, end); }
+.top-card.stuck.unstick { animation: stuck-out .24s steps(16, end) forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .top-card.stuck, .top-card.stuck.unstick { animation: none; } }
+.top-card.stuck .search-row { margin-top: 0; }
+.top-card.stuck .search-row input[type="search"] { padding: 3px 8px; }
+.top-card.stuck #toggleFilters { padding: 3px 9px; }
+.top-card.stuck { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.top-card.stuck::before { content: ""; position: absolute; z-index: -1; top: -3px; bottom: -3px; left: 50%; width: 100vw; transform: translateX(-50%); background: rgb(4, 4, 5); border-bottom: 3px solid var(--page-color, #888888); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.top-card.stuck .filters-panel { position: absolute; left: 0; right: 0; top: 100%; margin-top: 3px; padding: 8px 10px 10px; background: rgba(4,4,5,0.97); border: 3px solid var(--page-color, #888888); border-top: none; border-radius: 0; max-height: calc(100vh - var(--nav-h, 66px) - 56px); overflow-y: auto; box-shadow: 0 10px 22px -15px rgba(0,0,0,0.6); }

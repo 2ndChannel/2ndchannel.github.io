@@ -72,8 +72,7 @@
     if (address && own(address) && failedFiles.indexOf(el) < 0) failedFiles.push(el);
   }, true);  var leaving = false;
   var style = document.createElement('style');
-  style.textContent =
-    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:9998;box-sizing:border-box;min-height:21px;padding:2px 8px;text-align:center;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:#d4af37;font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none;transition:top .25s ease}' +
+  style.textContent =    '#page-loading{position:fixed;left:0;right:0;top:60px;z-index:9998;box-sizing:border-box;min-height:21px;padding:2px 8px;text-align:center;background:rgb(4,4,5);border-bottom:3px solid var(--page-color,var(--page-loading-color));color:color-mix(in srgb,var(--page-color,var(--page-loading-color)) 55%,#fff);font:italic 11px/1.3 "IBM Plex Sans",Arial,sans-serif;pointer-events:none;transition:top .25s ease}' +
     '#page-loading span{display:inline-block;margin:0 .2em}' +
     'html[data-mode="phone"] #page-loading{top:42px}' +
     'html body{margin-top:var(--plq,0px);transition:margin-top .25s ease,padding-top .25s ease}' +
@@ -167,15 +166,13 @@
       if (!since) since = firstDone ? now : 0.001;
       time = now - since;
     } else {
-      since = 0;
-    }    var lists = { games: 'список игр', streams: 'список стримов', wiki: 'публикации' };
-    var opening = loading && !firstDone && section && lists[section[1]];
-    if (loading && time < 5000 && !failed && !opening) return hide();
-    if (loading && time >= 5000) unblock();    var parts = loading && time >= 5000
-      ? ['⏳ Загрузка страницы…', 'Похоже, она долго открывается.', 'Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.']
-      : failed
+      since = 0;    }    var page = section ? section[1] : (/^\/(index\.html)?$/.test(location.pathname) ? 'home' : '');
+    var texts = { home: 'Загружается главная страница…', tnu4: 'Загружается страница TNU4…', games: 'Загружается список игр…', streams: 'Загружается список стримов…', wiki: 'Загружаются публикации…' };
+    var opening = loading && !firstDone && texts[page];
+    if (loading && time < 5000 && !failed && !opening) return hide();    if (loading && time >= 5000) unblock();    var parts = failed
       ? ['⚠️ Часть страницы не загрузилась.', 'Обновите её и проверьте соединение или смените сеть.']
-      : ['⏳ Загружается ' + opening + '…'];
+      : time >= 5000
+      ? ['⏳ Загрузка страницы…', 'Похоже, она долго открывается.', 'Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.']      : ['⏳ ' + opening];
     var html = parts.map(function (part) { return '<span>' + part + '</span>'; }).join(' ');
     if (strip.innerHTML !== html) strip.innerHTML = html;
     var nav = document.getElementById('nav-inner');

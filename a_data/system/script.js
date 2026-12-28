@@ -31,8 +31,18 @@ function loadLive(relPath) {
 const at = v => new Date(v + '+04:00');
 let cached;
 try { const raw = localStorage.getItem('liveStrip'); if (raw) cached = JSON.parse(raw); } catch (e) {}
+const alive = n => {
+if (!n) return null;
+const end = n.until ? at(n.until) : n.liveHours ? new Date(at(n.event).getTime() + n.liveHours * 36e5) : null;
+return end && end <= Date.now() ? null : n;
+};
+if (cached) cached = alive(cached);
 const fresh = fetch(relPath + 'a_data/news/news.json', { cache: 'no-cache' }).then(r => r.json()).then(news => {
-const item = news.filter(n => n.stream && n.event && (!n.date || at(n.date) <= Date.now())).sort((x, y) => at(y.event) - at(x.event))[0] || null;
+const pub = news.filter(n => n.stream && n.event && (!n.date || at(n.date) <= Date.now())).sort((x, y) => at(y.event) - at(x.event) || at(y.date || y.event) - at(x.date || x.event));
+const now = Date.now();
+const onAir = n => alive(n) && !n.stream.ended && !n.stream.off && at(n.event) <= now && now < at(n.event).getTime() + (n.stream.hours || 4) * 36e5;
+const top = pub.find(onAir) || pub.filter(n => at(n.event) > now && !n.stream.off && alive(n)).pop();
+const item = top && pub.filter(n => n.event === top.event).find(alive) || null;
 try { localStorage.setItem('liveStrip', JSON.stringify(item)); } catch (e) {}
 return item;
 }).catch(() => cached || null);
@@ -42,7 +52,7 @@ return { first, fresh };
 let liveTimer = 0;
 let liveSize;
 function showLive(navCont, item) {
-const channels = { youtube: ['YouTube', 'https://www.youtube.com/@2ndChannelGO'], vk: ['VK Live', 'https://live.vkvideo.ru/2ndchannel'], twitch: ['Twitch', 'https://www.twitch.tv/2ndchannelgo'] };
+const channels = { youtube: ['YouTube', 'https://www.youtube.com/@2ndChannel-Pirate'], vk: ['VK Live', 'https://live.vkvideo.ru/2ndchannel'], twitch: ['Twitch', 'https://www.twitch.tv/2ndchannelgo'] };
 const at = v => new Date(v + '+04:00');
 clearInterval(liveTimer);
 if (liveSize) liveSize.disconnect();
@@ -52,6 +62,8 @@ const prev = navCont.querySelector('.live-strip');
 if (prev) prev.remove();
 if (!item || item.stream.off) return;
 const s = item.stream;
+const over = () => s.ended || Date.now() >= at(item.event).getTime() + (s.hours || 4) * 36e5;
+if (over()) return;
 const host = navCont.querySelector('.nav');
 if (!host) return;
 const make = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; if (text) el.textContent = text; return el; };
@@ -115,25 +127,37 @@ if (dev) {
 liveSize = new ResizeObserver(() => {
 const h = dev.offsetHeight;
 strip.style.top = 'calc(100% + ' + (3 + h) + 'px)';
-document.documentElement.style.setProperty('--sp', (34 + h) + 'px');
-document.documentElement.style.setProperty('--spp', (31 + h) + 'px');
+document.documentElement.style.setProperty('--sp', (28 + h) + 'px');
+document.documentElement.style.setProperty('--spp', (25 + h) + 'px');
 });
 liveSize.observe(dev);
 }
 const two = n => String(n).padStart(2, '0');
 const start = at(item.event);
 const tick = () => {
+if (over()) {
+clearInterval(liveTimer);
+if (liveSize) liveSize.disconnect();
+strip.remove();
+document.documentElement.style.removeProperty('--sp');
+document.documentElement.style.removeProperty('--spp');
+return;
+}
 const left = Math.ceil((start - Date.now()) / 1000);
 const time = two(start.getHours()) + ':' + two(start.getMinutes());
 let text;
 if (left > 0) {
 const d = Math.floor(left / 86400);
 text = 'Стрим через ' + (d ? d + ' д ' : '') + two(Math.floor(left / 3600) % 24) + ':' + two(Math.floor(left / 60) % 60) + ':' + two(left % 60);
-} else if (s.ended) text = 'Эфир окончен';
-else if (left > -43200) text = 'Начался в ' + time;
-else text = 'Стрим от ' + two(start.getDate()) + '.' + two(start.getMonth() + 1);
+} else {
+let to = 0;
+const list = s.labels || [];
+const cur = list.find(p => -left < (to += p.h) * 3600) || list[list.length - 1];
+text = ((cur && cur.text) || 'Стрим начался в {time}').split('{time}').join(time);
+}
 label.textContent = text;
-dot.classList.toggle('on', left <= 0 && !s.ended && left > -(s.hours || 4) * 3600);
+dot.classList.toggle('on', left <= 0);
+dot.classList.toggle('soon', left > 0);
 };
 tick();
 liveTimer = setInterval(tick, 1000);
@@ -1288,7 +1312,7 @@ async function initGamesPage() {
     pop.style.left = left + 'px';
     pop.style.top = Math.max(8, top) + 'px';
   };  let decoratePop = () => {};
-  const closePop = () => { pop.hidden = true; pop.dataset.gi = ''; };
+  const closePop = () => { pop.hidden = true; pop.dataset.gi = ''; pop.dataset.a = ''; };
   gamesContainer.addEventListener('click', e => {
     const b = e.target.closest('.badge');
     if (!b || e.target.closest('.game-links')) return;
@@ -1315,6 +1339,7 @@ async function initGamesPage() {
       return;
     }
     pop.innerHTML = '<div class="pop-title">' + escHtml(g.name) + '</div>' + items.join('');    pop.dataset.gi = b.dataset.gi;
+    pop.dataset.a = '';
     decoratePop();
     pop.hidden = false;
     const r = pop.getBoundingClientRect();
@@ -1338,9 +1363,11 @@ async function initGamesPage() {
     const title = at ? at.game.name : '', ls = at ? momentLinks(at) : [];
     if (!ls.length) return;
     e.preventDefault();
-    e.stopPropagation();
+    e.stopPropagation();    const own = el.closest('.badge');
+    if (!pop.hidden && (pop.dataset.a === el.dataset.a || (own && pop.dataset.gi === own.dataset.gi))) { closePop(); return; }
     const r = el.getBoundingClientRect();
     const hasPt = e.clientX || e.clientY;    openPop(title, [chipRow(ls)], hasPt ? e.clientX : r.left, hasPt ? e.clientY : r.bottom);
+    pop.dataset.a = el.dataset.a;
   }, true);  setupFilters(applyFilters, { 'f-date-start': '', 'f-date-end': '', 'f-sort': 'date-desc' }, [gPlat, gStatus, gIn]);  if (window.TP && tpHost) {
     const root = document.documentElement;
     const box = tpHost.parentElement;
@@ -1637,8 +1664,7 @@ const next = () => {
       const badgeEl = e.target.closest('.badge');      let a = null;
       if (link) a = link.dataset.a ? attByIdx.get(+link.dataset.a) : null;
       else if (badgeEl) a = allGames[+badgeEl.dataset.gi].attempts.find(x => pick(x));
-      if (!a) return;      const from = e.target.closest('.game-card');      if (!TP.enabled() || !now || now.sid !== a.sid) { asked = { game: a.game, card: from }; return; }
-      if (open(a, from)) { e.preventDefault(); e.stopPropagation(); closePop(); }
+      if (!a) return;      const from = e.target.closest('.game-card');      if (!TP.enabled() || !now || now.sid !== a.sid) { asked = { game: a.game, card: from }; return; }      if (open(a, from)) { e.preventDefault(); e.stopPropagation(); closePop(); }
     }, true);
     document.addEventListener('click', e => {
       const chipEl = e.target.closest ? e.target.closest('.game-pop a.pop-chip') : null;

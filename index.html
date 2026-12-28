@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>setTimeout(function () { if (window.pageModeReady || document.body) return; var d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;background:#040405;border-bottom:3px solid #d4af37;color:#d4af37;font:italic 13px/1.4 Arial,sans-serif'); d.innerHTML = '<span style="display:inline-block">⏳ Загрузка страницы…</span> <span style="display:inline-block">Похоже, она долго открывается.</span> <span style="display:inline-block">Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.</span>'; document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000);</script>
+<script>(function () { var d, bad; function text() { return bad ? '<span style="display:inline-block">⚠️ Часть страницы не загрузилась.</span> <span style="display:inline-block">Обновите её и проверьте соединение или смените сеть.</span>' : '<span style="display:inline-block">⏳ Загрузка страницы…</span> <span style="display:inline-block">Похоже, она долго открывается.</span> <span style="display:inline-block">Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.</span>'; } window.addEventListener('error', function (e) { var t = e.target; if (window.pageModeReady || !(t.tagName === 'SCRIPT' || t.rel === 'stylesheet')) return; bad = true; if (d) d.innerHTML = text(); }, true); setTimeout(function () { if (window.pageModeReady || document.body) return; d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;background:#040405;border-bottom:3px solid #319b0f;color:color-mix(in srgb,#319b0f 55%,#fff);font:italic 13px/1.4 Arial,sans-serif'); d.innerHTML = text(); document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000); })();</script>
 <script src="a_data/system/mode.js"></script>
 <link rel="stylesheet" href="a_data/system/style.css">
 <link rel="stylesheet" href="a_data/system/nav.css">
@@ -560,15 +560,16 @@ const ev = parseTime(n.event);
 const until = parseTime(n.until) || (ev ? new Date(ev.getTime() + (n.liveHours || LIVE_HOURS) * 36e5) : null);
 if (pub && pub > now) return;
 if (until && until < now) return;
-live.push({ n: n, pub: pub, ev: ev });
+const root = n.afterOf && items.find(p => p.id === n.afterOf);
+live.push({ n: n, pub: root ? parseTime(root.date) : pub, ev: ev, root: root });
 });
 live.sort((a, b) => (b.n.pinned ? 1 : 0) - (a.n.pinned ? 1 : 0) || (b.pub ? b.pub.getTime() : 0) - (a.pub ? a.pub.getTime() : 0));
 if (!live.length) return;
 const SEEN_KEY = "newsSeen";
-const newsKey = n => (n.id || "") + "|" + (n.date || "");
+const newsKey = n => n.afterOf || (n.event ? n.id || "" : (n.id || "") + "|" + (n.date || ""));
 let seen = [];
 try { const v = JSON.parse(localStorage.getItem(SEEN_KEY)); if (Array.isArray(v)) seen = v; } catch (e) {}
-list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
+list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + (x.n.stream && x.ev ? '<span class="news-live" data-i="' + i + '" hidden>Стрим</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
 if (window.IntersectionObserver) {
 const waits = new Map();
 const markSeen = el => {
@@ -584,21 +585,32 @@ if (en.intersectionRatio >= 0.6) waits.set(en.target, setTimeout(markSeen, 2000,
 }), { threshold: [0, 0.6] });
 list.querySelectorAll(".news-new").forEach(b => watcher.observe(b.closest(".news-item").querySelector(".news-text")));
 }
+const airHours = s => s.hours || 4;
+const endOf = x => {
+const main = x.root || x.n;
+const phases = main.phases || [];
+const hours = x.n.stream ? airHours(x.n.stream) : phases.reduce((sum, p) => sum + p.h, 0);
+return hours ? x.ev.getTime() + hours * 36e5 : Infinity;
+};
 const timers = [];
 live.forEach((x, i) => {
-if (x.ev) timers.push({ ev: x.ev.getTime(), started: x.n.startedText || "", el: list.querySelector('.news-timer[data-i="' + i + '"]') });
+if (x.ev) timers.push({ ev: x.ev.getTime(), end: endOf(x), over: x.n.afterOf && !x.n.phase ? "" : x.n.stream ? "Стрим окончен" : "Событие прошло", el: list.querySelector('.news-timer[data-i="' + i + '"]') });
 });
 const tick = () => {
 const t0 = Date.now();
+list.querySelectorAll(".news-live").forEach(b => {
+const x = live[b.dataset.i];
+const s = x.n.stream;
+b.hidden = !!s.ended || t0 < x.ev.getTime() || t0 >= x.ev.getTime() + airHours(s) * 36e5;
+});
 timers.forEach(t => {
 const left = Math.floor((t.ev - t0) / 1000);
 if (left > 0) {
 t.el.textContent = "До начала: " + fmtLeft(left);
 t.el.hidden = false;
-} else if (t.started) {
-t.el.textContent = t.started;
-t.el.classList.add("live");
-t.el.hidden = false;
+} else if (t0 >= t.end) {
+t.el.textContent = t.over;
+t.el.hidden = !t.over;
 } else t.el.hidden = true;
 });
 };
