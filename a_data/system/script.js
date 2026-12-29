@@ -867,6 +867,7 @@ function setupStreamPreview(box, all, opt) {
     card.style.top = top + 'px';
   };
   const show = anchor => {    const s = byId.get(anchor.dataset.sid);
+    if (s && opt.isOpen && opt.isOpen(s.id)) return;
     if (s) { [...card.classList].filter(c => c === 'mc' || c.startsWith('mc-')).forEach(c => card.classList.remove(c)); if (opt.tint !== false) card.classList.add('mc', 'mc-' + s.date.slice(5, 7)); }    if (!s) return;
     if (lastPtr === 'mouse' && document.querySelector('.game-pop:not([hidden])')) return;
     const cover = streamCover(s);
@@ -876,7 +877,7 @@ function setupStreamPreview(box, all, opt) {
     const plats = streamLinks(s).map(l => l.name); if (s.channel && !plats.includes(s.channel)) plats.unshift(s.channel); if (plats.length && streamLinks(s).length < 2) info.push(escHtml(plats.join(' + ')));    info.push(fmtDate(s.date));
     const infoBase = info.slice(); const durInfo = d => d ? ['⏱ ' + escHtml(d)] : []; info.push(...durInfo((streamLinks(s)[0] || {}).duration));
     const names = list => list.map(personLabel).join(', ');
-    const links = streamLinks(s); card.href = links[0] ? links[0].url : '#';
+    const links = (opt.links || streamLinks)(s); card.href = links[0] ? links[0].url : '#';
     const tabsHtml = links.length > 1 ? '<div class="sp-tabs">' + links.map((l, i) => '<span class="sp-tab sp-tab-' + l.k + (l.name === 'VK Live' ? ' sp-tab-vklive' : '') + (i ? '' : ' on') + '" data-i="' + i + '" title="Показать: ' + escHtml(l.name) + '"><img class="sp-ico" src="' + (l.name === 'VK Live' ? VK_LOGO : '/home/' + ({ yt: 'youtube', tw: 'twitch' }[l.k] || 'vk') + '.png') + '" alt="">' + escHtml(l.name) + '</span>').join('') + '</div>' : '';
     card.innerHTML = tabsHtml + '<div class="sp-thumb' + (/^\/home\//.test(cover) ? ' sp-logo' : '') + '"' + (cover ? '' : ' style="display:none"') + '><img src="' + escHtml(cover) + '" alt="" draggable="false">' +
       (links[0] && links[0].duration ? '<span class="sp-dur">' + escHtml(links[0].duration) + '</span>' : '') + '</div>' +
@@ -893,9 +894,16 @@ function setupStreamPreview(box, all, opt) {
       card.querySelectorAll('.sp-tab').forEach(t => t.classList.toggle('on', +t.dataset.i === i));
       const html = '<div class="sp-thumb' + (/^\/home\//.test(l.cover) ? ' sp-logo' : '') + '"' + (l.cover ? '' : ' style="display:none"') + '><img src="' + escHtml(l.cover) + '" alt="" draggable="false">' + (l.duration ? '<span class="sp-dur">' + escHtml(l.duration) + '</span>' : '') + '</div>';
       const th = card.querySelector('.sp-thumb');
-      if (th) th.outerHTML = html; else card.querySelector('.sp-tabs').insertAdjacentHTML('afterend', html);
-      bindImg();
-    };    place(anchor, mx);    current = anchor.dataset.sid;
+      if (th) th.outerHTML = html; else card.querySelector('.sp-tabs').insertAdjacentHTML('afterend', html);      bindImg();
+    };
+    card._mark = () => card.querySelectorAll('.sp-tab').forEach(t => t.classList.toggle('dim', !!opt.sw && TP.enabled() && !opt.canPlay(links[+t.dataset.i])));
+    if (opt.sw) {
+      card.appendChild(opt.sw);
+      card._mark();
+      const first = links.findIndex(opt.canPlay);
+      if (TP.enabled() && first > 0 && !opt.canPlay(links[0])) card._select(first);
+    }
+    place(anchor, mx);    current = anchor.dataset.sid;
     shownY = window.scrollY || 0;
     card.classList.add('show');
   };  box.addEventListener('mousemove', e => { mx = e.clientX; }); box.addEventListener('mouseover', e => { mx = e.clientX;    if (!canHover || lastPtr !== 'mouse') return;
@@ -923,7 +931,7 @@ function setupStreamPreview(box, all, opt) {
     const t = e.target;
     if (card.contains(t) || (t.closest && t.closest(rowSel) && !t.closest('.person'))) return;
     hide();
-  }, { passive: true });  box.addEventListener('click', () => { if (lastPtr === 'mouse') hide(); }, true);
+  }, { passive: true });  box.addEventListener('click', () => { if (lastPtr === 'mouse') hide(); }, true);  if (opt.sw) opt.sw.addEventListener('click', () => card._mark && card._mark());
   card.addEventListener('mouseenter', () => clearTimeout(hideT));
   card.addEventListener('mouseleave', () => { if (lastPtr === 'mouse') hideT = setTimeout(hide, 150); });  window.addEventListener('scroll', () => {
     if (lastPtr !== 'mouse' && card.classList.contains('show') && Math.abs((window.scrollY || 0) - shownY) < 24) return;
@@ -934,7 +942,9 @@ function setupStreamPreview(box, all, opt) {
     const a = e.target.closest ? e.target.closest(linkSel) : null;
     if (!a || !box.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     const s = byId.get(a.dataset.sid);
-    if (!s) return;    if (lastPtr === 'mouse') return;
+    if (!s) return;
+    if (opt.play && opt.play(s.id)) { e.stopPropagation(); e.preventDefault(); hide(); return; }
+    if (lastPtr === 'mouse') return;
     const shownHere = card.classList.contains('show') && current === a.dataset.sid;
     e.stopPropagation();
     e.preventDefault();
@@ -962,6 +972,10 @@ function setupStreamPreview(box, all, opt) {
     e.preventDefault();
     e.stopPropagation();
   });
+  card.addEventListener('click', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || !opt.play || !current) return;    if (opt.play(current, card.href)) { e.preventDefault(); hide(); }
+    else if (card.querySelector('.sp-tab.on.dim') && card.querySelector('.sp-tab:not(.dim)')) e.preventDefault();
+  });
   return { hide };
 }
 
@@ -985,7 +999,8 @@ async function initStreamsPage() {
     active: () => Object.keys(vDef).some(k => vc[k].checked !== vDef[k]),
     reset: () => Object.keys(vDef).forEach(k => { vc[k].checked = vDef[k]; })
   };
-  setupStreamPreview(box, all, { view: view.state, topics: topics });
+  const sp = window.StreamsPlayer ? StreamsPlayer(box, $('tp-host'), all, topics) : null;
+  setupStreamPreview(box, all, { view: view.state, topics: topics, play: sp && sp.open, isOpen: sp && sp.isOpen, links: sp && sp.links, canPlay: sp && sp.canPlay, sw: sp && sp.sw });
   if (window.CustomSelect) window.CustomSelect.attach($('f-group'));  $('f-group').addEventListener('change', render);
   const pickBar = $('pick-bar');
   let pick = null, applying = false;

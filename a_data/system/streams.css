@@ -212,6 +212,47 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
   .stream-num { position: static; grid-column: 1; grid-row: 2; margin-top: 3px; font-size: 11px; }
   .stream-num::after { content: "·"; margin: 0 6px; }  .stream-side { grid-column: 2 / -1; }
   .stream-extra { grid-column: 3; grid-row: 1; align-self: center; justify-content: flex-end; max-width: 120px; margin: 0 0 0 10px; }
-  .stream-extra .stream-people { justify-content: flex-end; gap: 4px; }
-  .stream-extra .person::after { left: auto; right: 0; }
+  .stream-extra .stream-people { justify-content: flex-end; gap: 4px; }  .stream-extra .person::after { left: auto; right: 0; }
 }
+.container:has(> #tp-host) { position: relative; }
+#tp-host { position: absolute; z-index: 5; }
+#tp-host .tp-box:not(.tp-fs) { width: 100%; max-width: none; margin: 0; }
+#tp-host .tp-bar { display: none; }
+.stream-row.sp-now .sp-open { margin: 6px -12px -5px; border-width: 1px 0 0; border-radius: 0 0 9px 9px; cursor: default; }
+.stream-row.sp-now:hover { background: rgba(4,4,5,0.97); border-color: var(--mc, #c00000); }
+.sp-srcs button.sp-tab { flex: 0 0 auto; color: #bbb; }
+.sp-srcs button.sp-tab.on { color: var(--yc); background: color-mix(in srgb, var(--yc) 18%, transparent); border-color: var(--yc); font-weight: bold; }
+.sp-srcs button.sp-close { margin-left: auto; }
+.sp-tab.dim { opacity: 0.35; filter: grayscale(1); cursor: default; }
+.stream-preview .tp-sw { margin-top: 8px; }
+#to-player { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9998; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--page-color, #c00000); color: #fff; font-size: 16px; cursor: pointer; visibility: hidden; }
+#to-player.show { visibility: visible; }
+#to-player.up { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+.stream-row.sp-now { scroll-margin-top: 90px; border-color: var(--mc, #c00000); }
+.sp-open { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, min(62%, calc((100vh - 220px) * 16 / 9))) minmax(0, 1fr); gap: 12px; padding: 10px; border-radius: 12px; background: #0a0a0c; border: 1px solid var(--mc, #c00000); }
+.sp-slot { aspect-ratio: 16 / 9; align-self: start; border-radius: 12px; background: #000; }
+.sp-info { position: relative; min-width: 0; }
+.sp-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #ccc; padding-right: 4px; }
+.sp-scroll > * { flex: none; }
+.sp-top { display: flex; align-items: center; gap: 10px; }
+.sp-top button { margin-left: auto; }
+.sp-open h3 { margin: 0; font-size: 16px; line-height: 1.25; color: #fff; }
+.sp-open button, .sp-srcs a { padding: 4px 10px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: rgba(255,255,255,0.06); color: #fff; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+.sp-open button:hover, .sp-srcs a:hover { background: rgba(255,255,255,0.16); }
+.sp-srcs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.sp-games { display: flex; flex-direction: column; gap: 4px; }
+.sp-head { font-size: 10px; font-weight: bold; text-transform: uppercase; color: #999; }
+.sp-open .sp-g { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border-left: 3px solid #888; }
+.sp-open .sp-g.st-green { border-left-color: #319b0f; }
+.sp-open .sp-g.st-red { border-left-color: #c00000; }
+.sp-open .sp-g.st-yellow { border-left-color: #d8a400; }
+.sp-g img { width: 24px; height: 24px; object-fit: contain; }
+.sp-g span { flex: 1; min-width: 0; }
+.sp-g small { display: block; color: #999; }
+.sp-game summary { cursor: pointer; padding: 2px 4px; color: #999; }
+.sp-open .sp-mark { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: none; }
+.sp-mark b { color: #ffd23f; }
+:root[data-mode="phone"] .sp-open { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 6px; }
+:root[data-mode="phone"] .sp-info { position: static; }
+:root[data-mode="phone"] .sp-scroll { position: static; }
