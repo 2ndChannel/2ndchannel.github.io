@@ -315,11 +315,7 @@ const linksCard = document.querySelector(".home-card.links");
 const moreLabel = more.querySelector("span");
 const scrollPos = () => window.scrollY || document.documentElement.scrollTop;
 const atEnd = () => window.innerHeight + scrollPos() >= document.documentElement.scrollHeight - 2;
-const navEdge = () => {
-const nav = document.getElementById("nav-inner");
-const el = (nav && nav.querySelector(".dev-strip")) || nav;
-return el ? Math.max(0, el.getBoundingClientRect().bottom) : 0;
-};
+const navEdge = () => Math.max(0, ...Array.from(document.querySelectorAll("#nav-inner, #nav .dev-strip"), el => el.getBoundingClientRect().bottom));
 const moreSeen = () => {
 if (more.offsetParent === null || !more.classList.contains("shown")) return false;
 const r = more.getBoundingClientRect();
@@ -493,6 +489,15 @@ window.addEventListener("orientationchange", syncHeight);
 window.addEventListener("modechange", syncHeight);
 window.addEventListener("load", syncHeight);
 if (window.ResizeObserver) new ResizeObserver(syncHeight).observe(document.body);
+let settleTimer = 0;
+let settle = null;
+const stopSettle = () => {
+clearTimeout(settleTimer);
+if (settle) window.removeEventListener("scroll", settle);
+settle = null;
+};
+const toLinks = behavior => window.scrollTo({ top: scrollPos() + linksCard.getBoundingClientRect().top - navEdge(), behavior: behavior });
+["touchstart", "wheel", "pointerdown", "keydown"].forEach(t => window.addEventListener(t, stopSettle, { passive: true }));
 more.addEventListener("click", () => {
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const behavior = calm ? "auto" : "smooth";
@@ -501,7 +506,16 @@ window.scrollTo({ top: 0, behavior: behavior });
 return;
 }
 if (!linksCard) return;
-linksCard.scrollIntoView({ behavior: behavior, block: "start" });
+stopSettle();
+settle = () => {
+clearTimeout(settleTimer);
+settleTimer = setTimeout(() => {
+stopSettle();
+toLinks(behavior);
+}, 200);
+};
+window.addEventListener("scroll", settle, { passive: true });
+toLinks(behavior);
 });
 syncMore();
 window.addEventListener("scroll", syncMore, { passive: true });
@@ -569,7 +583,17 @@ const SEEN_KEY = "newsSeen";
 const newsKey = n => n.afterOf || (n.event ? n.id || "" : (n.id || "") + "|" + (n.date || ""));
 let seen = [];
 try { const v = JSON.parse(localStorage.getItem(SEEN_KEY)); if (Array.isArray(v)) seen = v; } catch (e) {}
-list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + (x.n.stream && x.ev ? '<span class="news-live" data-i="' + i + '" hidden>Стрим</span>' : "") + '</div><div class="news-text">' + render(x.n.text, x.ev, now) + (x.ev ? ' <span class="news-timer" data-i="' + i + '" hidden></span>' : "") + "</div></article>").join("");
+const PLATS = { youtube: ["YouTube", "https://www.youtube.com/@2ndChannel-Pirate", "youtube"], vk: ["VK Live", "https://live.vkvideo.ru/2ndchannel", "vkvideolive"], twitch: ["Twitch", "https://www.twitch.tv/2ndchannelgo", "twitch"] };
+const plats = (n, only) => {
+const own = n.stream && (Object.keys(PLATS).some(k => k in n.stream) ? n.stream : { youtube: "" });
+const all = n.platforms || own || { youtube: "", vk: "" };
+const src = only ? { [only]: all[only] || "" } : all;
+const html = Object.keys(PLATS).filter(k => k in src).map(k => '<a href="' + escHtml(src[k] || PLATS[k][1]).replace(/"/g, "&quot;") + '" target="_blank" rel="noopener noreferrer" aria-label="' + PLATS[k][0] + '"><img src="/home/' + PLATS[k][2] + '.png" alt="' + PLATS[k][0] + '"></a>').join("");
+return html ? '<span class="news-plats">' + html + "</span>" : "";
+};
+const fill = (html, x, i) => html.replace(/\{(timer|platforms|youtube|vk|twitch)\}/g, (m, k) => k === "timer" ? (x.ev ? '<span class="news-timer" data-i="' + i + '" hidden></span>' : "") : plats(!x.n.stream && x.root && x.root.stream ? x.root : x.n, k === "platforms" ? "" : k));
+const ago = s => s < 3600 ? Math.max(1, Math.round(s / 60)) + " мин" : s < 86400 ? Math.round(s / 3600) + " ч" : Math.round(s / 86400) + " дн";
+list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + (x.n.stream && x.ev ? '<span class="news-live" data-i="' + i + '" hidden>Стрим</span>' : "") + '</div><div class="news-text">' + fill(render(x.n.text, x.ev, now), x, i) + "</div></article>").join("");
 if (window.IntersectionObserver) {
 const waits = new Map();
 const markSeen = el => {
@@ -594,27 +618,26 @@ return hours ? x.ev.getTime() + hours * 36e5 : Infinity;
 };
 const timers = [];
 live.forEach((x, i) => {
-if (x.ev) timers.push({ ev: x.ev.getTime(), end: endOf(x), over: x.n.afterOf && !x.n.phase ? "" : x.n.stream ? "Стрим окончен" : "Событие прошло", el: list.querySelector('.news-timer[data-i="' + i + '"]') });
+if (x.ev) list.querySelectorAll('.news-timer[data-i="' + i + '"]').forEach(el => timers.push({ ev: x.ev.getTime(), end: endOf(x), stream: !!(x.n.stream || x.n.afterOf), done: !!(x.n.stream && x.n.stream.ended), el: el }));
 });
 const tick = () => {
 const t0 = Date.now();
 list.querySelectorAll(".news-live").forEach(b => {
 const x = live[b.dataset.i];
 const s = x.n.stream;
-b.hidden = !!s.ended || t0 < x.ev.getTime() || t0 >= x.ev.getTime() + airHours(s) * 36e5;
+b.hidden = !!s.ended || t0 >= x.ev.getTime() + airHours(s) * 36e5;
+b.classList.toggle("soon", t0 < x.ev.getTime());
 });
 timers.forEach(t => {
 const left = Math.floor((t.ev - t0) / 1000);
-if (left > 0) {
-t.el.textContent = "До начала: " + fmtLeft(left);
+if (left > 0) t.el.textContent = "До начала: " + fmtLeft(left);
+else if (!t.done && t0 < t.end) t.el.textContent = (t.stream ? "Стрим идёт: " : "Идёт: ") + fmtLeft(-left);
+else t.el.textContent = (t.stream ? "Стрим был ≈ " : "Было ≈ ") + ago(-left) + " назад";
+t.el.classList.toggle("live", left <= 0 && !t.done && t0 < t.end);
 t.el.hidden = false;
-} else if (t0 >= t.end) {
-t.el.textContent = t.over;
-t.el.hidden = !t.over;
-} else t.el.hidden = true;
 });
 };
-if (timers.length) {
+if (timers.length || list.querySelector(".news-live")) {
 tick();
 setInterval(tick, 1000);
 }

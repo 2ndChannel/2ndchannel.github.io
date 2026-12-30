@@ -220,8 +220,8 @@ a.stream-title:hover { color: #fff; text-decoration: underline; filter: none; }
 #tp-host .tp-bar { display: none; }
 .stream-row.sp-now .sp-open { margin: 6px -12px -5px; border-width: 1px 0 0; border-radius: 0 0 9px 9px; cursor: default; }
 .stream-row.sp-now:hover { background: rgba(4,4,5,0.97); border-color: var(--mc, #c00000); }
-.sp-srcs button.sp-tab { flex: 0 0 auto; color: #bbb; }
-.sp-srcs button.sp-tab.on { color: var(--yc); background: color-mix(in srgb, var(--yc) 18%, transparent); border-color: var(--yc); font-weight: bold; }
+.sp-srcs button.sp-tab { flex: 0 0 auto; color: var(--yc, #fff); }
+.sp-srcs button.sp-tab.on { background: color-mix(in srgb, var(--yc) 14%, transparent); border-color: color-mix(in srgb, var(--yc) 32%, transparent); }
 .sp-srcs button.sp-close { margin-left: auto; }
 .sp-tab.dim { opacity: 0.35; filter: grayscale(1); cursor: default; }
 .stream-preview .tp-sw { margin-top: 8px; }

@@ -222,10 +222,16 @@ html[data-mode="tablet"] .intro-card .donate-grid { grid-template-columns: repea
 #pane-about .intro-item a[href="streams/"] { color: #c00000; }
 #pane-about .intro-item a[href="games/"] { color: #d8a400; }
 #pane-about .intro-item a[href="wiki/"] { color: #2341b6; }
-.news-timer { display: inline-block; margin-left: 6px; padding: 1px 8px; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; color: #1a1300; background: #d8a400; border-radius: 6px; }
+.news-timer { display: inline-block; padding: 1px 8px; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; color: #000; text-shadow: none; background: var(--color-4, #d8a400); border-radius: 6px; }
 
 .news-timer[hidden] { display: none; }
-.news-live { padding: 0 6px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; background: #ff2b42; border-radius: 8px; }
+.news-timer.live { color: #fff; background: var(--color-3, #c00000); text-shadow: none; }
+.news-plats { display: inline-flex; gap: 4px; vertical-align: middle; }
+.news-text .news-plats a { display: flex; padding: 3px; border-radius: 6px; text-decoration: none; }
+.news-text .news-plats a:hover, .news-text .news-plats a:focus-visible { background: rgba(255, 255, 255, 0.12); }
+.news-plats img { display: block; width: 18px; height: 18px; object-fit: contain; border-radius: 4px; }
+.news-live { padding: 0 6px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #fff; background: var(--color-3, #c00000); border-radius: 8px; }
+.news-live.soon { color: #1a1300; background: #d8a400; }
 .news-live[hidden] { display: none; }
 .news-meta:empty { display: none; }
 .side-pane { overflow-y: auto; padding-right: 6px; }
@@ -648,9 +654,6 @@ border-width: calc(1px / var(--ui-scale, 1));
 html:not([data-mode="pc"]) .triple-layout,
 body:has(#nav-inner.mobile-mode) .triple-layout {
 border: 1px solid rgba(255, 255, 255, 0.18);
-}
-html:not([data-mode="pc"]) .home-card.links {
-scroll-margin-top: 42px;
 }
 .side-more { display: none; }
 html:not([data-mode="pc"]) .side-card:not(.folded) .side-more {

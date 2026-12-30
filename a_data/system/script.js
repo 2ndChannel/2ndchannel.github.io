@@ -77,28 +77,57 @@ const label = make('b', 'live-label');
 const title = s.title || (item.text || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\{\w+\}/g, '');
 const main = make('button', 'live-main');
 main.type = 'button';
-main.append(dot, label, make('span', 'live-title', title));
+const titleBox = make('span', 'live-title');
+const run = make('span', 'live-run');
+const runText = make('span', 'live-text', title);
+run.append(runText);
+titleBox.append(run);
+main.append(dot, label, titleBox);
+if (window.ResizeObserver) {
+const fit = new ResizeObserver(() => {
+const over = runText.offsetWidth - run.clientWidth;
+runText.style.setProperty('--shift', -over + 'px');
+runText.style.animationDuration = Math.max(6, over / 25 + 3) + 's';
+runText.classList.toggle('move', over > 1);
+});
+fit.observe(run);
+fit.observe(runText);
+}
 strip.append(main);
 const id = ((s.youtube || '').match(/(?:youtu\.be\/|v=|\/live\/)([\w-]{11})/) || [])[1];
 const cover = s.cover || (id ? 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' : '');
-const card = link('live-card', url(keys[0]));
-if (cover) { const img = make('img', ''); img.src = cover; img.alt = ''; card.append(img); }
-card.append(make('b', '', title));
-if (s.desc) card.append(make('span', '', s.desc));
+const icons = { youtube: 'youtube', vk: 'vkvideolive', twitch: 'twitch' };
+const card = make('div', 'live-card');
+const plats = make('div', 'live-plats');
+keys.forEach(k => {
+const el = link('live-plat live-' + k, url(k));
+const img = make('img', '');
+img.src = '/home/' + icons[k] + '.png';
+img.alt = '';
+el.append(img, channels[k][0]);
+plats.append(el);
+});
+const body = link('live-body', url(keys[0]));
+if (cover) { const img = make('img', ''); img.src = cover; img.alt = ''; body.append(img); }
+body.append(make('b', '', title));
+if (s.desc) body.append(make('span', '', s.desc));
+card.append(plats, body);
 let hideT = 0;
-let pointer = 'mouse';
 const hide = () => card.classList.remove('show');
+card.addEventListener('click', e => { if (card.classList.contains('titled') && !e.target.closest('.live-plat')) hide(); });
 const show = (anchor, key) => {
 clearTimeout(hideT);
-card.href = url(key);
-card.className = 'live-card live-' + key + ' show';
+if (anchor === main) body.removeAttribute('href');
+else body.href = url(key);
+plats.style.display = anchor === main ? '' : 'none';
+card.className = 'live-card live-' + key + (anchor === main ? ' titled' : '') + ' show';
 const box = strip.getBoundingClientRect();
 const r = anchor.getBoundingClientRect();
-const left = r.left + r.width / 2 - box.left - card.offsetWidth / 2;
+const phone = box.width <= 480 || document.documentElement.dataset.mode === 'phone';
+const left = phone ? (box.width - card.offsetWidth) / 2 : r.left + r.width / 2 - box.left - card.offsetWidth / 2;
 card.style.left = Math.max(6, Math.min(box.width - card.offsetWidth - 6, left)) + 'px';
 };
 const hover = (el, key) => el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(el, key); });
-const icons = { youtube: 'youtube', vk: 'vkvideolive', twitch: 'twitch' };
 keys.forEach(k => {
 const btn = link('live-btn live-' + k, url(k), '');
 const img = make('img', '');
@@ -112,11 +141,9 @@ strip.append(btn);
 const shade = make('div', 'live-shade');
 shade.addEventListener('click', hide);
 strip.append(card, shade);
-strip.addEventListener('pointerdown', e => { pointer = e.pointerType; });
 strip.addEventListener('pointerenter', () => clearTimeout(hideT));
 strip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideT = setTimeout(hide, 200); });
-main.addEventListener('click', e => {
-if (pointer === 'mouse' && e.detail) return;
+main.addEventListener('click', () => {
 if (card.classList.contains('show')) hide();
 else show(main, keys[0]);
 });
