@@ -593,7 +593,7 @@ return html ? '<span class="news-plats">' + html + "</span>" : "";
 };
 const fill = (html, x, i) => html.replace(/\{(timer|platforms|youtube|vk|twitch)\}/g, (m, k) => k === "timer" ? (x.ev ? '<span class="news-timer" data-i="' + i + '" hidden></span>' : "") : plats(!x.n.stream && x.root && x.root.stream ? x.root : x.n, k === "platforms" ? "" : k));
 const ago = s => s < 3600 ? Math.max(1, Math.round(s / 60)) + " мин" : s < 86400 ? Math.round(s / 3600) + " ч" : Math.round(s / 86400) + " дн";
-list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + (x.n.stream && x.ev ? '<span class="news-live" data-i="' + i + '" hidden>Стрим</span>' : "") + '</div><div class="news-text">' + fill(render(x.n.text, x.ev, now), x, i) + "</div></article>").join("");
+list.innerHTML = live.map((x, i) => '<article class="news-item' + (x.n.pinned ? " pinned" : "") + '"><div class="news-meta">' + (x.pub ? '<time datetime="' + x.pub.toISOString() + '">' + cap(dateStr(x.pub, now)) + ", " + timeStr(x.pub) + "</time>" : "") + (x.pub && !(x.n.stream && x.ev) && now - x.pub < 864e5 && !seen.includes(newsKey(x.n)) ? '<span class="news-new">новое</span>' : "") + (x.n.stream && x.ev ? '<span class="news-live" data-i="' + i + '" hidden>Стрим</span>' : "") + '</div><div class="news-text">' + fill(render(x.n.text, x.ev, now), x, i) + "</div></article>").join("");
 if (window.IntersectionObserver) {
 const waits = new Map();
 const markSeen = el => {
