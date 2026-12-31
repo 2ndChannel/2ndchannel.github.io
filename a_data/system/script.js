@@ -336,7 +336,8 @@ link.classList.add('is-yellow');
 }
 const isHome = (currentPath === "" || currentPath.endsWith("index.html")) &&
 (rawHref === "./" || rawHref === "index.html");
-const isCurrent = (currentPath === linkPath && rawHref !== "./") || (rawHref === "tnu4/" && currentPath.indexOf("/tnu4/") !== -1);
+const isCurrent = (currentPath === linkPath && rawHref !== "./") || (rawHref === "tnu4/" && currentPath.indexOf("/tnu4/") !== -1) ||
+(rawHref === "streams/combined.html" && /\/(streams|games)(\/index\.html)?$/.test(currentPath));
 if (isHome || isCurrent) {
 link.classList.add('active');
 foundActive = true;

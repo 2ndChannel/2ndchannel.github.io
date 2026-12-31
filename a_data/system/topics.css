@@ -18,7 +18,7 @@
 .tp-bar { display: none; justify-content: flex-end; padding: 4px 8px; background: #0a0a0c; }
 :root[data-mode="phone"] .tp-bar { display: flex; }
 .tp-b { flex: none; min-width: 42px; height: 38px; padding: 0 8px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: #1c1c21; color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
-.tp-b:hover, .tp-b:focus-visible { background: #2341b6; border-color: #3a5cff; outline: none; }
+.tp-b:hover, .tp-b:focus-visible { background: #d8a400; border-color: #f2c230; outline: none; color: #000; text-shadow: none; }
 .tp-box { position: relative; }
 @media (max-width: 700px) {
 .tp-box:not(.tp-fs) { --tpw: min(100vw, calc(45vh * 16 / 9)); width: var(--tpw); max-width: none; margin: 0 0 10px calc(50% - var(--tpw) / 2); border-radius: 0; border-left: 0; border-right: 0; }
@@ -51,15 +51,15 @@
 .tp-sw-k::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
 .tp-sw.tp-on .tp-sw-k { background: #319b0f; }
 .tp-sw.tp-on .tp-sw-k::after { transform: translateX(16px); }
-a.wiki-tc { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 999px; background: #2341b6; color: #fff; font-weight: 600; font-size: 14px; line-height: 1.6; text-decoration: none; white-space: nowrap; }
+a.wiki-tc { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 999px; background: #d8a400; color: #000; font-weight: 600; font-size: 14px; line-height: 1.6; text-decoration: none; white-space: nowrap; }
 a.wiki-tc::before { content: "▶"; font-size: 10px; }
-a.wiki-tc:hover { background: #3a5cff; }
+a.wiki-tc:hover { background: #f2c230; color: #000; text-shadow: none; }
 a.wiki-tc.wiki-tc-x { background: #4a1770; }
 a.wiki-tc.wiki-tc-x::before { content: "↗"; font-size: 11px; }
 a.wiki-tc.wiki-tc-x:hover { background: #8b3fd6; }
 #wiki-search { box-sizing: border-box; width: 100%; padding: 6px 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: #0a0a0c; color: #fff; font: inherit; }
 #wiki-list a { display: block; padding: 4px 8px; border-radius: 6px; color: #fff; }
-#wiki-list a[aria-current] { background: #2341b6; }
+#wiki-list a[aria-current] { background: #d8a400; color: #000; text-shadow: none; }
 .stream-row.hit { outline: 3px solid #d8a400; }
 @media (max-width: 700px) {  .wiki { grid-template-columns: minmax(0, 1fr); }
 }

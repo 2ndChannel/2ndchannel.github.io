@@ -81,13 +81,13 @@ border-radius: 6px;
 border: none;
 background: rgba(255, 255, 255, 0.08);
 color: #fff;
-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+text-shadow: none;
 font-weight: bold;
 font-family: "IBM Plex Sans", Arial, sans-serif;
 font-size: 16px;
 }
 button:hover { background: rgba(255, 255, 255, 0.16); }
-.cs-trigger, .cs-item, .pop-item, .sk-item, .sp-tab, .plat-chip, .game-links a { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.cs-trigger, .cs-item, .pop-item, .sk-item, .sp-tab, .plat-chip, .game-links a { text-shadow: none; }
 button:active { transform: scale(0.98); }
 a { color: #2ecc71; text-decoration: none;  }
 a:hover { filter: brightness(1.2); }

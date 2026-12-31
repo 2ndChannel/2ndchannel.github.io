@@ -9,13 +9,13 @@
       "youtube": "https://www.youtube.com/watch?v=kWba8DFwQao",
       "vk": "",
       "cover": "/a_data/news/covers/39d4670189.jpg",
-      "hours": 10
+      "hours": 9
     },
     "event": "2026-12-30T22:15",
-    "liveHours": 10,
+    "liveHours": 9,
     "phases": [
       {
-        "h": 10,
+        "h": 9,
         "text": "Стрим по работе над сайтом уже начался и, возможно, продолжается. В его конце – мелкие игры. {platforms}"
       }
     ],
@@ -58,10 +58,10 @@
       "youtube": "https://www.youtube.com/watch?v=kWba8DFwQao",
       "vk": "",
       "cover": "/a_data/news/covers/39d4670189.jpg",
-      "hours": 10
+      "hours": 9
     },
     "event": "2026-12-30T22:15",
-    "liveHours": 10,
+    "liveHours": 9,
     "temp": true,
     "afterOf": "nmy9f2fl9",
     "phase": true
@@ -69,9 +69,9 @@
   {
     "id": "nmy9f2fl9-after",
     "afterOf": "nmy9f2fl9",
-    "date": "2026-12-31T08:15",
+    "date": "2026-12-31T07:15",
     "text": "Последний стрим {platforms} в уходящем году завершён. Спасибо всем, кто был. Хочется верить, что в новом мы, наконец-то будем видеться чаще. С наступающим",
-    "until": "2027-01-01T08:15",
+    "until": "2027-01-01T07:15",
     "temp": true
   }
 ]

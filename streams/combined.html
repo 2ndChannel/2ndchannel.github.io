@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function () { var d, bad; function text() { return bad ? '<span style="display:inline-block">⚠️ Часть страницы не загрузилась.</span> <span style="display:inline-block">Обновите её и проверьте соединение или смените сеть.</span>' : '<span style="display:inline-block">⏳ Загрузка страницы…</span> <span style="display:inline-block">Похоже, она долго открывается.</span> <span style="display:inline-block">Проверьте соединение или смените сеть: Wi-Fi, мобильный интернет, VPN.</span>'; } window.addEventListener('error', function (e) { var t = e.target; if (window.pageModeReady || !(t.tagName === 'SCRIPT' || t.rel === 'stylesheet')) return; bad = true; if (d) d.innerHTML = text(); }, true); setTimeout(function () { if (window.pageModeReady || document.body) return; d = document.createElement('body'); d.id = 'page-stall'; d.setAttribute('role', 'status'); d.setAttribute('style', 'position:fixed;left:0;right:0;top:0;margin:0;z-index:10000;padding:10px 8px;text-align:center;background:#040405;border-bottom:3px solid #c00000;color:color-mix(in srgb,#c00000 55%,#fff);font:italic 13px/1.4 Arial,sans-serif'); d.innerHTML = text(); document.documentElement.appendChild(d); document.addEventListener('DOMContentLoaded', function () { d.remove(); }); }, 6000); })();</script>
+<script src="../a_data/system/mode.js"></script>
+<link rel="stylesheet" href="../a_data/system/style.css">
+<link rel="stylesheet" href="../a_data/system/nav.css">
+<link rel="stylesheet" href="../a_data/system/scrollbar.css">
+<link rel="stylesheet" href="../a_data/system/custom-select.css">
+<link rel="stylesheet" href="../a_data/system/streams.css">
+<link rel="stylesheet" href="../a_data/system/sticky.css">
+<link rel="stylesheet" href="../a_data/system/stream-card.css">
+<link rel="stylesheet" href="../a_data/system/filters.css">
+<link rel="stylesheet" href="../a_data/system/topics.css">
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<title>Стримы и игры | 2nd Channel</title>
+<meta name="language" content="ru">
+<style>
+.badge { cursor: pointer; }
+.list-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 4px; }
+.badge { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 3px 6px 3px 5px; border-radius: 9px;  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);  }
+.badge.red    { --bc: var(--st-red); }
+.badge.yellow { --bc: var(--st-yellow); }
+.badge.green  { --bc: var(--st-green); }
+.badge.red, .badge.yellow, .badge.green { background: color-mix(in srgb, var(--bc) 15%, rgb(4,4,5)); border-color: color-mix(in srgb, var(--bc) 35%, transparent); }
+.badge.red:hover, .badge.yellow:hover, .badge.green:hover { background: color-mix(in srgb, var(--bc) 38%, rgb(4,4,5)); border-color: var(--bc); }
+.game-icon { width: 25px; height: 24px; object-fit: contain; flex-shrink: 0; image-rendering: pixelated; }
+.game-lead { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; min-width: 25px; }
+.launch-no { font-size: 9px; line-height: 1; font-weight: bold; color: #aaa; white-space: nowrap; }
+.game-content { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+.game-note { font-size: 9px; font-style: italic; color: #cfcfcf; line-height: 1.15; margin: 1px 0; overflow-wrap: anywhere; }
+.badge.green .game-note { color: #7fe05a; }
+.badge.red .game-note { color: #ff7a7a; }
+.badge.yellow .game-note { color: #f2c94c; }
+.badge.green .plat-label { color: #3f9f22; }
+.badge.red .plat-label { color: #d14b4b; }
+.badge.yellow .plat-label { color: #b8900f; }
+.game-name { font-weight: bold; font-size: 13px; overflow-wrap: anywhere; }
+.plat-label { font-size: 9.5px; color: #aaa; text-transform: uppercase; font-weight: bold; font-style: italic; letter-spacing: .4px; }
+.game-links { display: flex; gap: 3px; flex-shrink: 0; }
+.game-links a { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 7px;
+  background: rgba(255,255,255,0.08); color: #fff; font-size: 13px; line-height: 1; text-decoration: none; filter: none; }
+.game-links a:hover { background: rgba(255,255,255,0.24); }
+.game-links a.off { opacity: .2; pointer-events: none; }
+.game-links { align-items: center; }
+.game-links a.try.green { --bc: var(--st-green); }
+.game-links a.try.red { --bc: var(--st-red); }
+.game-links a.try.yellow { --bc: var(--st-yellow); }
+.game-links a.try.green, .game-links a.try.red, .game-links a.try.yellow { background: color-mix(in srgb, var(--bc) 45%, rgb(4,4,5)); border: 1px solid var(--bc); box-sizing: border-box; }
+.game-links a.try:hover { filter: brightness(1.3); }
+.list-body { grid-template-columns: 1fr 1fr; }
+.list-body { grid-template-columns: 1fr; }
+.list-body { grid-template-columns: repeat(auto-fill, minmax(calc(210px * var(--ui-scale)), 1fr)); gap: calc(4px * var(--ui-scale)); }
+.badge { gap: calc(7px * var(--ui-scale)); padding: calc(3px * var(--ui-scale)) calc(6px * var(--ui-scale)) calc(3px * var(--ui-scale)) calc(5px * var(--ui-scale)); border-radius: calc(9px * var(--ui-scale)); }
+.game-icon { width: calc(25px * var(--ui-scale)); height: calc(24px * var(--ui-scale)); }
+.game-lead { min-width: calc(25px * var(--ui-scale)); }
+.game-name { font-size: calc(13px * var(--ui-scale)); }
+.plat-label { font-size: calc(9.5px * var(--ui-scale)); }
+.game-note { font-size: calc(9px * var(--ui-scale)); }
+.launch-no { font-size: calc(9px * var(--ui-scale)); }
+.row-games { grid-column: 1 / -1; margin: 6px 0 2px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.18); cursor: default; }
+.row-games .badge { cursor: default; }
+.no-games .row-games, .stream-row.sp-now .row-games { display: none; }
+.games-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #fff; font-size: 13px; }
+.games-toggle input { appearance: none; position: relative; width: 34px; height: 18px; margin: 0; border-radius: 9px; background: #444; cursor: pointer; }
+.games-toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.games-toggle input:checked { background: #319b0f; }
+.games-toggle input:checked::after { left: 18px; }
+
+
+#f-type .stream-types { cursor: pointer; }
+.type-row, .type-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.type-row { margin-top: 6px; }
+.row-games .badge.green { --tc: #7fe05a; }
+.row-games .badge.red { --tc: #ff7a7a; }
+.row-games .badge.yellow { --tc: #f2c94c; }
+.row-games .badge.green, .row-games .badge.red, .row-games .badge.yellow { background: #17181b; border-color: rgba(255,255,255,0.1); }
+.row-games .badge .game-name { color: var(--tc, #fff); }
+.row-games .badge .game-note, .row-games .badge .plat-label { color: #b4b8bf; }
+.row-games .game-links a.try.green, .row-games .game-links a.try.red, .row-games .game-links a.try.yellow { background: rgba(255,255,255,0.08); border-color: transparent; }
+.row-games .game-links a.try:hover { background: rgba(255,255,255,0.24); }
+.games-toggle input:checked { background: #c00000; }
+
+.type-row { --page-color: #c00000; }
+#f-type .plat-chip:has(input:checked) { background: color-mix(in srgb, #c00000 38%, rgba(4, 4, 5, 0.92)); border-color: color-mix(in srgb, #c00000 80%, transparent); }
+.game-group:has(input[value="game"]:checked) { border-color: #c00000; }
+.game-group { display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; }
+#f-type .game-group .plat-chip { border-color: transparent; }
+.game-group .games-toggle { gap: 6px; padding: 0 8px; font-size: 12px; }
+.game-group:has(input:disabled) .games-toggle { opacity: .4; cursor: default; }
+.game-group input:disabled { cursor: default; }
+.games-toggle input:disabled:checked { background: #444; }
+.games-toggle input:disabled:checked::after { left: 2px; }
+#f-type .plat-chip { position: relative; padding: 3px 10px; }
+#f-type .plat-chip input { position: absolute; opacity: 0; pointer-events: none; }
+#f-type .plat-chip:has(input:not(:checked)) { opacity: .45; }
+#f-type .plat-chip:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 1px; }
+.stream-row.type-off, .year-sep.type-off { display: none; }
+.row-games .badge .game-links a:not(.try) { background: rgba(255,255,255,0.08); border-color: transparent; }
+.row-games .badge .game-links a:not(.try):hover { background: rgba(255,255,255,0.24); }
+.stream-side span:not(.stream-date) { display: none; }
+html:not([data-mode="phone"]) .stream-row .person { height: 28px; margin: -4px 0; }
+html:not([data-mode="phone"]) .stream-row .stream-wiki .wiki-rib { width: 20px; height: 28px; margin: -4px 0; }
+html:not([data-mode="phone"]) .stream-row .stream-wiki .wiki-rib svg { width: 18px; height: 23px; }
+html:not([data-mode="phone"]) .stream-side { justify-content: flex-end; }
+html:not([data-mode="phone"]) .stream-row { grid-template-columns: 44px minmax(0, 1fr) auto auto auto; column-gap: 0; }
+html:not([data-mode="phone"]) .stream-row .stream-main { margin-left: 10px; }
+html:not([data-mode="phone"]) .stream-row .stream-people, html:not([data-mode="phone"]) .stream-row .stream-wiki:not(:empty) { margin-left: 10px; }
+html:not([data-mode="phone"]) .stream-row .stream-side { min-width: 68px; margin-left: 10px; }
+html:not([data-mode="phone"]) .stream-row .people-group { min-width: 0; }
+.stream-row .people-group:not(:empty)::before { width: 17px; height: 17px; opacity: 1; background-color: #bbb; background-color: color-mix(in srgb, var(--mc, #888) 55%, #fff); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.stream-row .people-frame:not(:empty)::before { background-image: none; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M3 6h12a2 2 0 0 1 2 2v2.5l5-3v9l-5-3V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M3 6h12a2 2 0 0 1 2 2v2.5l5-3v9l-5-3V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E"); }
+.stream-row .people-voice:not(:empty)::before { background-image: none; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E"); }
+@media (hover: hover) { .stream-preview { display: none; } }
+.open-pop { position: fixed; z-index: 9999; min-width: 230px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 8px; background: rgba(10,10,12,0.98); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; }
+.open-pop[hidden] { display: none; }
+.open-title { padding: 2px 4px 6px; color: #999; font-size: 11px; font-weight: bold; }
+.open-row { display: flex; gap: 4px; margin-bottom: 4px; }
+.open-chip { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 4px; min-width: 72px; padding: 7px 8px 6px; border-radius: 7px; border: 1px solid transparent; color: var(--yc, #fff); font-size: 11.5px; font-weight: bold; white-space: nowrap; text-decoration: none; }
+.open-chip.c-yt { --yc: #ff4e45; }
+.open-chip.c-vk { --yc: #0077ff; }
+.open-chip.c-vklive { --yc: #ff2b42; }
+.open-chip.c-tw { --yc: #a970ff; }
+.open-chip:not(.dim):hover, .open-chip:not(.dim):focus-visible { background: color-mix(in srgb, var(--yc, #fff) 14%, transparent); border-color: color-mix(in srgb, var(--yc, #fff) 32%, transparent); }
+.open-chip.open-dl { background: rgba(255,255,255,0.08); }
+.open-chip img { width: 24px; height: 24px; object-fit: contain; }
+.open-chip.dim { opacity: .35; filter: grayscale(1); cursor: default; }
+.open-pop .tp-sw { margin-top: 4px; }
+.open-pop .tp-sw.tp-on .tp-sw-k { background: #d4a300; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="nav">
+<noscript>
+<a href="/tnu4/">Team Ninja Unkende 4</a>
+<a href="/streams/combined.html">Стримы и игры</a>
+</noscript>
+</div>
+<div class="container">
+<div class="page-card top-card">
+<div class="head-row"><h1>Стримы и игры</h1></div>
+<div class="search-row">
+<input type="search" id="f-search" placeholder="Поиск по названию…" aria-label="Поиск">
+<button id="toggleFilters" type="button" aria-expanded="false">🛠️ Настройки<span id="fcount"></span></button><button id="toggleMore" type="button" aria-expanded="false" aria-label="Показать остальное" title="Показать остальное"></button><button id="toggleView" type="button" aria-expanded="false" aria-controls="view-panel">👤 Участники<span id="vcount"></span></button>
+<div class="filter-group view-group"><label for="f-group">Разделители</label><select id="f-group"><option value="month" selected>По месяцам</option><option value="year">По годам</option></select></div>
+<span class="summary" id="summary"></span>
+</div>
+<div class="type-row"><div class="type-list" id="f-type"></div></div>
+<div class="games-line"><label class="games-toggle" title="Показывать игры под стримами"><input type="checkbox" id="v-games" checked>список</label></div>
+<div class="hint top-hint">Эфиры после бана прежнего основного канала (с 22.09.2021)</div>
+<div class="pick-bar" id="pick-bar" hidden><span class="pick-text"></span><button type="button" id="pick-reset">Вернуть прежние настройки</button></div>
+<div class="filters-panel view-panel" id="view-panel" hidden><span class="status-title">Фильтр</span><div class="plat-group"><div class="plat-head"><span class="plat-title">В кадре</span><button type="button" class="mini" id="frame-all">Выделить все</button><button type="button" class="mini" id="frame-none">Снять все</button></div><div class="plat-list" id="f-frame"></div></div><div class="plat-group"><div class="plat-head"><span class="plat-title">В голосе</span><button type="button" class="mini" id="voice-all">Выделить все</button><button type="button" class="mini" id="voice-none">Снять все</button></div><div class="plat-list" id="f-voice"></div></div><div class="status-group"><span class="status-title">Показывать портреты</span><div class="status-list" id="f-view"><label class="plat-chip" title="Портреты тех, кто в кадре"><input type="checkbox" class="plat-cb" id="v-frame" checked>В кадре</label><label class="plat-chip" title="Портреты тех, кто в голосе"><input type="checkbox" class="plat-cb" id="v-voice" checked>В голосе</label><label class="plat-chip" title="Показывать портрет Рафаэля (по умолчанию скрыт)"><input type="checkbox" class="plat-cb" id="v-raf">Рафаэль</label></div></div><div class="panel-actions"><button id="acceptView" type="button" class="accept-btn">Принять</button><button id="resetView" type="button">Сброс</button><button id="defaultView" type="button">По умолчанию</button></div></div>
+<div class="filters-panel" id="filters" hidden>
+<div class="plat-group"><div class="plat-head"><span class="plat-title">Год</span><button type="button" class="mini" id="year-all">Выделить все</button><button type="button" class="mini" id="year-none">Снять все</button></div><div class="plat-list" id="f-year"></div></div>
+<div class="plat-group"><div class="plat-head"><span class="plat-title">Месяц</span><button type="button" class="mini" id="month-all">Выделить все</button><button type="button" class="mini" id="month-none">Снять все</button></div><div class="plat-list" id="f-month"></div></div>
+<div class="filter-group"><label>С даты</label><input type="hidden" id="f-date-start" data-datepicker></div>
+<div class="filter-group"><label>По дату</label><input type="hidden" id="f-date-end" data-datepicker></div>
+<div class="filter-group sort-group"><label>Сортировка</label><select id="f-sort"><option value="date">Дата</option><option value="dur">Продолжительность</option></select><button type="button" id="f-dir" class="dir-btn"></button></div>
+<div class="panel-actions"><button id="acceptFilters" type="button" class="accept-btn">Принять</button><button id="resetFilters" type="button">Сброс</button><button id="defaultFilters" type="button">По умолчанию</button></div>
+
+</div>
+</div>
+<div id="tp-host" data-switch></div>
+<div class="stream-list" id="streams-list"></div>
+</div>
+<script src="../a_data/system/custom-select.js"></script>
+<script src="../a_data/system/date-picker.js"></script>
+<script src="../a_data/system/script.js"></script>
+<script src="../a_data/system/player.js"></script>
+<script src="../a_data/system/streams-player.js"></script>
+<script>
+(function () {
+  const box = document.getElementById('streams-list'), sw = document.getElementById('v-games');
+  const KEY = 'test-show-games';
+  try { sw.checked = localStorage.getItem(KEY) !== '0'; } catch (e) {}  const apply = () => {
+    const t = document.querySelector('#f-type input[value="game"]');
+    sw.disabled = !!t && !t.checked;
+    box.classList.toggle('no-games', sw.disabled || !sw.checked);
+  };
+  sw.addEventListener('change', () => { apply(); try { localStorage.setItem(KEY, sw.checked ? '1' : '0'); } catch (e) {} });
+  apply();
+  let byStream = new Map();
+  const timeOf = g => { const m = /[?&](?:t|tc)=(\d+)/.exec(g.timecode || g.vkTimecode || ''); return m ? +m[1] : Infinity; };
+  const svg = d => '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const link = (url, cls, text, title) => url
+    ? '<a class="' + cls + '" href="' + url + '" target="_blank" rel="noopener noreferrer" title="' + escHtml(title) + '">' + text + '</a>'
+    : '<a class="off">' + text + '</a>';
+  const badge = list => {
+    const g = list[0], many = list.length > 1;
+    const status = list.some(a => a.status === 'green') ? 'green' : list[list.length - 1].status;
+    const notes = many ? '' : g.note || '';
+    const plays = list.map((a, i) => link(safeUrl(a.ytTimecode || a.timecode || a.vkTimecode || ''), 'moment' + (many ? ' try ' + escHtml(a.status || '') : ''), many ? i + 1 : svg('M7 4.5 20 12 7 19.5z'), many ? 'Попытка ' + (i + 1) : 'Момент на стриме')).join('');
+    return '<div class="badge ' + escHtml(status || '') + '"><div class="game-lead">' +
+      (g.icon ? '<img class="game-icon" src="/games/' + escHtml(g.icon) + '" alt="" loading="lazy">' : '') +
+      '<span class="launch-no">' + list.map(a => a.no).join(', ') + '</span></div><div class="game-content"><span class="game-name">' + escHtml(g.name) + '</span>' +
+      (notes ? '<span class="game-note">' + escHtml(notes) + '</span>' : '') +
+      (g.platform ? '<span class="plat-label">' + escHtml(g.platform) + '</span>' : '') + '</div><div class="game-links">' + plays +
+      link(safeUrl(list.map(a => a.download).find(Boolean) || ''), '', svg('M12 3v12M7 10l5 5 5-5M4 21h16'), 'Скачать / страница игры') + '</div></div>';
+  };
+  const fill = () => box.querySelectorAll('.stream-row').forEach(row => {
+    const list = byStream.get(row.id);
+    if (!list || row.querySelector('.row-games')) return;
+    const groups = new Map();
+    list.forEach((g, i) => { g.no = i + 1; const k = g.group || 'n' + i; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(g); });
+    const el = document.createElement('div');
+    el.className = 'row-games list-body';
+    el.innerHTML = [...groups.values()].map(badge).join('');
+    row.append(el);
+  });  box.addEventListener('click', e => { if (e.target.closest('.row-games')) e.stopPropagation(); });
+  const streams = new Map(), pop = document.createElement('div'), popSw = window.TP && TP.switchEl('Открывать в плеере');
+  pop.className = 'open-pop';
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  let direct = false, point = null, render = null, popSid = '';
+  const isOn = () => !!popSw && TP.enabled();
+  const nameOf = u => /(vk\.com|vk\.ru|vkvideo\.ru)\//i.test(u) ? vkName(u) : /twitch\.tv\//i.test(u) ? 'Twitch' : 'YouTube';
+  const withVk = links => links.reduce((out, l) => {
+    out.push(l);
+    const r = l.name === 'VK Live' && window.TP && TP.resolve(l.url);    if (r && r.k === 'vk' && !links.some(x => x.name === 'VK')) out.push({ name: 'VK', url: isOn() ? l.url : 'https://vk.ru/video' + r.oid + '_' + r.id });
+    return out;
+  }, []);
+  const gameLinks = (g, sid) => {    const urls = [g.ytTimecode || g.timecode, g.vkTimecode].map(u => safeUrl(u || '') ? u : '').filter(Boolean);    const vkRaw = (streams.get(sid) || {}).vk || '', vk = safeUrl(vkRaw) ? vkRaw : '';
+    if (vk && !urls.some(u => /vk/i.test(nameOf(u)))) urls.push(vk);
+    return [...new Set(urls)].map(u => ({ name: nameOf(u), url: u }));
+  };
+  const chips = links => '<div class="open-row">' + withVk(links).map(l => {
+    const icon = l.name === 'VK Live' ? VK_LOGO : '/home/' + ({ YouTube: 'youtube', Twitch: 'twitch' }[l.name] || 'vk') + '.png';
+    const dim = isOn() && (l.name === 'VK Live' || !TP.resolve(l.url));
+    return '<a class="open-chip c-' + (l.name === 'VK Live' ? 'vklive' : { YouTube: 'yt', Twitch: 'tw' }[l.name] || 'vk') + (dim ? ' dim' : '') + '" data-name="' + escHtml(l.name) + '" href="' + escHtml(l.url) + '" target="_blank" rel="noopener noreferrer"><img src="' + icon + '" alt="">' + escHtml(l.name) + '</a>';
+  }).join('') + '</div>';
+  const closePop = () => { pop.hidden = true; };
+  const openPop = (sid, anchor, html) => {
+    popSid = sid;
+    render = () => {
+      pop.innerHTML = html();
+      if (popSw) pop.appendChild(popSw);
+    };
+    render();
+    pop.hidden = false;
+    const a = anchor.getBoundingClientRect(), r = pop.getBoundingClientRect();
+    const x = point ? point.x : a.left, y = point ? point.y : a.bottom;
+    pop.style.left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8)) + 'px';
+    pop.style.top = Math.max(8, y + r.height + 8 > window.innerHeight ? y - r.height - 8 : y + 8) + 'px';
+  };
+  const playHere = (url, name) => {
+    const row = document.getElementById(popSid), title = row && row.querySelector('a.stream-title');
+    if (!title) return;
+    if (!row.classList.contains('sp-now')) { direct = true; title.click(); direct = false; }
+    const tab = [...row.querySelectorAll('.sp-open button.sp-tab')].find(b => b.textContent === name && !b.disabled);    if (tab && !tab.classList.contains('on')) tab.click();
+    TP.play(url);
+    if (window.spShow) window.spShow(url);
+  };
+  document.addEventListener('pointerdown', e => { point = { x: e.clientX, y: e.clientY }; }, true);
+  document.addEventListener('keydown', e => { point = null; if (e.key === 'Escape') closePop(); }, true);
+  window.addEventListener('scroll', closePop, { passive: true });
+  window.addEventListener('click', e => {
+    if (direct || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (pop.contains(e.target)) {
+      const chip = e.target.closest('a.open-chip');
+      if (chip && chip.classList.contains('dim')) { e.preventDefault(); e.stopPropagation(); return; }
+      if (chip && isOn()) { e.preventDefault(); e.stopPropagation(); closePop(); playHere(chip.getAttribute('href'), chip.dataset.name); }
+      else if (chip) setTimeout(closePop);
+      else if (e.target.closest('.tp-sw')) setTimeout(() => { render(); });
+      return;
+    }
+    closePop();    if (!box.contains(e.target) || e.target.closest('.sp-open')) return;
+    const openRow = e.target.closest('.stream-row.sp-now');
+    if (openRow && !e.target.closest('.person, a:not(.stream-title)') && !String(window.getSelection()).length) {
+      e.preventDefault();
+      e.stopPropagation();
+      openRow.querySelector('.sp-close').click();
+      return;
+    }
+    const title = e.target.closest('a.stream-title'), badgeEl = e.target.closest('.row-games .badge');
+    const moment = e.target.closest('a.moment');    if (!title && e.target.closest('.row-games') && !e.target.closest('a')) { e.stopPropagation(); return; }
+    if (!title && !badgeEl) return;
+    if (badgeEl && !moment && e.target.closest('a')) return;
+    const row = e.target.closest('.stream-row');
+    let html;
+    if (title) {
+      const s = streams.get(row.id);
+      if (!s) return;
+      html = () => chips(streamLinks(s));
+    } else {
+      const list = [...badgeEl.parentNode.children], all = [...(byStream.get(row.id) || [])];
+      const groups = [...all.reduce((m, g, i) => { const k = g.group || 'n' + i; return m.set(k, (m.get(k) || []).concat(g)); }, new Map()).values()];
+      const tries = groups[list.indexOf(badgeEl)];
+      if (!tries) return;
+      const index = moment ? [...badgeEl.querySelectorAll('.game-links a')].indexOf(moment) : -1;
+      const shown = index < 0 ? tries : [tries[index]];
+      const dl = safeUrl(tries.map(g => g.download).find(Boolean) || '');
+      html = () => shown.map(g => (tries.length > 1 ? '<div class="open-title">Запуск №' + g.no + '</div>' : '') + chips(gameLinks(g, row.id))).join('') +
+        (dl && !moment ? '<a class="open-chip open-dl" href="' + escHtml(dl) + '" target="_blank" rel="noopener noreferrer">Скачать / страница игры</a>' : '');
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    openPop(row.id, moment || title || badgeEl, html);
+  }, true);  const typeBox = document.getElementById('f-type'), summary = document.getElementById('summary');
+  const TYPE_NAMES = { game: 'Игры', movie: 'Кино', dev: 'Разработка', design: 'Дизайн' };
+  typeBox.insertAdjacentHTML('beforeend', Object.keys(STREAM_TYPES).map(k => '<label class="plat-chip"><input type="checkbox" value="' + k + '" checked><span class="stream-types"><span class="st">' + STREAM_TYPES[k][0] + '</span></span>' + (TYPE_NAMES[k] || k) + '</label>').join(''));  const gameChip = typeBox.querySelector('input[value="game"]').closest('label'), group = document.createElement('span'), line = sw.closest('.games-line');
+  group.className = 'game-group';
+  gameChip.before(group);
+  group.append(gameChip, sw.closest('label'));
+  line.remove();
+  const none = document.createElement('div');
+  none.className = 'empty';
+  none.textContent = 'Ничего не найдено';
+  none.hidden = true;
+  box.after(none);
+  let types = new Map(), baseSummary = '';
+  const filterTypes = () => {    const sel = [...typeBox.querySelectorAll('input[value]:checked')].map(i => i.value);
+    let shown = 0, sep = null;
+    [...box.children].forEach(el => {
+      if (el.classList.contains('year-sep')) { sep = el; el.classList.add('type-off'); return; }
+      if (!el.classList.contains('stream-row')) return;
+      const hit = (types.get(el.id) || ['game']).some(t => sel.includes(t));
+      const off = !hit;
+      el.classList.toggle('type-off', off);
+      if (!off) { shown++; if (sep) sep.classList.remove('type-off'); }
+    });    summary.innerHTML = shown < box.querySelectorAll('.stream-row').length ? plural(shown, 'Отображён ', 'Отображено ', 'Отображено ') + '<b>' + shown + '</b> ' + plural(shown, 'стрим', 'стрима', 'стримов') : baseSummary;
+    none.hidden = shown > 0 || !box.querySelector('.stream-row');
+    setTimeout(() => { const x = box.querySelector('.stream-row.type-off .sp-close'); if (x) x.click(); });
+  };  typeBox.addEventListener('change', () => { filterTypes(); apply(); });
+  fetch('streams.json').then(r => r.json()).then(list => {
+    list.forEach(s => { streams.set(s.id, s); if (s.types && s.types.length) types.set(s.id, s.types); });
+    if (baseSummary) filterTypes();
+  });
+  new MutationObserver(() => { fill(); baseSummary = summary.innerHTML; filterTypes(); }).observe(box, { childList: true });
+  fetch('/games/games.json').then(r => r.json()).then(list => {
+    list.slice().sort((a, b) => timeOf(a) - timeOf(b)).forEach(g => { if (!byStream.has(g.streamId)) byStream.set(g.streamId, []); byStream.get(g.streamId).push(g); });
+    fill();
+  });
+  initStreamsPage();
+})();
+</script>
+<style>
+.sp-tl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; align-items: start; }
+.sp-tl > div { min-width: 0; }
+.sp-tl.solo { grid-template-columns: minmax(0, 1fr); }
+.sp-tlg small { display: block; font-size: 11px; font-style: italic; color: #bbb; }
+.sp-tlg small.sp-plat { font-size: 9.5px; font-weight: bold; text-transform: uppercase; letter-spacing: .4px; }
+.sp-tlg i { margin-left: auto; font-style: normal; font-weight: bold; }
+.sp-open .sp-srcs, .sp-open .sp-scroll > .tp-sw { display: none; }
+.sp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.sp-bar b { display: flex; align-items: center; gap: 6px; color: #fff; }
+.sp-bar img { width: 18px; height: 18px; object-fit: contain; }
+.sp-open .sp-bar button { margin-left: auto; background: color-mix(in srgb, var(--mc, #c00000) 55%, rgb(4,4,5)); border-color: var(--mc, #c00000); }
+.sp-open .sp-bar button:hover { background: color-mix(in srgb, var(--mc, #c00000) 80%, rgb(4,4,5)); }
+:root[data-mode="phone"] .sp-tl { grid-template-columns: minmax(0, 1fr); }
+.sp-open .sp-tl button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 3px 6px; }
+.sp-open .sp-tl > div > button:hover { background: rgba(255,255,255,0.14); background: color-mix(in srgb, var(--gc, var(--mc)) 32%, rgb(4,4,5)); box-shadow: inset 0 0 0 1px var(--gc, var(--mc)); }
+.sp-tl b { flex: none; min-width: 44px; color: #ddd; color: color-mix(in srgb, var(--gc, var(--mc)) 55%, #fff); }
+.sp-tl .out { color: #9aa0a8; }
+.sp-open .sp-tl button.in, .sp-open .sp-tl button.out { align-items: baseline; gap: 6px; padding: 3px 2px; }
+.sp-open .sp-tl button.hide { display: none; }
+.sp-open .sp-scroll { scrollbar-gutter: stable; }
+.sp-desc { font-style: italic; white-space: pre-line; font-size: 13px; line-height: 1.45; color: #ddd; align-self: start; }
+:root:not([data-mode="phone"]) .sp-open { grid-template-rows: auto auto minmax(0, 1fr); row-gap: 8px; }
+:root:not([data-mode="phone"]) .sp-open .sp-slot { grid-column: 1; grid-row: 1; }
+:root:not([data-mode="phone"]) .sp-open .sp-bar { grid-column: 1; grid-row: 2; align-self: start; }
+:root:not([data-mode="phone"]) .sp-open .sp-info { grid-column: 2; grid-row: 1 / -1; }
+:root:not([data-mode="phone"]) .sp-open.sp-wide .sp-info { grid-row: 1 / span 2; }
+:root:not([data-mode="phone"]) .sp-open .sp-desc { grid-column: 1; grid-row: 3; position: relative; z-index: 1; }
+:root:not([data-mode="phone"]) .sp-open.sp-wide .sp-desc { grid-column: 1 / -1; }
+.sp-tlg { display: flex; align-items: center; gap: 4px; margin: 4px 0 2px; padding-right: 4px; border: 1px solid var(--gc, #888); background: rgba(255,255,255,0.06); background: color-mix(in srgb, var(--gc, #888) 32%, rgb(4,4,5)); border-radius: 9px; }
+.sp-tlg button[data-url] { flex: 1; min-width: 0; }
+.sp-tlg a { flex: none; display: flex; padding: 5px; border-radius: 7px; background: rgba(255,255,255,0.08); color: #fff; }
+.sp-tlg a:hover { background: rgba(255,255,255,0.24); }
+.sp-tlg svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-open .sp-tl .sp-tlf { flex: none; justify-content: center; width: 26px; height: 26px; margin-left: 4px; padding: 0; border-radius: 7px; background: rgba(255,255,255,0.1); }
+.sp-open .sp-tl .sp-tlf:hover { background: rgba(255,255,255,0.26); }
+.sp-tlf::before { content: ""; width: 8px; height: 8px; border: solid #fff; border-width: 0 3px 3px 0; transform: translate(-2px, 0) rotate(-45deg); }
+.sp-tlf[aria-expanded="true"]::before { transform: translate(0, -2px) rotate(45deg); }
+.sp-tlg img { width: 24px; height: 24px; object-fit: contain; }
+.stream-row.sp-now { scroll-margin-top: .6rem; }
+.year-sep + .stream-row.sp-now { margin-top: .6rem; }
+body > #to-player { display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 12px; background: var(--page-color, #888888); color: var(--page-ink, #ffffff); box-shadow: 0 4px 12px -8px rgba(0,0,0,0.5); transform: translateX(calc(100% + 24px)); transition: transform 0.25s ease-in, visibility 0s linear 0.25s; }
+body > #to-player.show, body > #to-player.off { visibility: visible; transform: none; transition: transform 0.25s ease-out, bottom 0.2s steps(8, end); }
+body > #to-player:hover { filter: brightness(1.15); }
+@media (prefers-reduced-motion: reduce) { body > #to-player, body > #to-player.show, body > #to-player.off { transition: none; } }
+</style>
+<script>
+(function () {
+  const get = u => fetch(u).then(r => r.json());
+  Promise.all([get('/streams/streams.json'), get('/games/games.json')]).then(([streams, games]) => {
+    const colors = { green: '#319b0f', red: '#c00000', yellow: '#d8a400' };
+    const sec = t => t.split(':').reduce((a, n) => a * 60 + +n, 0);    const bar = panel => {
+      const slot = panel.querySelector('.sp-slot'), tab = panel.querySelector('.sp-tab.on');
+      if (!slot || !tab || panel.querySelector('.sp-bar')) return;
+      const sid = (panel.closest('.stream-row') || {}).id, seen = new Map();
+      games.filter(g => g.streamId === sid).forEach((g, i) => { const k = g.group || 'n' + i; if (g.status === 'green' || !seen.has(k) || seen.get(k) !== 'green') seen.set(k, g.status); });
+      const all = [...seen.values()], n = all.length;
+      const count = st => all.filter(x => x === st).length, g = count('green'), r = count('red'), y = count('yellow');
+      const paint = (color, text) => '<span style="color:' + color + '">' + text + '</span>';
+      const G = '#7fe05a', R = '#ff7a7a', Y = '#f2c94c';
+      const done = x => plural(x, 'пройдена', 'пройдены', 'пройдено');
+      const head = n + ' ' + plural(n, 'игра', 'игры', 'игр'), every = n === 2 ? 'обе' : 'все';
+      let sum;
+      if (n === 1) sum = g ? head + ' ' + paint(G, 'пройдена') : r ? head + ' ' + paint(R, 'не пройдена') : '1 игру ' + paint(Y, 'просто смотрели');
+      else if (g === n) sum = head + ': ' + paint(G, every + ' пройдены');
+      else if (r === n) sum = head + ': ' + paint(R, every + ' не пройдены');
+      else if (y === n) sum = head + ': ' + paint(Y, every + ' просто смотрели');
+      else {
+        const parts = [];
+        if (g) parts.push(paint(G, g + ' ' + done(g)));
+        if (r) parts.push(paint(R, g ? r + ' — нет' : r + ' не ' + done(r)));
+        if (y) parts.push(paint(Y, y + ' просто смотрели'));
+        const last = parts.pop();
+        sum = head + ': ' + parts.join(', ') + ' и ' + last;
+      }
+      const img = tab.querySelector('img');
+      const el = document.createElement('div');
+      el.className = 'sp-bar';
+      el.innerHTML = '<b>' + (img ? '<img src="' + escHtml(img.getAttribute('src')) + '" alt="">' : '') + escHtml(tab.textContent) + '</b>' +
+        (n ? '<span>• ' + sum + '</span>' : '') + '<button type="button">✕ Закрыть</button>';
+      el.querySelector('button').addEventListener('click', () => panel.querySelector('.sp-close').click());      slot.after(el);
+      const info = streams.find(x => x.id === sid);
+      if (info && info.desc && !panel.querySelector('.sp-desc')) {
+        const d = document.createElement('div');
+        d.className = 'sp-desc';
+        d.textContent = info.desc;
+        el.after(d);
+      }
+    };    let barH = 0;
+    const air = row => parseFloat(getComputedStyle(row).scrollMarginTop) || 0;
+    const edge = () => {
+      const nav = document.getElementById('nav-inner'), strip = nav && nav.querySelector('.dev-strip'), bar = document.querySelector('.top-card.stuck:not(.unstick)');
+      if (bar) barH = bar.offsetHeight + Math.max(0, -parseFloat(getComputedStyle(bar, '::before').bottom) || 0);
+      return (nav ? (strip || nav).getBoundingClientRect().bottom : 0) + barH;
+    };
+    const fit = () => {
+      const panel = document.querySelector('.sp-open');
+      if (!panel) return;
+      let height = '', cols = '', wide = false, span = '';
+      const desc = panel.querySelector('.sp-desc'), tl = panel.querySelector('.sp-tl');
+      if (document.documentElement.dataset.mode !== 'phone') {        const row = panel.parentElement.getBoundingClientRect(), own = panel.getBoundingClientRect();
+        const h = Math.floor(window.innerHeight - edge() - 2 * air(panel.parentElement) - (own.top - row.top) - Math.max(0, row.bottom - own.bottom));
+        const line = panel.querySelector('.sp-bar'), bh = line ? line.offsetHeight + 8 : 0;
+        if (h > 300) {
+          const width = dh => Math.floor(Math.min((h - 22 - bh - dh) * 16 / 9, panel.clientWidth - 372));
+          let dh = 0;
+          if (desc) {
+            const full = panel.clientWidth - 20;
+            desc.style.width = 'max-content';
+            wide = !tl && desc.offsetWidth > full * 0.85;
+            desc.style.width = full + 'px';
+            dh = desc.offsetHeight + 8;
+            if (!wide) for (let i = 0; i < 3; i++) {
+              desc.style.width = width(dh) + 'px';
+              dh = desc.offsetHeight + 8;
+            }
+          }          height = h + 'px';
+          cols = 'minmax(0, ' + width(dh) + 'px) minmax(0, 1fr)';
+          if (desc && tl && !tl.classList.contains('solo')) {
+            const side = tl.firstElementChild, scroll = tl.closest('.sp-scroll');
+            const reach = () => Math.floor(side.getBoundingClientRect().right - desc.getBoundingClientRect().left) + 'px';
+            panel.classList.remove('sp-wide');
+            panel.style.height = height;
+            let w = width(dh);
+            for (let i = 0; i < 4; i++) {
+              panel.style.gridTemplateColumns = 'minmax(0, ' + w + 'px) minmax(0, 1fr)';
+              desc.style.width = reach();
+              w = width(desc.offsetHeight + 8);
+            }
+            panel.style.gridTemplateColumns = 'minmax(0, ' + w + 'px) minmax(0, 1fr)';
+            desc.style.width = reach();
+            if (side.getBoundingClientRect().bottom + scroll.scrollTop + 8 <= desc.getBoundingClientRect().top) {
+              cols = panel.style.gridTemplateColumns;
+              span = desc.style.width;
+            }
+          }
+        }
+      }      if (desc) desc.style.width = span;
+      panel.classList.toggle('sp-wide', wide);
+      panel.style.height = height;
+      panel.style.gridTemplateColumns = cols;
+      if (panel.dataset.fit === height + cols) return;
+      panel.dataset.fit = height + cols;
+      window.dispatchEvent(new Event('resize'));
+    };
+    window.addEventListener('resize', fit);
+    window.addEventListener('scroll', fit, { passive: true });    const shift = () => {
+      const panel = document.querySelector('.sp-open');
+      if (!panel) return 0;
+      const top = edge();
+      return Math.min(panel.parentElement.getBoundingClientRect().top - top - air(panel.parentElement), document.documentElement.scrollHeight - window.innerHeight - window.scrollY);
+    };
+    const settle = delays => delays.forEach(ms => setTimeout(() => window.scrollBy({ top: shift(), behavior: 'instant' }), ms));
+    let seenRow = '';
+    const check = () => {
+      const jump = document.getElementById('to-player');
+      if (!jump) return;
+      if (!jump.dataset.skin) {
+        jump.dataset.skin = '1';
+        jump.title = 'Выровнять плеер';
+        jump.setAttribute('aria-label', 'Выровнять плеер');
+        jump.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+        jump.addEventListener('click', () => settle([0, 120, 450]));
+      }      const panel = document.querySelector('.sp-open'), id = panel ? panel.parentElement.id : '';
+      if (id !== seenRow) {
+        seenRow = id;
+        if (id) settle([450, 800]);
+      }
+      jump.classList.toggle('off', Math.abs(shift()) > 1);
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    const draw = () => {
+      const panel = document.querySelector('.sp-open'), box = panel && panel.querySelector('.sp-games');      check();
+      if (panel) bar(panel);
+      if (panel) requestAnimationFrame(fit);
+      if (!box || !box.firstChild || box.querySelector('.sp-tl')) return;
+      const sid = panel.closest('.stream-row').id, s = streams.find(x => x.id === sid);
+      const yt = !!panel.querySelector('.sp-tab-yt.on'), text = (s && s.marks && s.marks[yt ? 'yt' : 'vk']) || '', solo = !text;
+      const list = games.filter(g => g.streamId === sid).map(g => {
+        const url = yt ? g.ytTimecode || g.timecode : g.vkTimecode, m = /[?&](?:t|tc)=(\d+)/.exec(url || '');
+        return m ? { g: g, url: url, t: +m[1] } : solo && { g: g, url: '', t: Infinity };
+      }).filter(Boolean).sort((a, b) => a.t - b.t);
+      if (!list.length) return;
+      const base = ((list.find(x => x.url) || {}).url || '').replace(/([?&])(t|tc)=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+      const at = t => escHtml(base + (base.includes('?') ? '&' : '?') + (yt ? 't=' + t + 's' : 'tc=' + t));      let next = 0, html = '', side = '';
+      const head = () => {        const x = list[next], own = solo ? ((x.g.marks || {})[yt ? 'yt' : 'vk'] || '') : '';        html += '<div class="sp-tlg" style="--gc:' + (colors[x.g.status] || '#888') + '"><button type="button" class="sp-tlf" data-g="' + next + '" data-t="' + x.t + '" aria-expanded="true" title="Свернуть или развернуть"' + (solo && !own ? ' style="visibility:hidden"' : '') + '></button><button type="button"' + (x.url ? ' data-url="' + at(x.t) + '"' : '') + '>' +          (x.g.icon ? '<img src="/games/' + escHtml(x.g.icon) + '" alt="">' : '') + '<span>' + escHtml(x.g.name) + (x.g.note ? '<small>' + escHtml(x.g.note) + '</small>' : '') + (x.g.platform ? '<small class="sp-plat">' + escHtml(x.g.platform) + '</small>' : '') + '</span>' + (solo && x.url ? '<i>' + TP.fmt(x.t) + '</i>' : '') + '</button>' + (safeUrl(x.g.download || '') ? '<a href="' + safeUrl(x.g.download) + '" target="_blank" rel="noopener noreferrer" title="Скачать / страница игры" aria-label="Скачать / страница игры"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></a>' : '') + '</div>';
+        next++;
+      };
+      text.split('\n').forEach(line => {
+        const m = /^(~?)([\d:]+)\s+(.*)$/.exec(line.trim());
+        if (!m) return;
+        const t = sec(m[2]);
+        while (next < list.length && list[next].t <= t) head();        const inside = next > 0 && (text.includes('›') ? m[3].startsWith('›') : !m[1]);        const row = '<button type="button" class="' + (inside ? 'in" data-in="' + (next - 1) : 'out') + '"' + (inside ? ' style="--gc:' + (colors[list[next - 1].g.status] || '#888') + '"' : '') + ' data-url="' + at(t) + '"><b>' + m[2] + '</b><span>' + escHtml(m[3].replace(/^›\s*\S+\s+/, '')) + '</span></button>';
+        if (inside) html += row; else side += row;
+      });      while (solo && next < list.length) {
+        const x = list[next], index = next;
+        head();
+        ((x.g.marks || {})[yt ? 'yt' : 'vk'] || '').split('\n').forEach(line => {
+          const m = /^([\d:]+)\s+(.*)$/.exec(line.trim());
+          if (m && x.url) html += '<button type="button" class="in" data-in="' + index + '" style="--gc:' + (colors[x.g.status] || '#888') + '" data-url="' + at(sec(m[1])) + '"><b>' + m[1] + '</b><span>' + escHtml(m[2]) + '</span></button>';
+        });
+      }
+      box.innerHTML = '<div class="sp-tl' + (solo ? ' solo' : '') + '"><div>' + (solo ? html : side + '</div><div>' + html) + '</div></div>';      box.querySelectorAll('.sp-tlf').forEach(h => { const rows = box.querySelectorAll('[data-in="' + h.dataset.g + '"]'); if (rows.length > 1) return; rows.forEach(r => r.remove()); h.style.visibility = 'hidden'; });
+      pickGame();
+    };
+    new MutationObserver(draw).observe(document.body, { childList: true, subtree: true });    const fold = (b, open) => {      b.setAttribute('aria-expanded', open);
+      b.closest('.sp-tl').querySelectorAll('[data-in="' + b.dataset.g + '"]').forEach(x => x.classList.toggle('hide', !open));
+    };
+    const pickGame = () => {
+      const tl = document.querySelector('.sp-open .sp-tl');
+      if (!tl) return;
+      const m = /[?&](?:t|tc)=(\d+)/.exec(window.spPick || ''), heads = [...tl.querySelectorAll('.sp-tlf')];
+      const sel = m && heads.filter(h => +h.dataset.t <= +m[1]).pop();
+      heads.forEach(h => fold(h, h === sel));
+      if (!sel) return;
+      const scroll = tl.closest('.sp-scroll');
+      scroll.scrollTop += sel.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 40;
+    };
+    window.spShow = url => { window.spPick = url; pickGame(); };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('.sp-tlf');
+      if (b) { fold(b, b.getAttribute('aria-expanded') !== 'true'); return; }
+      const name = e.target.closest('.sp-tlg button[data-url]');
+      if (name) name.closest('.sp-tl').querySelectorAll('.sp-tlf').forEach(h => fold(h, h.parentNode === name.parentNode));
+    }, true);
+    draw();
+  });
+})();
+</script>
+</body>
+</html>

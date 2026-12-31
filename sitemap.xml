@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://2ndchannel.github.io/streams/combined.html</loc>
+    <lastmod>2026-04-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://2ndchannel.github.io/tnu4/</loc> <priority>0.7</priority>  </url>
   <url>
     <loc>https://2ndchannel.github.io/wiki/</loc> <priority>0.7</priority>

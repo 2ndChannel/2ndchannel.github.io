@@ -219,9 +219,8 @@ html[data-mode="tablet"] .intro-card .donate-grid { grid-template-columns: repea
 .news-text { font-size: 15px; line-height: 1.35; color: #fff; }
 .news-text a, #pane-about .intro-item a { color: var(--home-green, #319b0f); text-decoration: underline; }
 #pane-about .intro-item a[href="tnu4/"] { color: #cf4100; }
-#pane-about .intro-item a[href="streams/"] { color: #c00000; }
-#pane-about .intro-item a[href="games/"] { color: #d8a400; }
-#pane-about .intro-item a[href="wiki/"] { color: #2341b6; }
+#pane-about .intro-item a[href="streams/combined.html"] { color: #c00000; }
+#pane-about .intro-item a[href="wiki/"] { color: #d8a400; }
 .news-timer { display: inline-block; padding: 1px 8px; font-size: 14px; font-weight: bold; font-variant-numeric: tabular-nums; color: #000; text-shadow: none; background: var(--color-4, #d8a400); border-radius: 6px; }
 
 .news-timer[hidden] { display: none; }
@@ -777,7 +776,6 @@ html[data-mode] #pane-about .intro-ico { flex: 0 0 1.5em; font-size: inherit; co
 html[data-mode] #pane-about .intro-ico svg { display: block; width: 1.5em; height: 1.5em; }
 html[data-mode] #pane-about .intro-item:nth-of-type(2) .intro-ico { color: #c00000; }
 html[data-mode] #pane-about .intro-item:nth-of-type(3) .intro-ico { color: #d8a400; }
-html[data-mode] #pane-about .intro-item:nth-of-type(4) .intro-ico { color: #2341b6; }
 html[data-mode] #pane-support .donate-block .donate-grid .yt-img-box { width: calc(var(--side-fs, 14px) * 2); height: calc(var(--side-fs, 14px) * 2); }
 html[data-mode="phone"] .home-card.intro-card #pane-about .intro-item { font-size: calc(var(--side-fs, 15px) * 0.8); }
 html[data-mode="phone"] .news-meta { font-size: calc(var(--side-fs, 15px) * 0.8); }

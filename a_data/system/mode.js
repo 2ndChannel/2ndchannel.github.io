@@ -84,7 +84,7 @@
   strip.id = 'page-loading';
   strip.setAttribute('role', 'status');
   var section = location.pathname.match(/\/(tnu4|streams|games|wiki)\//);
-  var colors = { tnu4: '#cf4100', streams: '#c00000', games: '#d8a400', wiki: '#2341b6' };
+  var colors = { tnu4: '#cf4100', streams: '#c00000', games: '#d8a400', wiki: '#d8a400' };
   strip.style.setProperty('--page-loading-color', section ? colors[section[1]] : '#319b0f');
 
   function onScreen(img) {
