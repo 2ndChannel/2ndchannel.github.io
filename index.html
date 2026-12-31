@@ -572,7 +572,7 @@ const until = parseTime(n.until) || (ev ? new Date(ev.getTime() + (n.liveHours |
 if (pub && pub > now) return;
 if (until && until < now) return;
 const root = n.afterOf && items.find(p => p.id === n.afterOf);
-live.push({ n: n, pub: root ? parseTime(root.date) : pub, ev: ev, root: root });
+live.push({ n: n, pub: root && n.phase ? parseTime(root.date) : pub, ev: ev, root: root });
 });
 live.sort((a, b) => (b.n.pinned ? 1 : 0) - (a.n.pinned ? 1 : 0) || (b.pub ? b.pub.getTime() : 0) - (a.pub ? a.pub.getTime() : 0));
 if (!live.length) return;
