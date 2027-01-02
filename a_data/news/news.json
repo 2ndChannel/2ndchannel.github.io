@@ -9,10 +9,10 @@
       "youtube": "https://www.youtube.com/watch?v=IqIrGgJNkuU",
       "vk": "",
       "cover": "/a_data/news/covers/064f93af44.jpg",
-      "hours": 12
+      "hours": 12,
+      "ended": true
     },
     "event": "2027-01-01T22:15",
-    "liveHours": 12,
     "phases": [
       {
         "h": 12,
@@ -21,7 +21,8 @@
     ],
     "after": "msg",
     "temp": true,
-    "until": "2027-01-01T22:15"
+    "endedAt": "2027-01-02T07:50",
+    "until": "2027-01-02T07:50"
   },
   {
     "id": "nmy2dhwrr",
@@ -49,29 +50,11 @@
     "text": "Номинальная новость, написанная вручную. Изменён внешний вид главной страницы, механизм блоков в мобильной версии и прочие мелочи."
   },
   {
-    "id": "nmyd2tsko-p0",
-    "date": "2027-01-01T22:15",
-    "text": "Эфир по фёрстрану ч/б динозавров начался и, возможно, ещё идёт",
-    "stream": {
-      "title": "Фёрстран Jurassic Park для Gameboy",
-      "desc": "До Парка юрского периода на Геймбой всё никак не удавалось добраться: то на протяжение двух стримов было прохождение Денди-версии, то демонстрация хака RollerGames, то пиратский эфир с мелкими играми, то разработка сайта...\n\nТеперь очередь наконец-то дошла и до портативных динозавров.\nБудет фёрстран: насколько она схожа с игрой на NES пока неизвестно. И удастся ли её сегодня пройти – тоже.",
-      "youtube": "https://www.youtube.com/watch?v=IqIrGgJNkuU",
-      "vk": "",
-      "cover": "/a_data/news/covers/064f93af44.jpg",
-      "hours": 12
-    },
-    "event": "2027-01-01T22:15",
-    "liveHours": 12,
-    "temp": true,
-    "afterOf": "nmyd2tsko",
-    "phase": true
-  },
-  {
     "id": "nmyd2tsko-after",
     "afterOf": "nmyd2tsko",
-    "date": "2027-01-02T10:15",
-    "text": "Стрим по Jurassic Park на Gameboy завершился. Спасибо всем, кто был! {platforms}",
-    "until": "2027-01-03T10:15",
+    "date": "2027-01-02T07:50",
+    "text": "Стрим по Jurassic Park на Gameboy и незапланированной версии для Sega Master System завершился. Спасибо всем, кто был! {platforms}",
+    "until": "2027-01-03T07:50",
     "temp": true
   }
 ]
